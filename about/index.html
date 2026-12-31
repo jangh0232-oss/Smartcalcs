@@ -77,7 +77,7 @@
           <h3>Exchange rate</h3>
           <p>The creator, AI pricing and import duty calculators attempt to fetch a daily USD/KRW (and EUR, JPY, GBP, CNY) reference rate from <a href="https://frankfurter.dev/" rel="noopener" target="_blank">Frankfurter</a>, which publishes European Central Bank reference rates and requires no API key. If that feed is unavailable, the calculators silently fall back to the default rates stored in <code>data/rates.json</code> and show a &ldquo;Default rate&rdquo; badge. No personal information or entered values are sent with that request.</p>
           <h3>AI tool pricing</h3>
-          <p>AI tool prices come from each vendor's official pricing page, read on the verified date shown on the page (currently January 1, 2027) and stored with the source URL and a <code>verified_at</code> date per tool in <code>data/ai-pricing.json</code>. Prices are US list prices in USD before tax. No price is estimated: where a vendor publishes no annual price or no price at all, the table says so. SmartCalcs has no affiliate relationship or sponsorship with any vendor listed, and the duplicate-feature check is an automated comparison of public feature lists, not a recommendation.</p>
+          <p>AI tool prices come from each vendor's official pricing page, read on the verified date shown on the page (currently January 1, 2027) and stored with the source URL and a <code>verified_at</code> date per tool in <code>data/ai-pricing.json</code>. Prices are US list prices in USD before tax. No price is estimated: where a vendor publishes no annual price or no price at all, the table says so. No vendor pays for its place in the table or sponsors SmartCalcs, and the duplicate-feature check is an automated comparison of public feature lists, not a recommendation. Some outbound links on the site may be affiliate links (see the <a href="../privacy/">Privacy Policy</a>); they never change the prices or the order shown.</p>
           <h3>Import duty and customs thresholds</h3>
           <p>The import duty calculator follows Korea's Customs Act and its Enforcement Rule (Article 94(4), Article 45(2)(1): goods value up to $150 for self-use), the list-clearance ceiling of $200 for US-origin express goods (KORUS FTA special, Special Clearance Notice Article 9), 10% VAT on the customs value plus duty, and representative rates from the Korea Customs expected-tax lookup (clothing and shoes 13%, health supplements and most electronics 8%, books 0% and VAT-exempt). For the United States it reflects the suspension of the $800 de minimis exemption (Executive Order 14324, August 29, 2025; CBP Dec. 26-12, June 24, 2026, for international mail). These are reference estimates, not a customs ruling.</p>
           <h3>Rate data files</h3>
@@ -87,13 +87,13 @@
           <ul>
             <li><strong>Assumptions are stated up front.</strong> Where a calculator simplifies the real world &mdash; for example one blended tax rate for hourly pay, or single-filer assumptions for freelance tax &mdash; the limitation is written on the page.</li>
             <li><strong>Official sources are linked.</strong> Tax, wage and fee figures point to the IRS, SSA, Department of Labor, platform help pages and the FX feed.</li>
-            <li><strong>No hidden sponsorship.</strong> We do not accept payment to rank a calculator, product or service, and the calculators contain no affiliate links.</li>
+            <li><strong>No hidden sponsorship.</strong> We do not accept payment to rank a calculator, product or service, and the calculations are never influenced by advertising. Some outbound links to retail sites are affiliate links through Sovrn Commerce (VigLink): if you buy through one, SmartCalcs may earn a commission at no extra cost to you. Affiliate status is disclosed on this page and in the <a href="../privacy/">Privacy Policy</a>, and it never changes a result, a ranking or a price shown.</li>
             <li><strong>Corrections welcome.</strong> If you find a rate that has changed or a calculation error, email <a href="mailto:jangh0232@gmail.com">jangh0232@gmail.com</a> with the page and the numbers you saw; we review and correct errors promptly.</li>
             <li><strong>Education, not advice.</strong> Nothing on this site is personalized tax, legal, accounting, lending or investment advice. See the <a href="../disclaimer/">Disclaimer</a>.</li>
           </ul>
 
           <h2>Privacy-first design</h2>
-          <p>SmartCalcs does not collect personal information, does not use analytics and does not store what you type. The site is plain HTML, CSS and JavaScript with no external fonts or CDN dependencies. The only outbound requests are the optional exchange-rate lookup in the creator, AI pricing and import duty calculators and the same-site fetch of <code>data/rates.json</code> and <code>data/ai-pricing.json</code>. The site is set up to display Google AdSense ads on pages once it is approved for AdSense; see the <a href="../privacy/">Privacy Policy</a> for how advertising cookies work and how to opt out of personalized ads.</p>
+          <p>SmartCalcs does not collect personal information, does not use analytics and does not store what you type. The site is plain HTML, CSS and JavaScript with no external fonts. The only third-party scripts are the Sovrn Commerce (VigLink) affiliate-link script loaded on every page and Google AdSense once the site is approved for AdSense; the only outbound data requests are the optional exchange-rate lookup in the creator, AI pricing and import duty calculators and the same-site fetch of <code>data/rates.json</code> and <code>data/ai-pricing.json</code>. See the <a href="../privacy/">Privacy Policy</a> for how advertising and affiliate cookies work and how to opt out.</p>
 
           <h2>Who runs SmartCalcs</h2>
           <p>SmartCalcs is an independent tools project maintained by an independent developer. It does not sell financial products, act as a tax preparer or provide personalized advice. Questions, corrections and tool suggestions can be sent to <a href="mailto:jangh0232@gmail.com">jangh0232@gmail.com</a> or through the <a href="../contact/">Contact page</a>.</p>
@@ -125,5 +125,15 @@
     <p class="footer-legal">&copy; 2027 SmartCalcs. All calculators provide estimates for educational purposes only and are not tax, legal, lending or investment advice. See our <a href="../disclaimer/">Disclaimer</a> and <a href="../privacy/">Privacy Policy</a>. Rate data last reviewed January 1, 2027.</p>
   </div>
 </footer>
+  <!-- Sovrn Commerce (VigLink) auto-affiliate links — public embed key for SmartCalcs -->
+  <script type="text/javascript">
+    var vglnk = {key: 'f3305a7f2c804dc377bc93dfbf485570'};
+    (function(d, t) {var s = d.createElement(t);
+      s.type = 'text/javascript';s.async = true;
+      s.src = '//cdn.viglink.com/api/vglnk.js';
+      var r = d.getElementsByTagName(t)[0];
+      r.parentNode.insertBefore(s, r);
+    }(document, 'script'));
+  </script>
 </body>
 </html>
