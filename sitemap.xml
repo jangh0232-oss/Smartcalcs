@@ -43,6 +43,12 @@
     <priority>0.9</priority>
   </url>
   <url>
+    <loc>https://jangh0232-oss.github.io/Smartcalcs/used-cars/</loc>
+    <lastmod>2027-01-01</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
     <loc>https://jangh0232-oss.github.io/Smartcalcs/</loc>
     <lastmod>2027-01-01</lastmod>
     <changefreq>weekly</changefreq>

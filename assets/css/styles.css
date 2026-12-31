@@ -86,12 +86,12 @@ code { font-family: var(--mono); font-size: 0.92em; background: #eef3f9; padding
 }
 .brand small { display: block; font-size: 0.66rem; font-weight: 600; color: var(--muted); letter-spacing: 0.02em; line-height: 1.1; }
 .nav {
-  display: flex; gap: 4px; margin-left: auto; overflow-x: auto; white-space: nowrap;
+  display: flex; gap: 2px; margin-left: auto; overflow-x: auto; white-space: nowrap;
   scrollbar-width: none; -ms-overflow-style: none; padding: 2px 0; max-width: 100%; min-width: 0;
 }
 .nav::-webkit-scrollbar { display: none; }
 .nav a {
-  color: var(--muted); font-size: 0.86rem; font-weight: 600; padding: 7px 10px; border-radius: 8px; flex: none;
+  color: var(--muted); font-size: 0.84rem; font-weight: 600; padding: 7px 7px; border-radius: 8px; flex: none;
 }
 .nav a:hover { color: var(--navy); background: #eaf0f7; text-decoration: none; }
 .nav a[aria-current="page"] { color: var(--emerald-dark); background: var(--emerald-soft); }
