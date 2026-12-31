@@ -4,4 +4,4 @@ Allow: /
 User-agent: Mediapartners-Google
 Allow: /
 
-Sitemap: https://jangh0232-oss.github.io/smartcalcs/sitemap.xml
+Sitemap: https://jangh0232-oss.github.io/Smartcalcs/sitemap.xml

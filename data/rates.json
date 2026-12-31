@@ -1,6 +1,6 @@
 {
   "rates_updated_at": "2027-01-01",
-  "site": "https://jangh0232-oss.github.io/smartcalcs/",
+  "site": "https://jangh0232-oss.github.io/Smartcalcs/",
   "currency": "USD",
   "notes": "Single source of year-based constants used by the SmartCalcs calculators. Update the values and rates_updated_at together. If this file cannot be fetched, assets/js/calc-core.js falls back to its inline defaults (same values as of rates_updated_at).",
   "us_federal": {
