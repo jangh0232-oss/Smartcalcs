@@ -625,9 +625,10 @@
   function registerSW() {
     var okProto = location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1';
     if ('serviceWorker' in navigator && okProto) {
-      window.addEventListener('load', function () {
-        navigator.serviceWorker.register('sw.js').catch(function () {});
-      });
+      var doReg = function () { navigator.serviceWorker.register('sw.js').catch(function () {}); };
+      // init() awaits network fetches, so the window 'load' event may already have fired by now.
+      if (document.readyState === 'complete') doReg();
+      else window.addEventListener('load', doReg);
     }
   }
 
