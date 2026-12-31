@@ -1,0 +1,111 @@
+{
+  "rates_updated_at": "2027-01-01",
+  "site": "https://jangh0232-oss.github.io/smartcalcs/",
+  "currency": "USD",
+  "notes": "Single source of year-based constants used by the SmartCalcs calculators. Update the values and rates_updated_at together. If this file cannot be fetched, assets/js/calc-core.js falls back to its inline defaults (same values as of rates_updated_at).",
+  "us_federal": {
+    "tax_year": 2026,
+    "filing_status": "single",
+    "source": "IRS Rev. Proc. 2025-32 (Internal Revenue Bulletin 2025-45)",
+    "standard_deduction": 16100,
+    "brackets": [
+      [
+        12400,
+        0.1
+      ],
+      [
+        50400,
+        0.12
+      ],
+      [
+        105700,
+        0.22
+      ],
+      [
+        201775,
+        0.24
+      ],
+      [
+        256225,
+        0.32
+      ],
+      [
+        640600,
+        0.35
+      ],
+      [
+        null,
+        0.37
+      ]
+    ]
+  },
+  "self_employment": {
+    "tax_year": 2026,
+    "source": "IRS Schedule SE (2026) and SSA 2026 Social Security wage base",
+    "net_earnings_factor": 0.9235,
+    "social_security_rate": 0.124,
+    "medicare_rate": 0.029,
+    "additional_medicare_rate": 0.009,
+    "additional_medicare_threshold_single": 200000,
+    "ss_wage_base": 184500,
+    "min_net_earnings": 400
+  },
+  "kdp": {
+    "checked": "2027-01-01",
+    "source": "Amazon KDP Digital Book Pricing / list price requirements (70% band $2.99-$12.99 on Amazon.com effective 2026-07-07; delivery $0.15/MB US, min $0.01)",
+    "royalty_70": 0.7,
+    "royalty_35": 0.35,
+    "royalty_70_band_usd": [
+      2.99,
+      12.99
+    ],
+    "delivery_per_mb_usd": 0.15,
+    "delivery_min_usd": 0.01
+  },
+  "creator_presets": {
+    "kdp70": {
+      "label": "Amazon KDP eBook — 70% royalty",
+      "kind": "kdp",
+      "royalty": 0.7
+    },
+    "kdp35": {
+      "label": "Amazon KDP eBook — 35% royalty",
+      "kind": "kdp",
+      "royalty": 0.35
+    },
+    "gplay15": {
+      "label": "Google Play — 15% fee",
+      "kind": "percent",
+      "feePct": 15
+    },
+    "gplay30": {
+      "label": "Google Play — 30% fee",
+      "kind": "percent",
+      "feePct": 30
+    },
+    "stripe": {
+      "label": "Stripe — 2.9% + $0.30",
+      "kind": "percent_fixed",
+      "feePct": 2.9,
+      "fixedFee": 0.3
+    },
+    "paypal": {
+      "label": "PayPal Checkout — 3.49% + $0.49",
+      "kind": "percent_fixed",
+      "feePct": 3.49,
+      "fixedFee": 0.49
+    },
+    "custom": {
+      "label": "Custom fee",
+      "kind": "custom"
+    }
+  },
+  "fx": {
+    "pair": "USD/KRW",
+    "default_usd_krw": 1330,
+    "default_rate_as_of": "2027-01-01",
+    "live_api_url": "https://api.frankfurter.dev/v2/rates?base=USD&quotes=KRW",
+    "live_api_provider": "Frankfurter (ECB reference rates)",
+    "notes": "The creator calculator fetches the live rate client-side (no API key). If the request fails or is blocked it silently uses default_usd_krw and shows a Default rate badge."
+  }
+}

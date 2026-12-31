@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Owner-Operator Trucking Cost Per Mile &amp; Load Profit Calculator — SmartCalcs</title>
+  <meta name="description" content="Calculate total cost per mile, fuel and fixed costs, factoring fees, net profit per load, effective rate per mile and your break-even load pay as a US owner-operator.">
+  <link rel="canonical" href="https://jangh0232-oss.github.io/smartcalcs/trucking-cpm/">
+  <meta name="robots" content="index,follow,max-image-preview:large">
+  <meta name="google-adsense-account" content="ca-pub-5508814616565309">
+  <meta name="theme-color" content="#0b2545">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="SmartCalcs">
+  <meta property="og:title" content="Owner-Operator Trucking Cost Per Mile &amp; Load Profit Calculator — SmartCalcs">
+  <meta property="og:description" content="Calculate total cost per mile, fuel and fixed costs, factoring fees, net profit per load, effective rate per mile and your break-even load pay as a US owner-operator.">
+  <meta property="og:url" content="https://jangh0232-oss.github.io/smartcalcs/trucking-cpm/">
+  <meta property="og:locale" content="en_US">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Owner-Operator Trucking Cost Per Mile &amp; Load Profit Calculator — SmartCalcs">
+  <meta name="twitter:description" content="Calculate total cost per mile, fuel and fixed costs, factoring fees, net profit per load, effective rate per mile and your break-even load pay as a US owner-operator.">
+  <link rel="icon" type="image/svg+xml" href="../favicon.svg">
+  <link rel="stylesheet" href="../assets/css/styles.css">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","@id":"https://jangh0232-oss.github.io/smartcalcs/trucking-cpm/#app","name":"US Owner-Operator Trucking Cost-Per-Mile & Load Profit Calculator","url":"https://jangh0232-oss.github.io/smartcalcs/trucking-cpm/","description":"Calculate total cost per mile, fuel and fixed costs, factoring fees, net profit per load, effective rate per mile and your break-even load pay as a US owner-operator.","applicationCategory":"FinanceApplication","operatingSystem":"Any (web browser)","browserRequirements":"Requires JavaScript","isAccessibleForFree":true,"inLanguage":"en-US","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"publisher":{"@type":"Organization","name":"SmartCalcs","url":"https://jangh0232-oss.github.io/smartcalcs/"}},{"@type":"FAQPage","@id":"https://jangh0232-oss.github.io/smartcalcs/trucking-cpm/#faq","mainEntity":[{"@type":"Question","name":"Why should deadhead miles be included in cost per mile?","acceptedAnswer":{"@type":"Answer","text":"Deadhead miles burn fuel, tires and hours without producing revenue, so they are part of the true cost of the load. This calculator spreads fuel, maintenance and fixed costs over loaded plus deadhead miles, and separately shows the effective rate per loaded mile so you can see what the load really pays for revenue-producing miles."}},{"@type":"Question","name":"What is a good cost per mile for an owner-operator?","acceptedAnswer":{"@type":"Answer","text":"It varies widely with fuel prices, truck payment, insurance and maintenance needs, so compare your all-in CPM with the rate per mile you are offered instead of chasing a single benchmark. Many owner-operators use a maintenance reserve of roughly $0.15 to $0.25 per mile as a planning starting point and adjust for their truck's age and condition."}},{"@type":"Question","name":"How is fixed cost per mile calculated?","acceptedAnswer":{"@type":"Answer","text":"Monthly fixed costs (insurance, truck payment, permits, parking, ELD, accounting) divided by monthly target miles. Dividing by all miles, loaded and empty, keeps the allocation consistent with running the truck. Divide by loaded miles only if you want an all-in per revenue mile view."}},{"@type":"Question","name":"Is the factoring fee part of cost per mile?","acceptedAnswer":{"@type":"Answer","text":"We show operating CPM (fuel + maintenance + fixed) separately from the all-in CPM that includes the factoring fee. The break-even load pay grosses up operating cost by (1 minus factoring %) so that the fee is covered by the offer."}},{"@type":"Question","name":"What does the verdict pill mean?","acceptedAnswer":{"@type":"Answer","text":"Profitable load means load pay exceeds fuel, maintenance, allocated fixed costs and the factoring fee. Below break-even means you would lose money on this load before any unexpected repairs or delays."}},{"@type":"Question","name":"Does this include tolls, per diem or income taxes?","acceptedAnswer":{"@type":"Answer","text":"No. Add tolls and other trip-specific costs to your inputs if they matter for the load, and remember income tax is not shown: this calculator measures the operating economics of one load."}}]},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://jangh0232-oss.github.io/smartcalcs/"},{"@type":"ListItem","position":2,"name":"Trucking CPM","item":"https://jangh0232-oss.github.io/smartcalcs/trucking-cpm/"}]}]}</script>
+  <!--
+    AdSense: this site is verified for publisher ca-pub-5508814616565309 via the google-adsense-account meta tag and /ads.txt.
+    After the site is approved in Google AdSense, paste the AdSense ad code snippet here (head, async script).
+    Reserved (hidden) ad containers exist only below the result area and above the footer of calculator pages.
+  -->
+</head>
+<body data-root="../" data-page="trucking-cpm">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+  <div class="wrap header-inner">
+    <a class="brand" href="../" aria-label="SmartCalcs home">
+      <span class="brand-mark" aria-hidden="true">&#8721;</span>
+      <span>SmartCalcs<small>Free finance calculators</small></span>
+    </a>
+    <nav class="nav" aria-label="Calculators"><a href="../">All Calculators</a><a href="../freelancer-tax/">Freelancer Tax</a><a href="../trucking-cpm/">Trucking CPM</a><a href="../rental-yield/">Rental Yield</a><a href="../creator-payout/">Creator Payout</a><a href="../hourly-pay/">Hourly Pay</a></nav>
+  </div>
+</header>
+  <main id="main">
+
+    <section class="page-head">
+      <div class="wrap">
+        <nav class="breadcrumb" aria-label="Breadcrumb"><a href="../">Home</a><span aria-hidden="true">/</span>Trucking CPM</nav>
+        <h1>US Owner-Operator Trucking Cost-Per-Mile &amp; Load Profit Calculator</h1>
+        <p class="lede">Enter load pay, loaded and deadhead miles, fuel economy, fixed costs and factoring to see total cost per mile, net profit and the break-even load pay.</p>
+        <span class="updated">Updated January 1, 2027 &middot; US owner-operator operating economics</span>
+      </div>
+    </section>
+    <section class="section-tight">
+      <div class="wrap">
+        <div class="calc-layout">
+          
+<form class="card calc-form" data-calc="trucking" id="calcForm" novalidate autocomplete="off">
+  <h2>Load &amp; truck numbers</h2>
+  <p class="form-intro">Plug in the load offer and your operating costs to see what the load really pays.</p>
+
+  <fieldset class="field-group">
+    <legend>The load</legend>
+    <div class="field-grid cols-2">
+      <div class="field">
+        <label for="loadPay">Load pay (gross)</label>
+        <div class="input-wrap has-prefix"><span class="prefix">$</span>
+          <input type="number" id="loadPay" name="loadPay" value="2800" min="0" step="10" inputmode="decimal">
+        </div>
+        <span class="hint">Linehaul pay before factoring fees.</span>
+      </div>
+      <div class="field">
+        <label for="loadedMiles">Loaded miles</label>
+        <input type="number" id="loadedMiles" name="loadedMiles" value="500" min="0" step="1" inputmode="decimal">
+        <span class="hint">Revenue-producing miles on this load.</span>
+      </div>
+      <div class="field">
+        <label for="deadheadMiles">Deadhead miles</label>
+        <input type="number" id="deadheadMiles" name="deadheadMiles" value="80" min="0" step="1" inputmode="decimal">
+        <span class="hint">Empty miles to pick-up or back to base.</span>
+      </div>
+      <div class="field">
+        <label for="factoringPct">Factoring fee</label>
+        <div class="input-wrap has-suffix">
+          <input type="number" id="factoringPct" name="factoringPct" value="3" min="0" max="100" step="0.1" inputmode="decimal">
+          <span class="suffix">%</span>
+        </div>
+        <span class="hint">Enter 0 if you invoice directly without factoring.</span>
+      </div>
+    </div>
+  </fieldset>
+
+  <fieldset class="field-group">
+    <legend>Fuel &amp; variable cost</legend>
+    <div class="field-grid cols-2">
+      <div class="field">
+        <label for="mpg">Fuel economy</label>
+        <div class="input-wrap has-suffix">
+          <input type="number" id="mpg" name="mpg" value="6.5" min="0" step="0.1" inputmode="decimal">
+          <span class="suffix">MPG</span>
+        </div>
+        <span class="hint">Real-world average, including idle time.</span>
+      </div>
+      <div class="field">
+        <label for="dieselPrice">Diesel price</label>
+        <div class="input-wrap has-prefix"><span class="prefix">$</span>
+          <input type="number" id="dieselPrice" name="dieselPrice" value="3.90" min="0" step="0.01" inputmode="decimal">
+        </div>
+        <span class="hint">Price per gallon ($/gal) you actually pay.</span>
+      </div>
+      <div class="field">
+        <label for="maintPerMile">Maintenance reserve</label>
+        <div class="input-wrap has-prefix"><span class="prefix">$</span>
+          <input type="number" id="maintPerMile" name="maintPerMile" value="0.20" min="0" step="0.01" inputmode="decimal">
+          <span class="suffix" style="right:78px">/ mile</span>
+        </div>
+        <span class="hint">Set aside for tires, repairs and preventive maintenance.</span>
+      </div>
+      <div class="field">
+        <label for="monthlyFixed">Monthly fixed costs</label>
+        <div class="input-wrap has-prefix"><span class="prefix">$</span>
+          <input type="number" id="monthlyFixed" name="monthlyFixed" value="2800" min="0" step="50" inputmode="decimal">
+        </div>
+        <span class="hint">Insurance, truck payment, permits, parking, ELD, accounting.</span>
+      </div>
+      <div class="field">
+        <label for="monthlyTargetMiles">Monthly target miles (all miles)</label>
+        <input type="number" id="monthlyTargetMiles" name="monthlyTargetMiles" value="8000" min="0" step="100" inputmode="decimal">
+        <span class="hint">Fixed cost per mile = monthly fixed cost &divide; this number.</span>
+      </div>
+    </div>
+  </fieldset>
+
+  <div class="form-actions"><button type="reset" class="btn btn-secondary">Reset to defaults</button><span class="btn-note">Results update as you type. Nothing is sent to a server.</span></div>
+</form>
+
+          <div class="calc-results-col">
+            
+<div class="card results-card" id="results">
+  <h2>Load result</h2>
+  <p class="results-sub">Owner-operator operating economics &middot; estimate only</p>
+
+  <div class="hero-result">
+    <div class="hero-label">Net profit on this load</div>
+    <div class="hero-value" data-out="netProfit">&ndash;</div>
+    <div class="hero-caption">Effective <span data-out="effectiveRatePerMile">&ndash;</span>/mile over all miles &middot;
+      <span class="pill pill-good" data-out="verdict">Profitable load</span></div>
+  </div>
+
+  <div class="stat-grid cols-3">
+    <div class="stat "><div class="stat-label">Total miles</div><div class="stat-value"><span data-out="totalMiles">&ndash;</span></div><div class="stat-note">Loaded + deadhead &middot; deadhead <span data-out="deadheadShare">&ndash;</span></div></div>
+    <div class="stat "><div class="stat-label">Operating CPM</div><div class="stat-value"><span data-out="costPerMile">&ndash;</span></div><div class="stat-note">Fuel + maintenance + fixed per mile</div></div>
+    <div class="stat "><div class="stat-label">All-in CPM</div><div class="stat-value"><span data-out="allInCostPerMile">&ndash;</span></div><div class="stat-note">Adds factoring fee</div></div>
+  </div>
+  <div class="stat-grid cols-3">
+    <div class="stat "><div class="stat-label">Break-even load pay</div><div class="stat-value"><span data-out="breakEvenLoadPay">&ndash;</span></div><div class="stat-note">Lowest offer that covers all costs</div></div>
+    <div class="stat "><div class="stat-label">Break-even rate</div><div class="stat-value"><span data-out="breakEvenRatePerMile">&ndash;</span></div><div class="stat-note">Per all-mile, incl. factoring</div></div>
+    <div class="stat "><div class="stat-label">Profit per mile</div><div class="stat-value"><span data-out="profitPerMile">&ndash;</span></div><div class="stat-note">Net profit &divide; total miles</div></div>
+  </div>
+
+  <ul class="breakdown">
+    <li><span class="bk-label">Load pay</span><span class="bk-value"><span data-out="loadPay">&ndash;</span></span></li>
+    <li><span class="bk-label">Fuel<small>Total miles &divide; MPG &times; diesel $/gal</small></span><span class="bk-value"><span data-out="fuelCost">&ndash;</span></span></li>
+    <li><span class="bk-label">Maintenance reserve<small>Total miles &times; reserve $/mile</small></span><span class="bk-value"><span data-out="maintenanceCost">&ndash;</span></span></li>
+    <li><span class="bk-label">Fixed cost allocation<small><span data-out="fixedCostPerMile">&ndash;</span> per mile &times; total miles</small></span><span class="bk-value"><span data-out="fixedCostAllocated">&ndash;</span></span></li>
+    <li><span class="bk-label">Factoring fee<small>Load pay &times; factoring %</small></span><span class="bk-value"><span data-out="factoringFee">&ndash;</span></span></li>
+    <li class="bk-total"><span class="bk-label">Total cost</span><span class="bk-value"><span data-out="totalCost">&ndash;</span></span></li>
+    <li><span class="bk-label">Net profit</span><span class="bk-value"><span data-out="netProfit">&ndash;</span></span></li>
+    <li><span class="bk-label">Effective rate (all miles)<small>After factoring, before costs</small></span><span class="bk-value"><span data-out="effectiveRatePerMile">&ndash;</span></span></li>
+    <li><span class="bk-label">Effective rate (loaded miles)<small>What the load pays per revenue mile</small></span><span class="bk-value"><span data-out="effectiveRatePerLoadedMile">&ndash;</span></span></li>
+    <li><span class="bk-label">Profit margin<small>Net profit &divide; load pay</small></span><span class="bk-value"><span data-out="marginPct">&ndash;</span></span></li>
+  </ul>
+
+  <div class="stack-bar" aria-hidden="true">
+    <span class="seg-fuel" data-bar="bar-fuel"></span>
+    <span class="seg-maint" data-bar="bar-maint"></span>
+    <span class="seg-fixed" data-bar="bar-fixed"></span>
+    <span class="seg-factoring" data-bar="bar-factoring"></span>
+  </div>
+  <ul class="stack-legend"><li><span class="dot seg-fuel"></span>Fuel <b><span data-out="shareFuel">&ndash;</span></b></li><li><span class="dot seg-maint"></span>Maintenance <b><span data-out="shareMaint">&ndash;</span></b></li><li><span class="dot seg-fixed"></span>Fixed <b><span data-out="shareFixed">&ndash;</span></b></li><li><span class="dot seg-factoring"></span>Factoring <b><span data-out="shareFactoring">&ndash;</span></b></li></ul>
+
+  <div class="estimate-note">Fixed cost per mile depends on the monthly miles you actually run. Fuel, tolls, taxes, per diem and unexpected repairs are not included unless you enter them. This is a per-load operating estimate, not tax advice.</div>
+</div>
+
+            <!-- AdSense reserved slot (after-results) — hidden until AdSense is approved for this site. Insert the approved ad unit code inside this container, then remove the hidden attribute. -->
+<div class="ad-reserve" data-ad-slot="after-results" hidden aria-hidden="true"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section class="section">
+      <div class="wrap">
+        <div class="content-grid"><div class="prose">
+<h2>What owner-operators actually earn per load</h2>
+<p>A load offer only looks good or bad after you spread your costs across every mile the truck runs, loaded and empty. This calculator turns a load offer into four numbers that matter: <strong>total cost per mile</strong>, <strong>effective rate per mile</strong>, <strong>net profit</strong> and the <strong>break-even load pay</strong> below which saying no is the better business decision.</p>
+<ul>
+  <li><strong>All-in cost per mile</strong> includes fuel, a maintenance reserve and your fixed costs, plus the factoring fee on this load.</li>
+  <li><strong>Effective rate per mile</strong> is the load pay after factoring divided by total miles, so deadhead is not hidden.</li>
+  <li><strong>Break-even load pay</strong> is the smallest offer that covers operating costs and the factoring percentage.</li>
+</ul>
+
+<h2>The formulas behind the numbers</h2>
+<pre class="formula">Total miles       = Loaded miles + Deadhead miles
+Fuel cost         = Total miles / MPG x Diesel price ($/gal)
+Maintenance       = Total miles x Maintenance reserve ($/mile)
+Fixed cost / mile = Monthly fixed costs / Monthly target miles
+Fixed allocated   = Total miles x Fixed cost / mile
+Factoring fee     = Load pay x Factoring %
+
+Total cost        = Fuel + Maintenance + Fixed allocated + Factoring fee
+Net profit        = Load pay - Total cost
+Operating CPM     = (Fuel + Maintenance + Fixed allocated) / Total miles
+All-in CPM        = Total cost / Total miles
+
+Effective rate/mi = (Load pay - Factoring fee) / Total miles
+Break-even pay    = (Fuel + Maintenance + Fixed allocated) / (1 - Factoring %)</pre>
+
+<h2>What each result means</h2>
+<h3>Operating CPM and all-in CPM</h3>
+<p>Operating CPM tells you what it costs to move the truck one mile before factoring. All-in CPM adds the factoring cost on this particular load. Compare either one with the rate per mile you are quoted; if the offered rate per loaded mile is below all-in CPM, the load loses money.</p>
+<h3>Effective rate per loaded mile</h3>
+<p>Brokers quote rates per loaded mile, but your costs are incurred on every mile. This figure divides net pay after factoring by loaded miles only, so you can compare it directly with the broker's number and see how much deadhead erodes it.</p>
+<h3>Break-even load pay</h3>
+<p>The break-even pay grosses up operating cost by (1 minus the factoring percentage). If the broker offers less than this number, the load does not cover fuel, maintenance, fixed costs and factoring. Many owner-operators aim for a margin above break-even rather than running at it.</p>
+<h3>Fixed cost per mile</h3>
+<p>Fixed costs are monthly and do not change much with miles. Dividing them by monthly target miles gives a per-mile allocation. If you run more miles, your fixed cost per mile falls; if you run fewer, it rises.</p>
+
+<h2>Ways owner-operators lower cost per mile</h2>
+<ul>
+  <li><strong>Cut deadhead.</strong> A load that pays well but leaves you 200 empty miles away from the next pick-up is often worse than a slightly cheaper local load.</li>
+  <li><strong>Manage speed and idle time.</strong> Fuel is usually the largest line. Keeping highway speed in the low 60s and limiting idle time moves fuel cost per mile more than most people expect.</li>
+  <li><strong>Budget maintenance as a reserve.</strong> Setting aside a fixed amount per mile turns large repair bills into a planned cost.</li>
+  <li><strong>Review fixed costs once a year.</strong> Insurance, truck payment and subscriptions are where the biggest fixed-cost savings hide.</li>
+  <li><strong>Know your minimum rate.</strong> Write down your break-even rate per mile before accepting calls so you can say no quickly.</li>
+</ul>
+
+<h2>Frequently asked questions</h2><details class="faq"><summary>Why should deadhead miles be included in cost per mile?</summary><div class="faq-body"><p>Deadhead miles burn fuel, tires and hours without producing revenue, so they are part of the true cost of the load. This calculator spreads fuel, maintenance and fixed costs over loaded plus deadhead miles, and separately shows the effective rate per loaded mile so you can see what the load really pays for revenue-producing miles.</p></div></details>
+<details class="faq"><summary>What is a good cost per mile for an owner-operator?</summary><div class="faq-body"><p>It varies widely with fuel prices, truck payment, insurance and maintenance needs, so compare your all-in CPM with the rate per mile you are offered instead of chasing a single benchmark. Many owner-operators use a maintenance reserve of roughly $0.15 to $0.25 per mile as a planning starting point and adjust for their truck's age and condition.</p></div></details>
+<details class="faq"><summary>How is fixed cost per mile calculated?</summary><div class="faq-body"><p>Monthly fixed costs (insurance, truck payment, permits, parking, ELD, accounting) divided by monthly target miles. Dividing by all miles, loaded and empty, keeps the allocation consistent with running the truck. Divide by loaded miles only if you want an all-in per revenue mile view.</p></div></details>
+<details class="faq"><summary>Is the factoring fee part of cost per mile?</summary><div class="faq-body"><p>We show operating CPM (fuel + maintenance + fixed) separately from the all-in CPM that includes the factoring fee. The break-even load pay grosses up operating cost by (1 minus factoring %) so that the fee is covered by the offer.</p></div></details>
+<details class="faq"><summary>What does the verdict pill mean?</summary><div class="faq-body"><p>Profitable load means load pay exceeds fuel, maintenance, allocated fixed costs and the factoring fee. Below break-even means you would lose money on this load before any unexpected repairs or delays.</p></div></details>
+<details class="faq"><summary>Does this include tolls, per diem or income taxes?</summary><div class="faq-body"><p>No. Add tolls and other trip-specific costs to your inputs if they matter for the load, and remember income tax is not shown: this calculator measures the operating economics of one load.</p></div></details>
+<details class="ko-summary"><summary>&#55092;&#44397;&#50612; &#50836;&#50557; (Korean summary)</summary><div class="ko-body"><p><strong>&#48120;&#44397; &#54868;&#47932;&#52264; &#51080;&#45348;&#51060;&#48268;(&#44032;&#51313; &#44592;&#49324;) &#53080;&#47532;&#44032; &middot; &#51649;&#54664; &#51064;&#51221; &#44228;&#49328;&#44592;</strong></p><ul><li>&#49324;&#50857;: &#49324;&#50857;&#51088;&#47732;(&#50868;&#49548;&#47308;), &#52509; &#51452;&#54665; &#48176;&#51060;&#51648;(&#49352;&#46308; &#47540;&#47196;&#46300;), &#48120;&#44397; &#54644;&#50865;, &#50976;&#47308; &#45817; &#44592;&#47308; &#48120;&#47728;&#46020;, &#48373;&#46020;(&#49345;&#54840;), &#51452;&#51032; &#47792;&#45208;, &#44032;&#46020; &#49324;&#54532;&#48120;&#45320;&#49828;(&#46020;&#51060; &#53584; &#44592;&#51456; &#51452;&#48176; &#50689;&#45824;), &#54633;&#45348; &#50577;&#51060;.</li><li>&#44228;&#49328;: &#52636; &#53080;&#47532;&#44032;(&#50504;&#48512;, &#50976;&#51648;, &#54136;&#49688;&#51064;), &#48120;&#49828;&#53664;&#44592; &#53080;&#47532;&#44032;, &#54869;&#48520; &#48176;&#51060;&#51648;(&#51060;&#51068; &#52628;&#51221;&#54028;), &#50577;&#51060;(&#54028;&#53556; &#51452;&#44592;), &#51060;&#52489;, &#50640; &#52824;(&#54633;&#49888; &#45576;&#52852;&#51648;).</li><li>&#51452;&#51032;: &#53468;&#50500;&#50864;&#47700;&#51060; &#51080;&#45912; &#48148;&#49884;&#54624; &#49324;&#50857;&#51088;&#51032; &#48176;&#50880;&#51060; &#51221;&#54616;&#49436; &#45348;&#51060;&#53552;&#54616;&#47732; &#51906;&#49845;&#45768;&#45796;(&#53685;&#54665;&#47308;, &#51452;&#50976;&#49548; &#46384;&#47196; &#48120;&#54258;&#50640;).</li></ul></div></details>
+</div><aside class="aside-stack"><div class="aside-card"><h3>Inputs to double-check</h3><ul><li>Fuel price from a station or fuel card you actually use</li><li>Real MPG including idle hours</li><li>Monthly fixed costs that include insurance and truck payment</li><li>Factoring % from your factoring contract</li></ul></div><div class="aside-card"><h3>Related calculators</h3><ul class="aside-links"><li><a href="freelancer-tax/">Freelancer Tax & Break-Even</a><span>Open calculator</span></li><li><a href="rental-yield/">Rental Yield (Cap Rate / DSCR)</a><span>Open calculator</span></li><li><a href="creator-payout/">Creator & Publishing Payout</a><span>Open calculator</span></li><li><a href="hourly-pay/">Hourly, Overtime & Tips</a><span>Open calculator</span></li></ul></div><div class="aside-card"><h3>Disclaimer</h3><p>Estimates for educational purposes only. This is not tax, legal or accounting advice, and fuel prices and rates change daily. <a href="../disclaimer/">Read the full disclaimer</a>.</p></div></aside></div>
+      </div>
+    </section>
+    <!-- AdSense reserved slot (pre-footer) — hidden until AdSense is approved for this site. Insert the approved ad unit code inside this container, then remove the hidden attribute. -->
+<div class="ad-reserve" data-ad-slot="pre-footer" hidden aria-hidden="true"></div>
+
+  </main>
+  <footer class="site-footer">
+  <div class="wrap">
+    <div class="footer-grid">
+      <div>
+        <div class="footer-brand"><span class="brand-mark" aria-hidden="true">&#8721;</span> SmartCalcs</div>
+        <p>Free, privacy-friendly calculators for US freelancers, owner-operators, rental investors, creators and hourly workers. Every calculation runs in your browser.</p>
+      </div>
+      <div>
+        <h3>Calculators</h3>
+        <ul class="footer-links"><li><a href="../freelancer-tax/">Freelancer Tax & Break-Even</a></li><li><a href="../trucking-cpm/">Trucking Cost-Per-Mile</a></li><li><a href="../rental-yield/">Rental Yield (Cap Rate / DSCR)</a></li><li><a href="../creator-payout/">Creator & Publishing Payout</a></li><li><a href="../hourly-pay/">Hourly, Overtime & Tips</a></li></ul>
+      </div>
+      <div>
+        <h3>Site</h3>
+        <ul class="footer-links"><li><a href="../about/">About</a></li><li><a href="../privacy/">Privacy Policy</a></li><li><a href="../disclaimer/">Disclaimer</a></li><li><a href="../contact/">Contact</a></li></ul>
+      </div>
+    </div>
+    <p class="footer-legal">&copy; 2027 SmartCalcs. All calculators provide estimates for educational purposes only and are not tax, legal, lending or investment advice. See our <a href="../disclaimer/">Disclaimer</a> and <a href="../privacy/">Privacy Policy</a>. Rate data last reviewed January 1, 2027.</p>
+  </div>
+</footer>
+  <script src="../assets/js/calc-core.js" defer></script>
+  <script src="../assets/js/app.js" defer></script>
+</body>
+</html>

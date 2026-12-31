@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Freelancer &amp; Self-Employed Tax Calculator (US, 2026) — SmartCalcs</title>
+  <meta name="description" content="Estimate 2026 self-employment tax, federal and state income tax, quarterly estimated payments, take-home pay and your break-even hourly rate as a US freelancer.">
+  <link rel="canonical" href="https://jangh0232-oss.github.io/smartcalcs/freelancer-tax/">
+  <meta name="robots" content="index,follow,max-image-preview:large">
+  <meta name="google-adsense-account" content="ca-pub-5508814616565309">
+  <meta name="theme-color" content="#0b2545">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="SmartCalcs">
+  <meta property="og:title" content="Freelancer &amp; Self-Employed Tax Calculator (US, 2026) — SmartCalcs">
+  <meta property="og:description" content="Estimate 2026 self-employment tax, federal and state income tax, quarterly estimated payments, take-home pay and your break-even hourly rate as a US freelancer.">
+  <meta property="og:url" content="https://jangh0232-oss.github.io/smartcalcs/freelancer-tax/">
+  <meta property="og:locale" content="en_US">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Freelancer &amp; Self-Employed Tax Calculator (US, 2026) — SmartCalcs">
+  <meta name="twitter:description" content="Estimate 2026 self-employment tax, federal and state income tax, quarterly estimated payments, take-home pay and your break-even hourly rate as a US freelancer.">
+  <link rel="icon" type="image/svg+xml" href="../favicon.svg">
+  <link rel="stylesheet" href="../assets/css/styles.css">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","@id":"https://jangh0232-oss.github.io/smartcalcs/freelancer-tax/#app","name":"US Freelancer & Self-Employed Tax & Break-Even Calculator","url":"https://jangh0232-oss.github.io/smartcalcs/freelancer-tax/","description":"Estimate 2026 self-employment tax, federal and state income tax, quarterly estimated payments, take-home pay and your break-even hourly rate as a US freelancer.","applicationCategory":"FinanceApplication","operatingSystem":"Any (web browser)","browserRequirements":"Requires JavaScript","isAccessibleForFree":true,"inLanguage":"en-US","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"publisher":{"@type":"Organization","name":"SmartCalcs","url":"https://jangh0232-oss.github.io/smartcalcs/"}},{"@type":"FAQPage","@id":"https://jangh0232-oss.github.io/smartcalcs/freelancer-tax/#faq","mainEntity":[{"@type":"Question","name":"Why is self-employment tax calculated on only 92.35% of my net profit?","acceptedAnswer":{"@type":"Answer","text":"Self-employed people pay both the employee and employer halves of Social Security and Medicare: 12.4% + 2.9% = 15.3%. Schedule SE multiplies net profit by 92.35% to roughly back out the employer-equivalent half, so the tax base matches what an employee would pay on combined wages. You may also deduct half of your SE tax from taxable income, which this calculator does."}},{"@type":"Question","name":"What is the 2026 Social Security wage base?","acceptedAnswer":{"@type":"Answer","text":"For 2026 the Social Security wage base is $184,500. The 12.4% Social Security part of SE tax stops once net self-employment earnings (92.35% of profit) exceed that amount. The 2.9% Medicare part has no cap, and an additional 0.9% Medicare tax applies to earnings above $200,000 for a single filer."}},{"@type":"Question","name":"How is the quarterly tax payment estimated?","acceptedAnswer":{"@type":"Answer","text":"We divide total estimated tax (SE tax + federal income tax + state tax) by four. Actual Form 1040-ES payments are generally due April 15, June 15, September 15 and January 15 and should reflect income received so far. The IRS safe harbor is generally 90% of this year's tax or 100% of last year's tax (110% if adjusted gross income exceeded $150,000)."}},{"@type":"Question","name":"What does this freelancer tax calculator leave out?","acceptedAnswer":{"@type":"Answer","text":"It assumes a single filer with no other income, uses the standard deduction, and ignores tax credits, itemized deductions, the qualified business income (QBI) deduction, retirement contributions, self-employed health insurance and state-specific rules. Treat the result as a planning estimate, not a tax return."}},{"@type":"Question","name":"How is the break-even hourly rate different from the required hourly rate?","acceptedAnswer":{"@type":"Answer","text":"The break-even hourly rate is the gross revenue per hour needed to cover business expenses, platform fees and taxes with $0 left over. The required hourly rate solves for the revenue per hour that leaves you with your target annual take-home pay after tax."}},{"@type":"Question","name":"What state effective tax rate should I enter?","acceptedAnswer":{"@type":"Answer","text":"Use your state's effective income tax rate on your net profit, not its top marginal rate. If you live in a state with no income tax (for example Texas, Florida, Nevada, Washington, Tennessee or Wyoming), enter 0%. Local city taxes such as New York City's should be added to the rate."}}]},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://jangh0232-oss.github.io/smartcalcs/"},{"@type":"ListItem","position":2,"name":"Freelancer Tax","item":"https://jangh0232-oss.github.io/smartcalcs/freelancer-tax/"}]}]}</script>
+  <!--
+    AdSense: this site is verified for publisher ca-pub-5508814616565309 via the google-adsense-account meta tag and /ads.txt.
+    After the site is approved in Google AdSense, paste the AdSense ad code snippet here (head, async script).
+    Reserved (hidden) ad containers exist only below the result area and above the footer of calculator pages.
+  -->
+</head>
+<body data-root="../" data-page="freelancer-tax">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+  <div class="wrap header-inner">
+    <a class="brand" href="../" aria-label="SmartCalcs home">
+      <span class="brand-mark" aria-hidden="true">&#8721;</span>
+      <span>SmartCalcs<small>Free finance calculators</small></span>
+    </a>
+    <nav class="nav" aria-label="Calculators"><a href="../">All Calculators</a><a href="../freelancer-tax/">Freelancer Tax</a><a href="../trucking-cpm/">Trucking CPM</a><a href="../rental-yield/">Rental Yield</a><a href="../creator-payout/">Creator Payout</a><a href="../hourly-pay/">Hourly Pay</a></nav>
+  </div>
+</header>
+  <main id="main">
+
+    <section class="page-head">
+      <div class="wrap">
+        <nav class="breadcrumb" aria-label="Breadcrumb"><a href="../">Home</a><span aria-hidden="true">/</span>Freelancer Tax</nav>
+        <h1>US Freelancer &amp; Self-Employed Tax Calculator</h1>
+        <p class="lede">Estimate your 2026 self-employment tax, federal and state income tax, quarterly set-aside, after-tax income and the hourly rate you need to charge.</p>
+        <span class="updated">Updated January 1, 2027 &middot; 2026 tax-year figures, single filer</span>
+      </div>
+    </section>
+    <section class="section-tight">
+      <div class="wrap">
+        <div class="calc-layout">
+          
+<form class="card calc-form" data-calc="freelancer" id="calcForm" novalidate autocomplete="off">
+  <h2>Your freelance numbers</h2>
+  <p class="form-intro">Enter annual figures (or switch income to monthly). All fields are editable.</p>
+
+  <fieldset class="field-group">
+    <legend>Income &amp; costs</legend>
+    <div class="field-grid cols-2">
+      <div class="field">
+        <label for="grossIncome">Gross income</label>
+        <div class="input-wrap has-prefix"><span class="prefix">$</span>
+          <input type="number" id="grossIncome" name="grossIncome" value="90000" min="0" step="100" inputmode="decimal">
+        </div>
+        <span class="hint" data-out="grossAnnualHint">Entered as annual gross revenue</span>
+      </div>
+      <div class="field">
+        <label for="incomePeriod">Income entered as</label>
+        <select id="incomePeriod" name="incomePeriod">
+          <option value="annual" selected>Annual (per year)</option>
+          <option value="monthly">Monthly (per month)</option>
+        </select>
+        <span class="hint">Monthly income is multiplied by 12 for tax estimates.</span>
+      </div>
+      <div class="field">
+        <label for="expenses">Business expenses (per year)</label>
+        <div class="input-wrap has-prefix"><span class="prefix">$</span>
+          <input type="number" id="expenses" name="expenses" value="12000" min="0" step="100" inputmode="decimal">
+        </div>
+        <span class="hint">Software, home office, equipment, contractor pay, marketing, etc.</span>
+      </div>
+      <div class="field">
+        <label for="feePct">Platform &amp; payment fees</label>
+        <div class="input-wrap has-suffix">
+          <input type="number" id="feePct" name="feePct" value="3" min="0" max="100" step="0.1" inputmode="decimal">
+          <span class="suffix">%</span>
+        </div>
+        <span class="hint">Estimated % of gross revenue (Stripe 2.9% + 30&cent;, marketplaces 10&ndash;30%).</span>
+      </div>
+    </div>
+  </fieldset>
+
+  <fieldset class="field-group">
+    <legend>Taxes &amp; hours</legend>
+    <div class="field-grid">
+      <div class="field">
+        <label for="stateRate">State effective income tax rate</label>
+        <div class="slider-row">
+          <input type="range" id="stateRate" name="stateRate" min="0" max="15" step="0.1" value="5" data-suffix="%">
+          <output for="stateRate">5.0%</output>
+        </div>
+        <span class="hint">Flat estimate applied to net profit. No-income-tax states: 0%.</span>
+      </div>
+    </div>
+    <div class="field-grid cols-2" style="margin-top:12px">
+      <div class="field">
+        <label for="hoursPerWeek">Billable hours per week</label>
+        <input type="number" id="hoursPerWeek" name="hoursPerWeek" value="30" min="0" max="168" step="0.5" inputmode="decimal">
+        <span class="hint">Used to convert income into an effective hourly rate (&times; 52 weeks).</span>
+      </div>
+      <div class="field">
+        <label for="targetTakeHome">Target annual take-home pay</label>
+        <div class="input-wrap has-prefix"><span class="prefix">$</span>
+          <input type="number" id="targetTakeHome" name="targetTakeHome" value="60000" min="0" step="500" inputmode="decimal">
+        </div>
+        <span class="hint">We solve for the gross hourly rate that leaves this much after tax.</span>
+      </div>
+    </div>
+  </fieldset>
+
+  <div class="form-actions"><button type="reset" class="btn btn-secondary">Reset to defaults</button><span class="btn-note">Results update as you type. Nothing is sent to a server.</span></div>
+</form>
+
+          <div class="calc-results-col">
+            
+<div class="card results-card" id="results">
+  <h2>Your estimate</h2>
+  <p class="results-sub">2026 tax-year rules, single filer &middot; estimate only</p>
+
+  <div class="hero-result">
+    <div class="hero-label">Estimated monthly take-home</div>
+    <div class="hero-value" data-out="monthlyAfterTax">&ndash;</div>
+    <div class="hero-caption">After federal income tax, SE tax and state tax &middot; <span data-out="afterTax">&ndash;</span> per year</div>
+  </div>
+
+  <div class="stat-grid cols-3">
+    <div class="stat "><div class="stat-label">After-tax income (annual)</div><div class="stat-value"><span data-out="afterTax">&ndash;</span></div><div class="stat-note">Net profit &minus; total estimated tax</div></div>
+    <div class="stat "><div class="stat-label">Total estimated tax</div><div class="stat-value"><span data-out="totalTax">&ndash;</span></div><div class="stat-note">SE + federal + state</div></div>
+    <div class="stat "><div class="stat-label">Effective tax rate</div><div class="stat-value"><span data-out="effectiveTaxRate">&ndash;</span></div><div class="stat-note">Total tax &divide; net profit</div></div>
+  </div>
+  <div class="stat-grid cols-3">
+    <div class="stat "><div class="stat-label">Quarterly set-aside</div><div class="stat-value"><span data-out="quarterlyTax">&ndash;</span></div><div class="stat-note">Total estimated tax &divide; 4</div></div>
+    <div class="stat "><div class="stat-label">Net profit</div><div class="stat-value"><span data-out="netProfit">&ndash;</span></div><div class="stat-note">Revenue &minus; expenses &minus; fees</div></div>
+    <div class="stat "><div class="stat-label">Self-employment tax</div><div class="stat-value"><span data-out="seTax">&ndash;</span></div><div class="stat-note"><span data-out="seDetail">&ndash;</span></div></div>
+  </div>
+
+  <ul class="breakdown">
+    <li><span class="bk-label">Gross revenue</span><span class="bk-value"><span data-out="gross">&ndash;</span></span></li>
+    <li><span class="bk-label">Business expenses</span><span class="bk-value"><span data-out="expenses">&ndash;</span></span></li>
+    <li><span class="bk-label">Platform &amp; payment fees</span><span class="bk-value"><span data-out="platformFees">&ndash;</span></span></li>
+    <li><span class="bk-label">Net profit<small>Your Schedule C profit before income tax</small></span><span class="bk-value"><span data-out="netProfit">&ndash;</span></span></li>
+    <li><span class="bk-label">Self-employment tax<small>Net profit &times; 92.35% &times; 15.3% (SS capped at $184,500)</small></span><span class="bk-value"><span data-out="seTax">&ndash;</span></span></li>
+    <li><span class="bk-label">Federal income tax<small>Taxable income <span data-out="federalTaxable">&ndash;</span> after &frac12; SE tax + $16,100 standard deduction</small></span><span class="bk-value"><span data-out="federalTax">&ndash;</span></span></li>
+    <li><span class="bk-label">State income tax<small>Net profit &times; your state effective rate</small></span><span class="bk-value"><span data-out="stateTax">&ndash;</span></span></li>
+    <li class="bk-total"><span class="bk-label">Total estimated tax</span><span class="bk-value"><span data-out="totalTax">&ndash;</span></span></li>
+    <li><span class="bk-label">Quarterly payment (estimated)<small>Total tax &divide; 4</small></span><span class="bk-value"><span data-out="quarterlyTax">&ndash;</span></span></li>
+  </ul>
+
+  <div class="stack-bar" aria-hidden="true">
+    <span class="seg-after" data-bar="bar-after"></span>
+    <span class="seg-fed" data-bar="bar-fed"></span>
+    <span class="seg-se" data-bar="bar-se"></span>
+    <span class="seg-state" data-bar="bar-state"></span>
+  </div>
+  <ul class="stack-legend"><li><span class="dot seg-after"></span>You keep <b><span data-out="barShareAfter">&ndash;</span></b></li><li><span class="dot seg-fed"></span>Federal <b></b></li><li><span class="dot seg-se"></span>SE tax <b></b></li><li><span class="dot seg-state"></span>State <b></b></li></ul>
+
+  <h3 style="margin-top:18px">Hourly rate &amp; break-even</h3>
+  <ul class="breakdown">
+    <li><span class="bk-label">Billable hours per year<small>Hours per week &times; 52</small></span><span class="bk-value"><span data-out="totalHours">&ndash;</span></span></li>
+    <li><span class="bk-label">Effective take-home hourly<small>After-tax income &divide; billable hours</small></span><span class="bk-value"><span data-out="effectiveHourly">&ndash;</span></span></li>
+    <li><span class="bk-label">Break-even hourly rate<small>Covers costs &amp; taxes with $0 take-home (gross <span data-out="breakEvenGross">&ndash;</span>)</small></span><span class="bk-value"><span data-out="breakEvenHourly">&ndash;</span></span></li>
+    <li><span class="bk-label">Required hourly for your target<small>Gross revenue needed for your target take-home: <span data-out="requiredGross">&ndash;</span></small></span><span class="bk-value"><span data-out="requiredHourly">&ndash;</span></span></li>
+  </ul>
+
+  <div class="estimate-note">Estimates use 2026 IRS Rev. Proc. 2025-32 single-filer brackets and the $16,100 standard deduction, plus the SSA 2026 Social Security wage base of $184,500. They exclude credits, itemized deductions, the QBI deduction and other income. <span>Rate data reviewed: <span data-out="ratesUpdatedAt">January 1, 2027</span>.</span></div>
+</div>
+
+            <!-- AdSense reserved slot (after-results) — hidden until AdSense is approved for this site. Insert the approved ad unit code inside this container, then remove the hidden attribute. -->
+<div class="ad-reserve" data-ad-slot="after-results" hidden aria-hidden="true"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section class="section">
+      <div class="wrap">
+        <div class="content-grid"><div class="prose">
+<h2>How this freelancer tax calculator works</h2>
+<p>Type your gross revenue, business expenses and the share of revenue that goes to platforms and payment processors. The calculator builds a simple Schedule C profit figure, then layers on the three taxes a US self-employed person typically owes: <strong>self-employment tax</strong>, <strong>federal income tax</strong> and an estimate of <strong>state income tax</strong>. From that it works out how much to set aside each quarter, your after-tax income, and the hourly rate you need to charge.</p>
+<ul>
+  <li><strong>Net profit</strong> is gross revenue minus business expenses and platform/payment fees.</li>
+  <li><strong>SE tax</strong> is 15.3% of 92.35% of net profit (12.4% Social Security up to the $184,500 wage base plus 2.9% Medicare).</li>
+  <li><strong>Federal income tax</strong> uses 2026 single-filer brackets on net profit after the half-SE-tax deduction and the $16,100 standard deduction.</li>
+  <li><strong>State income tax</strong> is a flat estimate: net profit &times; the effective rate you choose.</li>
+</ul>
+
+<h2>The formulas behind the numbers</h2>
+<pre class="formula">Platform fees      = Gross revenue x Fee %
+Net profit         = Gross revenue - Expenses - Platform fees
+
+SE tax             = Net profit x 92.35% x 15.3%
+  Social Security  12.4% up to $184,500 of net earnings (2026 wage base)
+  Medicare         2.9% on all net earnings; +0.9% above $200,000 (single)
+
+Federal income tax = 2026 brackets on (Net profit - 1/2 SE tax - $16,100)
+State income tax   = Net profit x State effective rate
+
+Total estimated tax = SE tax + Federal income tax + State income tax
+Quarterly set-aside = Total estimated tax / 4
+After-tax income    = Net profit - Total estimated tax
+Effective hourly    = After-tax income / (Hours per week x 52)</pre>
+
+<h2>What each result means</h2>
+<h3>Net profit</h3>
+<p>This is the starting point of every other line: what is left from revenue after business expenses and transaction fees. It is also the base for self-employment tax and state tax.</p>
+<h3>Self-employment tax (SE tax)</h3>
+<p>SE tax funds Social Security and Medicare for people who work for themselves. Most freelancers owe it once net earnings reach $400. In 2026, the Social Security piece applies to the first $184,500 of net earnings; Medicare applies to all of it. High earners should also watch the 0.9% Additional Medicare Tax over $200,000 (single).</p>
+<h3>Federal income tax and taxable income</h3>
+<p>After halving your SE tax (the employer-equivalent deduction) and subtracting the single standard deduction of $16,100, what remains is taxed through the 10% to 37% 2026 brackets shown on this page. The calculator shows the taxable income figure so you can check where you stand.</p>
+<h3>Quarterly set-aside</h3>
+<p>One simple planning method is to bank a quarter of your estimated annual tax each quarter. If income is uneven, use Form 1040-ES to annualize your actual income and adjust each payment.</p>
+<h3>Break-even and required hourly rates</h3>
+<p>These two numbers answer different questions. <strong>Break-even</strong> is the lowest rate per hour that covers your costs and taxes and leaves nothing. <strong>Required hourly</strong> is the rate that produces the after-tax take-home pay you want. Both assume your billable hours and fee percentage stay the same.</p>
+
+<h2>Who it is for</h2>
+<p>This tool is aimed at US sole proprietors, 1099-NEC contractors, solo consultants, designers, writers, rideshare and delivery drivers, and anyone who needs to quote an hourly rate that survives taxes. If you are an S-corp or partnership with payroll, your tax picture is different and this estimate will be too high or too low in places.</p>
+
+<div class="callout"><strong>Planning tip:</strong> Raise your rate against the <em>required hourly</em> figure, not the break-even one. Break-even only keeps the lights on; the required rate pays you.</div>
+
+<h2>Frequently asked questions</h2><details class="faq"><summary>Why is self-employment tax calculated on only 92.35% of my net profit?</summary><div class="faq-body"><p>Self-employed people pay both the employee and employer halves of Social Security and Medicare: 12.4% + 2.9% = 15.3%. Schedule SE multiplies net profit by 92.35% to roughly back out the employer-equivalent half, so the tax base matches what an employee would pay on combined wages. You may also deduct half of your SE tax from taxable income, which this calculator does.</p></div></details>
+<details class="faq"><summary>What is the 2026 Social Security wage base?</summary><div class="faq-body"><p>For 2026 the Social Security wage base is $184,500. The 12.4% Social Security part of SE tax stops once net self-employment earnings (92.35% of profit) exceed that amount. The 2.9% Medicare part has no cap, and an additional 0.9% Medicare tax applies to earnings above $200,000 for a single filer.</p></div></details>
+<details class="faq"><summary>How is the quarterly tax payment estimated?</summary><div class="faq-body"><p>We divide total estimated tax (SE tax + federal income tax + state tax) by four. Actual Form 1040-ES payments are generally due April 15, June 15, September 15 and January 15 and should reflect income received so far. The IRS safe harbor is generally 90% of this year's tax or 100% of last year's tax (110% if adjusted gross income exceeded $150,000).</p></div></details>
+<details class="faq"><summary>What does this freelancer tax calculator leave out?</summary><div class="faq-body"><p>It assumes a single filer with no other income, uses the standard deduction, and ignores tax credits, itemized deductions, the qualified business income (QBI) deduction, retirement contributions, self-employed health insurance and state-specific rules. Treat the result as a planning estimate, not a tax return.</p></div></details>
+<details class="faq"><summary>How is the break-even hourly rate different from the required hourly rate?</summary><div class="faq-body"><p>The break-even hourly rate is the gross revenue per hour needed to cover business expenses, platform fees and taxes with $0 left over. The required hourly rate solves for the revenue per hour that leaves you with your target annual take-home pay after tax.</p></div></details>
+<details class="faq"><summary>What state effective tax rate should I enter?</summary><div class="faq-body"><p>Use your state's effective income tax rate on your net profit, not its top marginal rate. If you live in a state with no income tax (for example Texas, Florida, Nevada, Washington, Tennessee or Wyoming), enter 0%. Local city taxes such as New York City's should be added to the rate.</p></div></details>
+<details class="ko-summary"><summary>&#55092;&#44397;&#50612; &#50836;&#50557; (Korean summary)</summary><div class="ko-body"><p><strong>&#54532;&#47532;&#47004;&#49436; &middot; 1&#51064; &#49324;&#50629;&#51088; &#49464;&#44552; &#44228;&#49328;&#44592;</strong></p><ul><li>&#48120;&#44397; &#54644;&#50865; 1&#51064; &#49324;&#50629;&#51088;(&#54532;&#47532;&#47004;&#49436;) &#49548;&#46301;&#51032; 2026&#45380; &#44592;&#51456; &#49464;&#44552;&#51012; &#52628;&#51221;&#54633;&#45768;&#45796;(&#46020; &#54616;&#45208; &#44592;&#51456;).</li><li>&#51077;&#47141;: &#52509;&#49688;&#51077;, &#44221;&#48708;, &#54540;&#47057;&#54268; &middot; &#44208;&#51228; &#49688;&#49688;&#47308;(%), &#51452;(&#48120;&#44397; &#48120;&#44397; &#51452;) &#49892;&#54952;&#49464;&#50984;, &#44544;&#47196; &#49884;&#44036;, &#47785;&#54364; &#49464;&#54980; &#49548;&#46301;.</li><li>&#44228;&#49328;: &#49692;&#51060;&#51061;, SE tax(&#49692;&#51060;&#51061; &times; 92.35% &times; 15.3%, 2026&#45380; Social Security &#49345;&#54620;&#50529; $184,500), &#48516;&#44592;&#48324; &#44480;&#45236;&#44592;(&#52509;&#49464;&#44552; &divide; 4), &#49464;&#54980; &#49692;&#51060;&#51061;, &#49548;&#46301;&#51060; &#51064; &#49884;&#44036;&#47308;(&#49552;&#51061;&#48516;&#44592;&#51216;/&#47785;&#54364; &#49884;&#44536;&#45936;).</li><li>&#51452;&#51032;: &#47004;&#48264;(IRS)&#50752; &#49324;&#54988;&#48371;&#51060;&#50640;&#49436; &#44277;&#54364;&#46108; 2026&#45380; &#49464;&#50984;&#51012; &#49324;&#50857;&#54616;&#50668; &#51221;&#49345;&#44256;&#44036;&#51060; &#50501;&#44036; &#44592;&#51456; &#48120;&#44397;&#49352;&#45716; &#49324;&#50857;&#51088;&#51032; &#51652;&#49884;&#51201; &#49464;&#47924;&#51088;&#47928;&#51060; &#50557;&#48152;&#45768;&#45796;.</li></ul></div></details>
+</div><aside class="aside-stack"><div class="aside-card"><h3>Official sources</h3><ul class="aside-links"><li><a href="https://www.irs.gov/businesses/small-businesses-self-employed/self-employment-tax-social-security-and-medicare-taxes" rel="noopener" target="_blank">IRS &mdash; Self-employment tax (Schedule SE, 2026 wage base $184,500)</a></li><li><a href="https://www.irs.gov/irb/2025-45_IRB" rel="noopener" target="_blank">IRS Internal Revenue Bulletin 2025-45 &mdash; 2026 tax brackets and standard deduction (Rev. Proc. 2025-32)</a></li><li><a href="https://www.ssa.gov/pubs/EN-05-10003.pdf" rel="noopener" target="_blank">SSA &mdash; Social Security &amp; Medicare tax rates and 2026 wage cap</a></li></ul></div><div class="aside-card"><h3>Related calculators</h3><ul class="aside-links"><li><a href="trucking-cpm/">Trucking Cost-Per-Mile</a><span>Open calculator</span></li><li><a href="rental-yield/">Rental Yield (Cap Rate / DSCR)</a><span>Open calculator</span></li><li><a href="creator-payout/">Creator & Publishing Payout</a><span>Open calculator</span></li><li><a href="hourly-pay/">Hourly, Overtime & Tips</a><span>Open calculator</span></li></ul></div><div class="aside-card"><h3>Key assumptions</h3><ul><li>Single filer, standard deduction, no other income</li><li>2026 brackets and $16,100 standard deduction</li><li>SE tax: 92.35% &times; 15.3%, SS cap $184,500</li><li>State tax as a flat effective rate on net profit</li><li>Excludes QBI, credits, itemized deductions and retirement plans</li></ul></div><div class="aside-card"><h3>Disclaimer</h3><p>Estimates for educational purposes only &mdash; not tax, legal or accounting advice. Confirm figures with the IRS, your state and a tax professional. <a href="../disclaimer/">Read the full disclaimer</a>.</p></div></aside></div>
+      </div>
+    </section>
+    <!-- AdSense reserved slot (pre-footer) — hidden until AdSense is approved for this site. Insert the approved ad unit code inside this container, then remove the hidden attribute. -->
+<div class="ad-reserve" data-ad-slot="pre-footer" hidden aria-hidden="true"></div>
+
+  </main>
+  <footer class="site-footer">
+  <div class="wrap">
+    <div class="footer-grid">
+      <div>
+        <div class="footer-brand"><span class="brand-mark" aria-hidden="true">&#8721;</span> SmartCalcs</div>
+        <p>Free, privacy-friendly calculators for US freelancers, owner-operators, rental investors, creators and hourly workers. Every calculation runs in your browser.</p>
+      </div>
+      <div>
+        <h3>Calculators</h3>
+        <ul class="footer-links"><li><a href="../freelancer-tax/">Freelancer Tax & Break-Even</a></li><li><a href="../trucking-cpm/">Trucking Cost-Per-Mile</a></li><li><a href="../rental-yield/">Rental Yield (Cap Rate / DSCR)</a></li><li><a href="../creator-payout/">Creator & Publishing Payout</a></li><li><a href="../hourly-pay/">Hourly, Overtime & Tips</a></li></ul>
+      </div>
+      <div>
+        <h3>Site</h3>
+        <ul class="footer-links"><li><a href="../about/">About</a></li><li><a href="../privacy/">Privacy Policy</a></li><li><a href="../disclaimer/">Disclaimer</a></li><li><a href="../contact/">Contact</a></li></ul>
+      </div>
+    </div>
+    <p class="footer-legal">&copy; 2027 SmartCalcs. All calculators provide estimates for educational purposes only and are not tax, legal, lending or investment advice. See our <a href="../disclaimer/">Disclaimer</a> and <a href="../privacy/">Privacy Policy</a>. Rate data last reviewed January 1, 2027.</p>
+  </div>
+</footer>
+  <script src="../assets/js/calc-core.js" defer></script>
+  <script src="../assets/js/app.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Hourly, Overtime &amp; Tip Take-Home Pay Calculator (US) — SmartCalcs</title>
+  <meta name="description" content="Estimate weekly, monthly and yearly take-home pay from your hourly rate, overtime hours (1.5×), weekly tips and an estimated total tax rate.">
+  <link rel="canonical" href="https://jangh0232-oss.github.io/smartcalcs/hourly-pay/">
+  <meta name="robots" content="index,follow,max-image-preview:large">
+  <meta name="google-adsense-account" content="ca-pub-5508814616565309">
+  <meta name="theme-color" content="#0b2545">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="SmartCalcs">
+  <meta property="og:title" content="Hourly, Overtime &amp; Tip Take-Home Pay Calculator (US) — SmartCalcs">
+  <meta property="og:description" content="Estimate weekly, monthly and yearly take-home pay from your hourly rate, overtime hours (1.5×), weekly tips and an estimated total tax rate.">
+  <meta property="og:url" content="https://jangh0232-oss.github.io/smartcalcs/hourly-pay/">
+  <meta property="og:locale" content="en_US">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Hourly, Overtime &amp; Tip Take-Home Pay Calculator (US) — SmartCalcs">
+  <meta name="twitter:description" content="Estimate weekly, monthly and yearly take-home pay from your hourly rate, overtime hours (1.5×), weekly tips and an estimated total tax rate.">
+  <link rel="icon" type="image/svg+xml" href="../favicon.svg">
+  <link rel="stylesheet" href="../assets/css/styles.css">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","@id":"https://jangh0232-oss.github.io/smartcalcs/hourly-pay/#app","name":"US Hourly, Overtime & Tip Take-Home Pay Estimator","url":"https://jangh0232-oss.github.io/smartcalcs/hourly-pay/","description":"Estimate weekly, monthly and yearly take-home pay from your hourly rate, overtime hours (1.5×), weekly tips and an estimated total tax rate.","applicationCategory":"FinanceApplication","operatingSystem":"Any (web browser)","browserRequirements":"Requires JavaScript","isAccessibleForFree":true,"inLanguage":"en-US","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"publisher":{"@type":"Organization","name":"SmartCalcs","url":"https://jangh0232-oss.github.io/smartcalcs/"}},{"@type":"FAQPage","@id":"https://jangh0232-oss.github.io/smartcalcs/hourly-pay/#faq","mainEntity":[{"@type":"Question","name":"Is overtime always 1.5 times?","acceptedAnswer":{"@type":"Answer","text":"Under the federal FLSA, covered non-exempt employees are generally paid at least 1.5 times their regular rate for hours over 40 in a workweek. Some states, such as California, require daily overtime or higher rates, and collective agreements or employer policies can be more generous. This calculator uses 1.5 times for the overtime hours you enter."}},{"@type":"Question","name":"Are tips taxed?","acceptedAnswer":{"@type":"Answer","text":"Yes. Tips are taxable income and the IRS treats them as wages for income tax and FICA withholding. This tool applies your blended effective tax rate to tips as well. Rules on tip credits and tip pooling vary by state."}},{"@type":"Question","name":"What effective tax rate should I enter?","acceptedAnswer":{"@type":"Answer","text":"Use a blended estimate of federal income tax plus FICA (Social Security 6.2% and Medicare 1.45%) plus state income tax. Many full-time hourly workers land roughly between 12% and 25% depending on income and state; your last pay stub is the best calibration. This is a simplification because FICA's Social Security part stops at the wage base and brackets are progressive."}},{"@type":"Question","name":"How is monthly pay calculated?","acceptedAnswer":{"@type":"Answer","text":"Monthly figures are weekly gross pay multiplied by weeks worked per year, then divided by 12, so months are averaged rather than tied to a particular number of workdays."}},{"@type":"Question","name":"Does overtime apply to tips?","acceptedAnswer":{"@type":"Answer","text":"No. The overtime premium here is computed only on your hourly rate for overtime hours. Tip-related minimum-wage and tip-credit rules are separate and can treat tipped employees differently."}},{"@type":"Question","name":"What if I take unpaid weeks off?","acceptedAnswer":{"@type":"Answer","text":"Change weeks worked per year, for example to 48 or 50. Weekly figures stay the same; monthly and annual take-home adjust to the weeks you actually work."}}]},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://jangh0232-oss.github.io/smartcalcs/"},{"@type":"ListItem","position":2,"name":"Hourly Pay","item":"https://jangh0232-oss.github.io/smartcalcs/hourly-pay/"}]}]}</script>
+  <!--
+    AdSense: this site is verified for publisher ca-pub-5508814616565309 via the google-adsense-account meta tag and /ads.txt.
+    After the site is approved in Google AdSense, paste the AdSense ad code snippet here (head, async script).
+    Reserved (hidden) ad containers exist only below the result area and above the footer of calculator pages.
+  -->
+</head>
+<body data-root="../" data-page="hourly-pay">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+  <div class="wrap header-inner">
+    <a class="brand" href="../" aria-label="SmartCalcs home">
+      <span class="brand-mark" aria-hidden="true">&#8721;</span>
+      <span>SmartCalcs<small>Free finance calculators</small></span>
+    </a>
+    <nav class="nav" aria-label="Calculators"><a href="../">All Calculators</a><a href="../freelancer-tax/">Freelancer Tax</a><a href="../trucking-cpm/">Trucking CPM</a><a href="../rental-yield/">Rental Yield</a><a href="../creator-payout/">Creator Payout</a><a href="../hourly-pay/">Hourly Pay</a></nav>
+  </div>
+</header>
+  <main id="main">
+
+    <section class="page-head">
+      <div class="wrap">
+        <nav class="breadcrumb" aria-label="Breadcrumb"><a href="../">Home</a><span aria-hidden="true">/</span>Hourly Pay</nav>
+        <h1>US Hourly, Overtime &amp; Tip Take-Home Pay Estimator</h1>
+        <p class="lede">Estimate weekly, monthly and annual take-home pay from your hourly rate, 1.5&times; overtime hours, weekly tips and a blended effective tax rate.</p>
+        <span class="updated">Updated January 1, 2027 &middot; US hourly &amp; tipped pay estimate</span>
+      </div>
+    </section>
+    <section class="section-tight">
+      <div class="wrap">
+        <div class="calc-layout">
+          
+<form class="card calc-form" data-calc="hourly" id="calcForm" novalidate autocomplete="off">
+  <h2>Your hours &amp; pay</h2>
+  <p class="form-intro">Enter your hourly rate, weekly hours, tips and a blended tax rate estimate.</p>
+
+  <fieldset class="field-group">
+    <legend>Pay &amp; hours per week</legend>
+    <div class="field-grid cols-2">
+      <div class="field">
+        <label for="hourlyRate">Hourly rate</label>
+        <div class="input-wrap has-prefix"><span class="prefix">$</span>
+          <input type="number" id="hourlyRate" name="hourlyRate" value="22" min="0" step="0.01" inputmode="decimal">
+          <span class="suffix" style="right:36px">/hr</span>
+        </div>
+      </div>
+      <div class="field">
+        <label for="regularHours">Regular hours per week</label>
+        <input type="number" id="regularHours" name="regularHours" value="40" min="0" max="168" step="0.5" inputmode="decimal">
+      </div>
+      <div class="field">
+        <label for="overtimeHours">Overtime hours per week (1.5&times;)</label>
+        <input type="number" id="overtimeHours" name="overtimeHours" value="6" min="0" max="168" step="0.5" inputmode="decimal">
+        <span class="hint">Paid at 1.5&times; your hourly rate.</span>
+      </div>
+      <div class="field">
+        <label for="weeklyTips">Tips per week</label>
+        <div class="input-wrap has-prefix"><span class="prefix">$</span>
+          <input type="number" id="weeklyTips" name="weeklyTips" value="40" min="0" step="1" inputmode="decimal">
+        </div>
+      </div>
+    </div>
+  </fieldset>
+
+  <fieldset class="field-group">
+    <legend>Year &amp; taxes</legend>
+    <div class="field-grid cols-2">
+      <div class="field">
+        <label for="weeksPerYear">Weeks worked per year</label>
+        <input type="number" id="weeksPerYear" name="weeksPerYear" value="52" min="1" max="52" step="1" inputmode="decimal">
+        <span class="hint">Use 48&ndash;52 for full-time; fewer for seasonal work.</span>
+      </div>
+      <div class="field">
+        <label for="taxRate">Estimated total effective tax rate</label>
+        <div class="slider-row">
+          <input type="range" id="taxRate" name="taxRate" min="0" max="50" step="0.5" value="18" data-suffix="%">
+          <output for="taxRate">18.0%</output>
+        </div>
+        <span class="hint">Federal income tax + FICA (7.65%) + state tax, blended into one rate.</span>
+      </div>
+    </div>
+  </fieldset>
+
+  <div class="form-actions"><button type="reset" class="btn btn-secondary">Reset to defaults</button><span class="btn-note">Results update as you type. Nothing is sent to a server.</span></div>
+</form>
+
+          <div class="calc-results-col">
+            
+<div class="card results-card" id="results">
+  <h2>Your take-home estimate</h2>
+  <p class="results-sub">Blended effective tax rate &middot; pre-tax pay shown separately</p>
+
+  <div class="hero-result">
+    <div class="hero-label">Estimated annual take-home</div>
+    <div class="hero-value" data-out="annualNet">&ndash;</div>
+    <div class="hero-caption"><span data-out="weeklyNet">&ndash;</span> per week &middot; <span data-out="monthlyNet">&ndash;</span> per month</div>
+  </div>
+
+  <div class="stat-grid cols-3">
+    <div class="stat "><div class="stat-label">Weekly gross</div><div class="stat-value"><span data-out="weeklyGross">&ndash;</span></div><div class="stat-note">Regular + overtime + tips</div></div>
+    <div class="stat "><div class="stat-label">Monthly gross</div><div class="stat-value"><span data-out="monthlyGross">&ndash;</span></div><div class="stat-note">Annualized &divide; 12</div></div>
+    <div class="stat "><div class="stat-label">Annual gross</div><div class="stat-value"><span data-out="annualGross">&ndash;</span></div><div class="stat-note">Weekly gross &times; weeks worked</div></div>
+  </div>
+  <div class="stat-grid cols-3">
+    <div class="stat "><div class="stat-label">Overtime pay / week</div><div class="stat-value"><span data-out="overtimePay">&ndash;</span></div><div class="stat-note">Includes <span data-out="overtimePremium">&ndash;</span> shift premium</div></div>
+    <div class="stat "><div class="stat-label">Total weekly hours</div><div class="stat-value"><span data-out="totalWeeklyHours">&ndash;</span></div><div class="stat-note">Regular + overtime</div></div>
+    <div class="stat "><div class="stat-label">Effective hourly (gross)</div><div class="stat-value"><span data-out="effectiveHourlyGross">&ndash;</span></div><div class="stat-note">Weekly gross &divide; total hours</div></div>
+  </div>
+
+  <ul class="breakdown">
+    <li><span class="bk-label">Regular pay (weekly)<small>Hourly rate &times; regular hours</small></span><span class="bk-value"><span data-out="regularPay">&ndash;</span></span></li>
+    <li><span class="bk-label">Overtime pay (weekly)<small>Hourly rate &times; 1.5 &times; overtime hours</small></span><span class="bk-value"><span data-out="overtimePay">&ndash;</span></span></li>
+    <li><span class="bk-label">Tips (weekly)</span><span class="bk-value"><span data-out="weeklyTips">&ndash;</span></span></li>
+    <li class="bk-total"><span class="bk-label">Weekly gross pay</span><span class="bk-value"><span data-out="weeklyGross">&ndash;</span></span></li>
+    <li><span class="bk-label">Weekly take-home<small>After estimated tax</small></span><span class="bk-value"><span data-out="weeklyNet">&ndash;</span></span></li>
+    <li><span class="bk-label">Monthly take-home<small>Annualized &divide; 12</small></span><span class="bk-value"><span data-out="monthlyNet">&ndash;</span></span></li>
+    <li class="bk-total"><span class="bk-label">Annual take-home</span><span class="bk-value"><span data-out="annualNet">&ndash;</span></span></li>
+    <li><span class="bk-label">Annual overtime pay</span><span class="bk-value"><span data-out="annualOvertime">&ndash;</span></span></li>
+    <li><span class="bk-label">Annual tips</span><span class="bk-value"><span data-out="annualTips">&ndash;</span></span></li>
+    <li><span class="bk-label">Estimated annual tax<small>Gross &times; blended effective rate</small></span><span class="bk-value"><span data-out="annualTax">&ndash;</span></span></li>
+    <li><span class="bk-label">Effective hourly take-home<small>After-tax weekly &divide; total hours</small></span><span class="bk-value"><span data-out="effectiveHourlyNet">&ndash;</span></span></li>
+  </ul>
+
+  <div class="stack-bar" aria-hidden="true">
+    <span class="seg-regular" data-bar="bar-regular"></span>
+    <span class="seg-overtime" data-bar="bar-overtime"></span>
+    <span class="seg-tips" data-bar="bar-tips"></span>
+  </div>
+  <ul class="stack-legend"><li><span class="dot seg-regular"></span>Regular <b><span data-out="shareRegular">&ndash;</span></b></li><li><span class="dot seg-overtime"></span>Overtime <b><span data-out="shareOvertime">&ndash;</span></b></li><li><span class="dot seg-tips"></span>Tips <b><span data-out="shareTips">&ndash;</span></b></li></ul>
+
+  <div class="estimate-note">Overtime is calculated at 1.5&times; for the hours you enter. One blended tax rate is applied to all pay, which is a simplification: actual withholding depends on your W-4, bracket, state and FICA caps.</div>
+</div>
+
+            <!-- AdSense reserved slot (after-results) — hidden until AdSense is approved for this site. Insert the approved ad unit code inside this container, then remove the hidden attribute. -->
+<div class="ad-reserve" data-ad-slot="after-results" hidden aria-hidden="true"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section class="section">
+      <div class="wrap">
+        <div class="content-grid"><div class="prose">
+<h2>How this hourly pay calculator works</h2>
+<p>Enter your hourly rate, regular and overtime hours, weekly tips and how many weeks you work in a year. The calculator shows <strong>weekly, monthly and annual gross pay</strong>, the <strong>overtime premium</strong> at 1.5&times;, and an estimate of <strong>take-home pay</strong> after a blended effective tax rate you choose.</p>
+<ul>
+  <li><strong>Regular pay</strong> = hourly rate &times; regular hours per week.</li>
+  <li><strong>Overtime pay</strong> = hourly rate &times; 1.5 &times; overtime hours per week.</li>
+  <li><strong>Weekly gross</strong> = regular pay + overtime pay + tips.</li>
+  <li><strong>Take-home</strong> = gross &times; (1 &minus; effective tax rate), annualized across the weeks you work.</li>
+</ul>
+
+<h2>The formulas behind the numbers</h2>
+<pre class="formula">Regular pay      = Hourly rate x Regular hours
+Overtime pay     = Hourly rate x 1.5 x Overtime hours
+Overtime premium = Hourly rate x 0.5 x Overtime hours
+
+Weekly gross     = Regular pay + Overtime pay + Weekly tips
+Monthly gross    = Weekly gross x Weeks worked per year / 12
+Annual gross     = Weekly gross x Weeks worked per year
+
+Take-home (weekly / monthly / annual) = Gross x (1 - Effective tax rate)
+
+Effective hourly (gross) = Weekly gross / (Regular + Overtime hours)
+Effective hourly (net)   = Weekly take-home / (Regular + Overtime hours)</pre>
+
+<h2>What each result means</h2>
+<h3>Overtime premium</h3>
+<p>The extra half of the 1.5&times; rate: for every overtime hour you are paid your normal rate plus an additional 50%. It is shown separately so you can see how much of your check comes from extra hours.</p>
+<h3>Blended effective tax rate</h3>
+<p>Rather than applying federal brackets, FICA and state tax separately, this calculator multiplies all gross pay by one blended effective rate. It is quick and transparent, but it treats tips and overtime the same as regular pay and does not model Social Security's wage cap or credits. Use a rate close to what your pay stub shows as total withholdings divided by gross pay.</p>
+<h3>Effective hourly take-home</h3>
+<p>Your weekly take-home pay divided by all hours worked, including overtime. It shows what an hour of your time really nets after tax, which is useful for comparing a job with tips and overtime against a salaried offer.</p>
+<h3>Monthly and annual figures</h3>
+<p>Weekly pay is multiplied by weeks worked and divided by 12 for a monthly average. If you work 50 weeks instead of 52, monthly and annual figures drop even though your weekly check is unchanged.</p>
+
+<h2>Ideas to get more out of the numbers</h2>
+<ul>
+  <li><strong>Compare the effective hourly rate</strong> of extra overtime hours with your take-home rate: overtime is paid at 1.5&times; but is taxed at your marginal rate, so the net gain per extra hour is smaller than it looks.</li>
+  <li><strong>Track tips separately.</strong> Tips are taxable income and should be reported; your employer's payroll system can include them in withholding.</li>
+  <li><strong>Use your pay stub for the tax rate.</strong> Total taxes withheld divided by gross pay gives a realistic blended rate for this calculator.</li>
+  <li><strong>Check state overtime rules.</strong> Several states require daily overtime or have higher thresholds than the federal 40-hour workweek.</li>
+</ul>
+
+<h2>Frequently asked questions</h2><details class="faq"><summary>Is overtime always 1.5 times?</summary><div class="faq-body"><p>Under the federal FLSA, covered non-exempt employees are generally paid at least 1.5 times their regular rate for hours over 40 in a workweek. Some states, such as California, require daily overtime or higher rates, and collective agreements or employer policies can be more generous. This calculator uses 1.5 times for the overtime hours you enter.</p></div></details>
+<details class="faq"><summary>Are tips taxed?</summary><div class="faq-body"><p>Yes. Tips are taxable income and the IRS treats them as wages for income tax and FICA withholding. This tool applies your blended effective tax rate to tips as well. Rules on tip credits and tip pooling vary by state.</p></div></details>
+<details class="faq"><summary>What effective tax rate should I enter?</summary><div class="faq-body"><p>Use a blended estimate of federal income tax plus FICA (Social Security 6.2% and Medicare 1.45%) plus state income tax. Many full-time hourly workers land roughly between 12% and 25% depending on income and state; your last pay stub is the best calibration. This is a simplification because FICA's Social Security part stops at the wage base and brackets are progressive.</p></div></details>
+<details class="faq"><summary>How is monthly pay calculated?</summary><div class="faq-body"><p>Monthly figures are weekly gross pay multiplied by weeks worked per year, then divided by 12, so months are averaged rather than tied to a particular number of workdays.</p></div></details>
+<details class="faq"><summary>Does overtime apply to tips?</summary><div class="faq-body"><p>No. The overtime premium here is computed only on your hourly rate for overtime hours. Tip-related minimum-wage and tip-credit rules are separate and can treat tipped employees differently.</p></div></details>
+<details class="faq"><summary>What if I take unpaid weeks off?</summary><div class="faq-body"><p>Change weeks worked per year, for example to 48 or 50. Weekly figures stay the same; monthly and annual take-home adjust to the weeks you actually work.</p></div></details>
+<details class="ko-summary"><summary>&#55092;&#44397;&#50612; &#50836;&#50557; (Korean summary)</summary><div class="ko-body"><p><strong>&#48120;&#44397; &#49884;&#44536;&#45733; &middot; &#50640;&#51060;&#53944; &middot; &#54056; &#49892;&#49688;&#47151;&#51061; &#44228;&#49328;&#44592;</strong></p><ul><li>&#51077;&#47141;: &#49884;&#44536;&#45733;(&#49884;&#44036;&#45817;), &#51452;&#44036; &#51221;&#44508; &#49884;&#44036;, &#52488;&#44284;&#44540;&#47196; &#49884;&#44036;(1.5&#48176;), &#51452;&#44036; &#54056;, &#45380; &#44540;&#47196; &#51452;&#49688;, &#54633;&#49352; &#49892;&#54952;&#49464;&#50984;.</li><li>&#44228;&#49328;: &#51452;&#44036; &middot; &#50900;&#44036; &middot; &#50672;&#44036; &#49464;&#51204; &#52509;&#49688;&#51077;, &#52488;&#44284;&#44540;&#47196; &#49688;&#48152;(&#44552;&#50529;), &#54056; &#54252;&#54632; &#49464;&#54980; &#49892;&#49688;&#47151;&#51061;, &#49892;&#51656; &#49884;&#44536;&#45733;.</li><li>&#51452;&#51032;: &#48120;&#44397; FLSA&#51032; &#51452; 40&#49884;&#44036; &#52488;&#44284; 1.5&#48176; &#44512;&#52825;&#51012; &#44592;&#51456;&#51004;&#47196; &#54616;&#47728; &#51452;&#48324; &#44508;&#51221;&#51008; &#45796;&#47492;&#45768;&#45796;. &#49772;&#51068; &#49464;&#50984;&#51008; &#44608;&#50864;&#51473;&#54633;&#54616;&#50668; &#51104;&#49884;&#51201;&#51004;&#47196; &#44228;&#49328;&#54633;&#45768;&#45796;.</li></ul></div></details>
+</div><aside class="aside-stack"><div class="aside-card"><h3>Official sources</h3><ul class="aside-links"><li><a href="https://www.dol.gov/agencies/whd/flsa" rel="noopener" target="_blank">US Department of Labor &mdash; Fair Labor Standards Act (overtime rules)</a></li><li><a href="https://www.irs.gov/businesses/small-businesses-self-employed/tip-recordkeeping-and-reporting" rel="noopener" target="_blank">IRS &mdash; Tip recordkeeping and reporting</a></li></ul></div><div class="aside-card"><h3>Related calculators</h3><ul class="aside-links"><li><a href="freelancer-tax/">Freelancer Tax & Break-Even</a><span>Open calculator</span></li><li><a href="trucking-cpm/">Trucking Cost-Per-Mile</a><span>Open calculator</span></li><li><a href="rental-yield/">Rental Yield (Cap Rate / DSCR)</a><span>Open calculator</span></li><li><a href="creator-payout/">Creator & Publishing Payout</a><span>Open calculator</span></li></ul></div><div class="aside-card"><h3>Quick benchmarks</h3><ul><li>Overtime: 1.5&times; over 40 hours per week (federal)</li><li>FICA: 6.2% Social Security + 1.45% Medicare</li><li>Blended effective tax often 12&ndash;25%</li><li>Use your pay stub to pick the tax rate</li></ul></div><div class="aside-card"><h3>Disclaimer</h3><p>Estimates for educational purposes only &mdash; not payroll, tax or legal advice. Withholding depends on your W-4 and state rules. <a href="../disclaimer/">Read the full disclaimer</a>.</p></div></aside></div>
+      </div>
+    </section>
+    <!-- AdSense reserved slot (pre-footer) — hidden until AdSense is approved for this site. Insert the approved ad unit code inside this container, then remove the hidden attribute. -->
+<div class="ad-reserve" data-ad-slot="pre-footer" hidden aria-hidden="true"></div>
+
+  </main>
+  <footer class="site-footer">
+  <div class="wrap">
+    <div class="footer-grid">
+      <div>
+        <div class="footer-brand"><span class="brand-mark" aria-hidden="true">&#8721;</span> SmartCalcs</div>
+        <p>Free, privacy-friendly calculators for US freelancers, owner-operators, rental investors, creators and hourly workers. Every calculation runs in your browser.</p>
+      </div>
+      <div>
+        <h3>Calculators</h3>
+        <ul class="footer-links"><li><a href="../freelancer-tax/">Freelancer Tax & Break-Even</a></li><li><a href="../trucking-cpm/">Trucking Cost-Per-Mile</a></li><li><a href="../rental-yield/">Rental Yield (Cap Rate / DSCR)</a></li><li><a href="../creator-payout/">Creator & Publishing Payout</a></li><li><a href="../hourly-pay/">Hourly, Overtime & Tips</a></li></ul>
+      </div>
+      <div>
+        <h3>Site</h3>
+        <ul class="footer-links"><li><a href="../about/">About</a></li><li><a href="../privacy/">Privacy Policy</a></li><li><a href="../disclaimer/">Disclaimer</a></li><li><a href="../contact/">Contact</a></li></ul>
+      </div>
+    </div>
+    <p class="footer-legal">&copy; 2027 SmartCalcs. All calculators provide estimates for educational purposes only and are not tax, legal, lending or investment advice. See our <a href="../disclaimer/">Disclaimer</a> and <a href="../privacy/">Privacy Policy</a>. Rate data last reviewed January 1, 2027.</p>
+  </div>
+</footer>
+  <script src="../assets/js/calc-core.js" defer></script>
+  <script src="../assets/js/app.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Rental Property Cap Rate, Cash-on-Cash &amp; DSCR Calculator — SmartCalcs</title>
+  <meta name="description" content="Free commercial and residential rental yield calculator: annual NOI, cap rate, cash-on-cash return, monthly P&amp;I, cash flow and DSCR from purchase price, down payment, rent and operating expenses.">
+  <link rel="canonical" href="https://jangh0232-oss.github.io/smartcalcs/rental-yield/">
+  <meta name="robots" content="index,follow,max-image-preview:large">
+  <meta name="google-adsense-account" content="ca-pub-5508814616565309">
+  <meta name="theme-color" content="#0b2545">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="SmartCalcs">
+  <meta property="og:title" content="Rental Property Cap Rate, Cash-on-Cash &amp; DSCR Calculator — SmartCalcs">
+  <meta property="og:description" content="Free commercial and residential rental yield calculator: annual NOI, cap rate, cash-on-cash return, monthly P&amp;I, cash flow and DSCR from purchase price, down payment, rent and operating expenses.">
+  <meta property="og:url" content="https://jangh0232-oss.github.io/smartcalcs/rental-yield/">
+  <meta property="og:locale" content="en_US">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Rental Property Cap Rate, Cash-on-Cash &amp; DSCR Calculator — SmartCalcs">
+  <meta name="twitter:description" content="Free commercial and residential rental yield calculator: annual NOI, cap rate, cash-on-cash return, monthly P&amp;I, cash flow and DSCR from purchase price, down payment, rent and operating expenses.">
+  <link rel="icon" type="image/svg+xml" href="../favicon.svg">
+  <link rel="stylesheet" href="../assets/css/styles.css">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","@id":"https://jangh0232-oss.github.io/smartcalcs/rental-yield/#app","name":"Commercial & Rental Property Yield Calculator","url":"https://jangh0232-oss.github.io/smartcalcs/rental-yield/","description":"Free commercial and residential rental yield calculator: annual NOI, cap rate, cash-on-cash return, monthly P&I, cash flow and DSCR from purchase price, down payment, rent and operating expenses.","applicationCategory":"FinanceApplication","operatingSystem":"Any (web browser)","browserRequirements":"Requires JavaScript","isAccessibleForFree":true,"inLanguage":"en-US","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"publisher":{"@type":"Organization","name":"SmartCalcs","url":"https://jangh0232-oss.github.io/smartcalcs/"}},{"@type":"FAQPage","@id":"https://jangh0232-oss.github.io/smartcalcs/rental-yield/#faq","mainEntity":[{"@type":"Question","name":"Is cap rate based on purchase price or on my total investment?","acceptedAnswer":{"@type":"Answer","text":"This calculator divides NOI by purchase price, the standard convention. It does not include closing costs or immediate repairs. If you want to see the effect of those costs, add them to the purchase price, or judge the deal on total cash invested with the cash-on-cash figure."}},{"@type":"Question","name":"What is a good DSCR?","acceptedAnswer":{"@type":"Answer","text":"Many commercial lenders look for a DSCR of at least 1.20 to 1.35 times, and requirements vary by lender, loan type and property. A DSCR of 1.00 means NOI exactly covers debt service; below 1.00 the property must be fed from other cash."}},{"@type":"Question","name":"What counts as an operating expense?","acceptedAnswer":{"@type":"Answer","text":"Anything needed to keep the property rented and maintained: property management, property taxes, insurance, repairs and maintenance, owner-paid utilities and similar recurring costs. Loan payments, capital improvements and income tax are not operating expenses."}},{"@type":"Question","name":"Does cash-on-cash include principal paydown or appreciation?","acceptedAnswer":{"@type":"Answer","text":"No. It compares annual pre-tax cash flow with the cash you put in. Principal paydown and appreciation are real return components but they are not cash flow. Keeping this measure cash-based makes it conservative and easy to compare with other investments."}},{"@type":"Question","name":"Should I include a reserve for big-ticket items?","acceptedAnswer":{"@type":"Answer","text":"Yes. Roofs, HVAC systems and vacancy-turn costs are real. If your maintenance figure is small, consider raising it or adding a capital reserve line so the cash flow estimate stays realistic."}},{"@type":"Question","name":"How do I model an all-cash purchase?","acceptedAnswer":{"@type":"Answer","text":"Set the down payment to 100%. The loan amount and monthly P&amp;I become $0, DSCR shows N/A (no loan), cap rate equals cash-on-cash return before tax, and cash flow equals NOI."}}]},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://jangh0232-oss.github.io/smartcalcs/"},{"@type":"ListItem","position":2,"name":"Rental Yield","item":"https://jangh0232-oss.github.io/smartcalcs/rental-yield/"}]}]}</script>
+  <!--
+    AdSense: this site is verified for publisher ca-pub-5508814616565309 via the google-adsense-account meta tag and /ads.txt.
+    After the site is approved in Google AdSense, paste the AdSense ad code snippet here (head, async script).
+    Reserved (hidden) ad containers exist only below the result area and above the footer of calculator pages.
+  -->
+</head>
+<body data-root="../" data-page="rental-yield">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+  <div class="wrap header-inner">
+    <a class="brand" href="../" aria-label="SmartCalcs home">
+      <span class="brand-mark" aria-hidden="true">&#8721;</span>
+      <span>SmartCalcs<small>Free finance calculators</small></span>
+    </a>
+    <nav class="nav" aria-label="Calculators"><a href="../">All Calculators</a><a href="../freelancer-tax/">Freelancer Tax</a><a href="../trucking-cpm/">Trucking CPM</a><a href="../rental-yield/">Rental Yield</a><a href="../creator-payout/">Creator Payout</a><a href="../hourly-pay/">Hourly Pay</a></nav>
+  </div>
+</header>
+  <main id="main">
+
+    <section class="page-head">
+      <div class="wrap">
+        <nav class="breadcrumb" aria-label="Breadcrumb"><a href="../">Home</a><span aria-hidden="true">/</span>Rental Yield</nav>
+        <h1>Commercial &amp; Rental Property Yield Calculator</h1>
+        <p class="lede">Calculate annual NOI, cap rate, cash-on-cash return, monthly P&amp;I, cash flow and DSCR from purchase price, down payment, rent and operating expenses.</p>
+        <span class="updated">Updated January 1, 2027 &middot; Pre-tax cash flow, cap rate, cash-on-cash &amp; DSCR</span>
+      </div>
+    </section>
+    <section class="section-tight">
+      <div class="wrap">
+        <div class="calc-layout">
+          
+<form class="card calc-form" data-calc="rental" id="calcForm" novalidate autocomplete="off">
+  <h2>Property numbers</h2>
+  <p class="form-intro">Enter the purchase price, loan terms, rent and monthly operating expenses. Leave out the mortgage payment &mdash; debt service is calculated separately.</p>
+
+  <fieldset class="field-group">
+    <legend>Property &amp; financing</legend>
+    <div class="field-grid cols-2">
+      <div class="field">
+        <label for="price">Purchase price</label>
+        <div class="input-wrap has-prefix"><span class="prefix">$</span>
+          <input type="number" id="price" name="price" value="350000" min="0" step="1000" inputmode="decimal">
+        </div>
+      </div>
+      <div class="field">
+        <label for="downPct">Down payment</label>
+        <div class="input-wrap has-suffix">
+          <input type="number" id="downPct" name="downPct" value="25" min="0" max="100" step="0.5" inputmode="decimal">
+          <span class="suffix">%</span>
+        </div>
+        <span class="hint">Set 100% to model an all-cash purchase.</span>
+      </div>
+      <div class="field">
+        <label for="ratePct">Loan interest rate (annual)</label>
+        <div class="input-wrap has-suffix">
+          <input type="number" id="ratePct" name="ratePct" value="6.5" min="0" step="0.05" inputmode="decimal">
+          <span class="suffix">%</span>
+        </div>
+      </div>
+      <div class="field">
+        <label for="termYears">Loan term</label>
+        <div class="input-wrap has-suffix">
+          <input type="number" id="termYears" name="termYears" value="30" min="0" max="50" step="1" inputmode="decimal">
+          <span class="suffix">yrs</span>
+        </div>
+      </div>
+    </div>
+  </fieldset>
+
+  <fieldset class="field-group">
+    <legend>Income</legend>
+    <div class="field-grid cols-2">
+      <div class="field">
+        <label for="monthlyRent">Monthly rent</label>
+        <div class="input-wrap has-prefix"><span class="prefix">$</span>
+          <input type="number" id="monthlyRent" name="monthlyRent" value="2800" min="0" step="50" inputmode="decimal">
+        </div>
+        <span class="hint">Gross scheduled rent before vacancy and expenses.</span>
+      </div>
+      <div class="field">
+        <label for="vacancyPct">Vacancy rate</label>
+        <div class="input-wrap has-suffix">
+          <input type="number" id="vacancyPct" name="vacancyPct" value="5" min="0" max="100" step="0.5" inputmode="decimal">
+          <span class="suffix">%</span>
+        </div>
+        <span class="hint">Share of the year you expect the unit to be empty or not paying.</span>
+      </div>
+    </div>
+  </fieldset>
+
+  <fieldset class="field-group">
+    <legend>Monthly operating expenses (no mortgage)</legend>
+    <div class="field-grid cols-2">
+      <div class="field">
+        <label for="management">Property management</label>
+        <div class="input-wrap has-prefix"><span class="prefix">$</span>
+          <input type="number" id="management" name="management" value="260" min="0" step="10" inputmode="decimal">
+        </div>
+      </div>
+      <div class="field">
+        <label for="propertyTax">Property tax</label>
+        <div class="input-wrap has-prefix"><span class="prefix">$</span>
+          <input type="number" id="propertyTax" name="propertyTax" value="300" min="0" step="10" inputmode="decimal">
+        </div>
+        <span class="hint">Monthly amount &mdash; annual tax &divide; 12.</span>
+      </div>
+      <div class="field">
+        <label for="insurance">Insurance</label>
+        <div class="input-wrap has-prefix"><span class="prefix">$</span>
+          <input type="number" id="insurance" name="insurance" value="120" min="0" step="5" inputmode="decimal">
+        </div>
+      </div>
+      <div class="field">
+        <label for="maintenance">Repairs &amp; maintenance</label>
+        <div class="input-wrap has-prefix"><span class="prefix">$</span>
+          <input type="number" id="maintenance" name="maintenance" value="150" min="0" step="10" inputmode="decimal">
+        </div>
+        <span class="hint">Recurring upkeep and a reserve for turns and repairs.</span>
+      </div>
+    </div>
+  </fieldset>
+
+  <div class="form-actions"><button type="reset" class="btn btn-secondary">Reset to defaults</button><span class="btn-note">Results update as you type. Nothing is sent to a server.</span></div>
+</form>
+
+          <div class="calc-results-col">
+            
+<div class="card results-card" id="results">
+  <h2>Property return</h2>
+  <p class="results-sub">Pre-tax cash flow &middot; estimate only</p>
+
+  <div class="hero-result">
+    <div class="hero-label">Cap rate (NOI &divide; price)</div>
+    <div class="hero-value" data-out="capRate">&ndash;</div>
+    <div class="hero-caption">Cash-on-cash <span data-out="cashOnCash">&ndash;</span> &middot; Monthly cash flow <span data-out="monthlyCashFlow">&ndash;</span></div>
+  </div>
+
+  <div class="stat-grid cols-3">
+    <div class="stat "><div class="stat-label">Annual NOI</div><div class="stat-value"><span data-out="noi">&ndash;</span></div><div class="stat-note">Effective gross income &minus; operating expenses</div></div>
+    <div class="stat "><div class="stat-label">Cash-on-cash return</div><div class="stat-value"><span data-out="cashOnCash">&ndash;</span></div><div class="stat-note">Annual cash flow &divide; cash invested</div></div>
+    <div class="stat "><div class="stat-label">DSCR</div><div class="stat-value"><span data-out="dscr">&ndash;</span></div><div class="stat-note">NOI &divide; annual debt service; lenders often want 1.20&ndash;1.35&times;</div></div>
+  </div>
+  <div class="stat-grid cols-3">
+    <div class="stat "><div class="stat-label">Monthly P&amp;I</div><div class="stat-value"><span data-out="monthlyPI">&ndash;</span></div><div class="stat-note">Principal + interest on the loan</div></div>
+    <div class="stat "><div class="stat-label">Monthly cash flow</div><div class="stat-value"><span data-out="monthlyCashFlow">&ndash;</span></div><div class="stat-note">After debt service</div></div>
+    <div class="stat "><div class="stat-label">Cash invested</div><div class="stat-value"><span data-out="cashInvested">&ndash;</span></div><div class="stat-note">Down payment</div></div>
+  </div>
+
+  <ul class="breakdown">
+    <li><span class="bk-label">Gross annual rent<small>Monthly rent &times; 12</small></span><span class="bk-value"><span data-out="grossRentAnnual">&ndash;</span></span></li>
+    <li><span class="bk-label">Vacancy loss<small>Gross rent &times; vacancy %</small></span><span class="bk-value"><span data-out="vacancyLoss">&ndash;</span></span></li>
+    <li><span class="bk-label">Effective gross income</span><span class="bk-value"><span data-out="effectiveGrossIncome">&ndash;</span></span></li>
+    <li><span class="bk-label">Operating expenses<small>Management + tax + insurance + maintenance, &times; 12</small></span><span class="bk-value"><span data-out="operatingExpensesAnnual">&ndash;</span></span></li>
+    <li class="bk-total"><span class="bk-label">Net operating income (NOI)</span><span class="bk-value"><span data-out="noi">&ndash;</span></span></li>
+    <li><span class="bk-label">Annual debt service (P&amp;I)<small>Loan <span data-out="loanAmount">&ndash;</span> at your rate and term</small></span><span class="bk-value"><span data-out="annualDebtService">&ndash;</span></span></li>
+    <li><span class="bk-label">Annual cash flow<small>NOI &minus; debt service</small></span><span class="bk-value"><span data-out="annualCashFlow">&ndash;</span></span></li>
+    <li><span class="bk-label">Monthly cash flow</span><span class="bk-value"><span data-out="monthlyCashFlow">&ndash;</span></span></li>
+    <li><span class="bk-label">Down payment<small>Cash invested at closing (excl. closing costs)</small></span><span class="bk-value"><span data-out="downPayment">&ndash;</span></span></li>
+    <li><span class="bk-label">Gross yield<small>Gross rent &divide; purchase price</small></span><span class="bk-value"><span data-out="grossYield">&ndash;</span></span></li>
+    <li><span class="bk-label">Operating expense ratio<small>Operating expenses &divide; effective gross income</small></span><span class="bk-value"><span data-out="expenseRatio">&ndash;</span></span></li>
+  </ul>
+
+  <div class="ratio-block">
+    <div class="ratio-row"><div class="ratio-head"><span>Cap rate (bar scaled to 12%)</span><span><span data-out="barCapLabel">&ndash;</span></span></div><div class="ratio-track"><div class="ratio-fill " data-bar="bar-cap"></div></div></div>
+    <div class="ratio-row"><div class="ratio-head"><span>Cash-on-cash (bar scaled to 20%)</span><span><span data-out="barCocLabel">&ndash;</span></span></div><div class="ratio-track"><div class="ratio-fill accent-navy" data-bar="bar-coc"></div></div></div>
+    <div class="ratio-row"><div class="ratio-head"><span>DSCR (bar scaled to 2.5&times;)</span><span><span data-out="barDscrLabel">&ndash;</span></span></div><div class="ratio-track"><div class="ratio-fill accent-amber" data-bar="bar-dscr"></div></div></div>
+  </div>
+
+  <div class="estimate-note">Excludes closing costs, capital improvements, income tax, depreciation, appreciation and principal paydown. All inputs stay in your browser.</div>
+</div>
+
+            <!-- AdSense reserved slot (after-results) — hidden until AdSense is approved for this site. Insert the approved ad unit code inside this container, then remove the hidden attribute. -->
+<div class="ad-reserve" data-ad-slot="after-results" hidden aria-hidden="true"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section class="section">
+      <div class="wrap">
+        <div class="content-grid"><div class="prose">
+<h2>How this rental yield calculator works</h2>
+<p>This tool looks at a rental or commercial property the way a lender and an investor would. It starts with the rent you expect to collect, removes vacancy and operating expenses to find <strong>net operating income (NOI)</strong>, then measures the deal from two angles: the property's yield independent of financing (<strong>cap rate</strong>) and the return on the cash you actually put in (<strong>cash-on-cash</strong>). It also shows the mortgage payment and <strong>DSCR</strong>, the coverage ratio lenders use to approve loans.</p>
+<ul>
+  <li><strong>NOI</strong> = effective gross income minus operating expenses, before debt service and income tax.</li>
+  <li><strong>Cap rate</strong> = NOI &divide; purchase price. Useful for comparing properties and markets.</li>
+  <li><strong>Cash-on-cash</strong> = annual cash flow &divide; down payment. Shows what your invested cash earns.</li>
+  <li><strong>DSCR</strong> = NOI &divide; annual debt service. Below 1.00 means rent does not cover the loan payment.</li>
+</ul>
+
+<h2>The formulas behind the numbers</h2>
+<pre class="formula">Down payment    = Purchase price x Down payment %
+Loan amount     = Purchase price - Down payment
+
+Monthly P&I     = Loan x r / (1 - (1 + r)^-n)
+  r = annual interest rate / 12,  n = loan term in years x 12
+
+Gross rent      = Monthly rent x 12
+EGI             = Gross rent x (1 - Vacancy %)
+Operating exp.  = (Management + Property tax + Insurance + Maintenance) x 12
+
+NOI             = EGI - Operating expenses
+Cap rate        = NOI / Purchase price
+Annual cash flow = NOI - Annual debt service (P&I x 12)
+Cash-on-cash    = Annual cash flow / Down payment
+DSCR            = NOI / Annual debt service</pre>
+
+<h2>What each result means</h2>
+<h3>Net operating income (NOI)</h3>
+<p>NOI is the property's income after vacancy and operating costs but before the mortgage and income tax. It lets you compare two properties regardless of how each one is financed.</p>
+<h3>Cap rate</h3>
+<p>Cap rate is the unlevered yield: NOI divided by purchase price. A 6% cap rate means the property generates 6 cents of NOI per year for every dollar of price. Lower cap rates often reflect lower-risk or higher-growth markets; higher cap rates can mean more risk or more operating work.</p>
+<h3>Cash-on-cash return</h3>
+<p>Cash-on-cash takes leverage into account: annual cash flow after the mortgage, divided by the down payment you invested. In a positively leveraged deal, cash-on-cash is higher than cap rate because the loan is earning more than it costs.</p>
+<h3>DSCR</h3>
+<p>DSCR (debt service coverage ratio) compares NOI with the annual P&amp;I. A DSCR of 1.25 means NOI is 25% higher than the loan payments. Below 1.00, the property needs outside money to pay the mortgage.</p>
+<h3>Gross yield and operating expense ratio</h3>
+<p>Gross yield is rent divided by price before any costs, good for a quick screen. The operating expense ratio shows how much of your effective income gets eaten by operating costs; unusually low or high numbers are worth a second look.</p>
+
+<h2>How to use the result in a real decision</h2>
+<ul>
+  <li><strong>Screen first</strong> with cap rate and gross yield; cap rate lets you compare across different lenders and down payments.</li>
+  <li><strong>Check the loan</strong> with monthly P&amp;I and DSCR; most lenders want 1.20&ndash;1.35&times; or more.</li>
+  <li><strong>Stress-test vacancy and maintenance</strong> by raising vacancy to 8&ndash;10% and maintenance by 50%: does the deal still cash flow?</li>
+  <li><strong>Compare with alternatives</strong> by putting the same down payment into a diversified portfolio at your expected return.</li>
+</ul>
+
+<h2>Frequently asked questions</h2><details class="faq"><summary>Is cap rate based on purchase price or on my total investment?</summary><div class="faq-body"><p>This calculator divides NOI by purchase price, the standard convention. It does not include closing costs or immediate repairs. If you want to see the effect of those costs, add them to the purchase price, or judge the deal on total cash invested with the cash-on-cash figure.</p></div></details>
+<details class="faq"><summary>What is a good DSCR?</summary><div class="faq-body"><p>Many commercial lenders look for a DSCR of at least 1.20 to 1.35 times, and requirements vary by lender, loan type and property. A DSCR of 1.00 means NOI exactly covers debt service; below 1.00 the property must be fed from other cash.</p></div></details>
+<details class="faq"><summary>What counts as an operating expense?</summary><div class="faq-body"><p>Anything needed to keep the property rented and maintained: property management, property taxes, insurance, repairs and maintenance, owner-paid utilities and similar recurring costs. Loan payments, capital improvements and income tax are not operating expenses.</p></div></details>
+<details class="faq"><summary>Does cash-on-cash include principal paydown or appreciation?</summary><div class="faq-body"><p>No. It compares annual pre-tax cash flow with the cash you put in. Principal paydown and appreciation are real return components but they are not cash flow. Keeping this measure cash-based makes it conservative and easy to compare with other investments.</p></div></details>
+<details class="faq"><summary>Should I include a reserve for big-ticket items?</summary><div class="faq-body"><p>Yes. Roofs, HVAC systems and vacancy-turn costs are real. If your maintenance figure is small, consider raising it or adding a capital reserve line so the cash flow estimate stays realistic.</p></div></details>
+<details class="faq"><summary>How do I model an all-cash purchase?</summary><div class="faq-body"><p>Set the down payment to 100%. The loan amount and monthly P&amp;I become $0, DSCR shows N/A (no loan), cap rate equals cash-on-cash return before tax, and cash flow equals NOI.</p></div></details>
+<details class="ko-summary"><summary>&#55092;&#44397;&#50612; &#50836;&#50557; (Korean summary)</summary><div class="ko-body"><p><strong>&#48120;&#44397; &#48120;&#44397; &#49345;&#44032; &middot; &#51076;&#45824; &#49688;&#51061;&#47448; &#44228;&#49328;&#44592; (Cap Rate &middot; Cash-on-Cash &middot; DSCR)</strong></p><ul><li>&#51077;&#47141;: &#47588;&#47588;&#44032;, &#45824;&#52636; &#45824;&#46020;&#44552;(&#51652;&#44036; &#48148;&#50629;), &#44552;&#47532; &middot; &#44592;&#44036;, &#50900; &#51076;&#45824;&#47308;, &#44277;&#49892;&#47456;, &#50900; &#44200;&#44256;&#44592;&#48156;(=&#51228;&#49884;, &#48372;&#54764;, &#49688;&#49440;&#48708;).</li><li>&#49324;&#50857;: &#48520;&#46041;&#49328; &#44172;&#50857;&#51012; &#49324;&#44592; &#51204;&#50640; &#54633;&#44036;&#50948; &#48143; &#54788;&#44552;&#44032;&#50640; &#49324;&#50857;&#54980;&#47308; &#48124;&#44036;&#49457; &#51077;&#47141;&#54000;&#47484; &#48120;&#47532; &#44228;&#49328;&#54633;&#45768;&#45796;(&#45824;&#44256;&#44552;&#51060; &#46308;&#50612;&#44032;&#51648; &#51060;&#51228; &#54616;&#54364;&#45716; &#48520;&#51060;&#53440;&#44592;&#51077;&#45768;&#45796;).</li><li>&#51452;&#51032;: &#47588;&#47588;&#48708;&#50857;, &#51088;&#48376; &#51201;&#52636;, &#49548;&#46301;&#49464;, &#44048;&#44032; &#48120;&#48152;&#50689;. &#49884;&#51109; &#44552;&#47532;&#50752; &#49324;&#50857;&#51088; &#51077;&#47141; &#44050;&#51012; &#44592;&#48512;&#47196; &#44228;&#49328;&#54633;&#45768;&#45796;.</li></ul></div></details>
+</div><aside class="aside-stack"><div class="aside-card"><h3>Ready-to-use rules of thumb</h3><ul><li>Lenders may want DSCR of 1.20&ndash;1.35&times; or higher</li><li>Stress-test vacancy at 8&ndash;10%</li><li>Operating expenses often run 35&ndash;50% of effective income</li><li>Compare cap rate with other markets before you offer</li></ul></div><div class="aside-card"><h3>Related calculators</h3><ul class="aside-links"><li><a href="freelancer-tax/">Freelancer Tax & Break-Even</a><span>Open calculator</span></li><li><a href="trucking-cpm/">Trucking Cost-Per-Mile</a><span>Open calculator</span></li><li><a href="creator-payout/">Creator & Publishing Payout</a><span>Open calculator</span></li><li><a href="hourly-pay/">Hourly, Overtime & Tips</a><span>Open calculator</span></li></ul></div><div class="aside-card"><h3>Disclaimer</h3><p>This calculator is a math tool, not a lending, investment, legal or tax opinion. Loan terms and local property taxes vary. <a href="../disclaimer/">Read the full disclaimer</a>.</p></div></aside></div>
+      </div>
+    </section>
+    <!-- AdSense reserved slot (pre-footer) — hidden until AdSense is approved for this site. Insert the approved ad unit code inside this container, then remove the hidden attribute. -->
+<div class="ad-reserve" data-ad-slot="pre-footer" hidden aria-hidden="true"></div>
+
+  </main>
+  <footer class="site-footer">
+  <div class="wrap">
+    <div class="footer-grid">
+      <div>
+        <div class="footer-brand"><span class="brand-mark" aria-hidden="true">&#8721;</span> SmartCalcs</div>
+        <p>Free, privacy-friendly calculators for US freelancers, owner-operators, rental investors, creators and hourly workers. Every calculation runs in your browser.</p>
+      </div>
+      <div>
+        <h3>Calculators</h3>
+        <ul class="footer-links"><li><a href="../freelancer-tax/">Freelancer Tax & Break-Even</a></li><li><a href="../trucking-cpm/">Trucking Cost-Per-Mile</a></li><li><a href="../rental-yield/">Rental Yield (Cap Rate / DSCR)</a></li><li><a href="../creator-payout/">Creator & Publishing Payout</a></li><li><a href="../hourly-pay/">Hourly, Overtime & Tips</a></li></ul>
+      </div>
+      <div>
+        <h3>Site</h3>
+        <ul class="footer-links"><li><a href="../about/">About</a></li><li><a href="../privacy/">Privacy Policy</a></li><li><a href="../disclaimer/">Disclaimer</a></li><li><a href="../contact/">Contact</a></li></ul>
+      </div>
+    </div>
+    <p class="footer-legal">&copy; 2027 SmartCalcs. All calculators provide estimates for educational purposes only and are not tax, legal, lending or investment advice. See our <a href="../disclaimer/">Disclaimer</a> and <a href="../privacy/">Privacy Policy</a>. Rate data last reviewed January 1, 2027.</p>
+  </div>
+</footer>
+  <script src="../assets/js/calc-core.js" defer></script>
+  <script src="../assets/js/app.js" defer></script>
+</body>
+</html>

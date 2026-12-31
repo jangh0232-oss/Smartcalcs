@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Creator &amp; Publishing Payout Calculator (KDP, Google Play) — SmartCalcs</title>
+  <meta name="description" content="See what you actually keep: compare Amazon KDP 70% and 35%, Google Play 15% and 30%, Stripe and PayPal fees, FX spread, and net payout in USD and KRW.">
+  <link rel="canonical" href="https://jangh0232-oss.github.io/smartcalcs/creator-payout/">
+  <meta name="robots" content="index,follow,max-image-preview:large">
+  <meta name="google-adsense-account" content="ca-pub-5508814616565309">
+  <meta name="theme-color" content="#0b2545">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="SmartCalcs">
+  <meta property="og:title" content="Creator &amp; Publishing Payout Calculator (KDP, Google Play) — SmartCalcs">
+  <meta property="og:description" content="See what you actually keep: compare Amazon KDP 70% and 35%, Google Play 15% and 30%, Stripe and PayPal fees, FX spread, and net payout in USD and KRW.">
+  <meta property="og:url" content="https://jangh0232-oss.github.io/smartcalcs/creator-payout/">
+  <meta property="og:locale" content="en_US">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Creator &amp; Publishing Payout Calculator (KDP, Google Play) — SmartCalcs">
+  <meta name="twitter:description" content="See what you actually keep: compare Amazon KDP 70% and 35%, Google Play 15% and 30%, Stripe and PayPal fees, FX spread, and net payout in USD and KRW.">
+  <link rel="icon" type="image/svg+xml" href="../favicon.svg">
+  <link rel="stylesheet" href="../assets/css/styles.css">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","@id":"https://jangh0232-oss.github.io/smartcalcs/creator-payout/#app","name":"Global Creator & Publishing Net Payout Calculator","url":"https://jangh0232-oss.github.io/smartcalcs/creator-payout/","description":"See what you actually keep: compare Amazon KDP 70% and 35%, Google Play 15% and 30%, Stripe and PayPal fees, FX spread, and net payout in USD and KRW.","applicationCategory":"FinanceApplication","operatingSystem":"Any (web browser)","browserRequirements":"Requires JavaScript","isAccessibleForFree":true,"inLanguage":"en-US","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"publisher":{"@type":"Organization","name":"SmartCalcs","url":"https://jangh0232-oss.github.io/smartcalcs/"}},{"@type":"FAQPage","@id":"https://jangh0232-oss.github.io/smartcalcs/creator-payout/#faq","mainEntity":[{"@type":"Question","name":"Which Amazon KDP royalty option pays more?","acceptedAnswer":{"@type":"Answer","text":"For ebooks priced within $2.99 to $12.99 on Amazon.com, the 70% eligible band effective July 7, 2026, the 70% option usually pays more even after delivery costs of $0.15 per MB. Outside that band, or for sales to customers outside eligible territories, the 35% option applies. Delivery cost is based on file size with a $0.01 minimum."}},{"@type":"Question","name":"Why is delivery cost separate from the platform commission?","acceptedAnswer":{"@type":"Answer","text":"KDP calculates the 70% royalty on list price minus delivery cost. This calculator splits the deduction into a 30% platform commission and a per-MB delivery cost so you can see what a larger file, with more images or fonts, costs you on every sale."}},{"@type":"Question","name":"Is Google Play's fee 15% or 30%?","acceptedAnswer":{"@type":"Answer","text":"Both presets are provided for reference. Google Play has offered a 15% service fee on eligible apps and subscriptions and a 30% standard rate, and in 2026 introduced a new structure with a 10% service fee on the first $1 million of annual earnings plus a 5% billing fee in the US, UK and EEA. Terms also differ for Google Play Books. Confirm the current rate in Play Console or Partner Center."}},{"@type":"Question","name":"How are Stripe and PayPal fees modeled?","acceptedAnswer":{"@type":"Answer","text":"Stripe's US reference rate is 2.9% plus $0.30 per successful domestic card payment; PayPal Checkout's US reference rate is 3.49% plus $0.49 per transaction. Both are applied per unit or sale. International cards, which add 1.5%, and currency conversion fees are not included, so put them in the custom fee or the FX spread."}},{"@type":"Question","name":"Where does the USD to KRW rate come from?","acceptedAnswer":{"@type":"Answer","text":"The calculator first tries to load a live reference rate from Frankfurter, an ECB-based daily rate feed that needs no API key. If that request fails or is blocked, it silently uses the default rate stored in data/rates.json and shows a Default rate badge. You can always type your own rate: banks and payout providers add their own spread, which is what the FX spread field models."}},{"@type":"Question","name":"Are income taxes and VAT included?","acceptedAnswer":{"@type":"Answer","text":"No. Income tax, withholding, VAT/GST and sales tax are not included. The result is the amount the platform or payment processor would pay out before tax."}}]},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://jangh0232-oss.github.io/smartcalcs/"},{"@type":"ListItem","position":2,"name":"Creator Payout","item":"https://jangh0232-oss.github.io/smartcalcs/creator-payout/"}]}]}</script>
+  <!--
+    AdSense: this site is verified for publisher ca-pub-5508814616565309 via the google-adsense-account meta tag and /ads.txt.
+    After the site is approved in Google AdSense, paste the AdSense ad code snippet here (head, async script).
+    Reserved (hidden) ad containers exist only below the result area and above the footer of calculator pages.
+  -->
+</head>
+<body data-root="../" data-page="creator-payout">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+  <div class="wrap header-inner">
+    <a class="brand" href="../" aria-label="SmartCalcs home">
+      <span class="brand-mark" aria-hidden="true">&#8721;</span>
+      <span>SmartCalcs<small>Free finance calculators</small></span>
+    </a>
+    <nav class="nav" aria-label="Calculators"><a href="../">All Calculators</a><a href="../freelancer-tax/">Freelancer Tax</a><a href="../trucking-cpm/">Trucking CPM</a><a href="../rental-yield/">Rental Yield</a><a href="../creator-payout/">Creator Payout</a><a href="../hourly-pay/">Hourly Pay</a></nav>
+  </div>
+</header>
+  <main id="main">
+
+    <section class="page-head">
+      <div class="wrap">
+        <nav class="breadcrumb" aria-label="Breadcrumb"><a href="../">Home</a><span aria-hidden="true">/</span>Creator Payout</nav>
+        <h1>Global Creator &amp; Publishing Net Payout Calculator</h1>
+        <p class="lede">See what you actually keep from Amazon KDP, Google Play, Stripe and PayPal sales after fees, delivery costs and FX spread, in USD and KRW.</p>
+        <span class="updated">Updated January 1, 2027 &middot; KDP &middot; Google Play &middot; Stripe &middot; PayPal &middot; FX</span>
+      </div>
+    </section>
+    <section class="section-tight">
+      <div class="wrap">
+        <div class="calc-layout">
+          
+<form class="card calc-form" data-calc="creator" id="calcForm" novalidate autocomplete="off">
+  <h2>Sales &amp; payout settings</h2>
+  <p class="form-intro">Pick a platform preset or enter your own fee. The FX rate prefills from a live reference feed when available.</p>
+
+  <fieldset class="field-group">
+    <legend>Sales</legend>
+    <div class="field-grid cols-2">
+      <div class="field">
+        <label for="price">Sale price per unit (USD)</label>
+        <div class="input-wrap has-prefix"><span class="prefix">$</span>
+          <input type="number" id="price" name="price" value="4.99" min="0" step="0.01" inputmode="decimal">
+        </div>
+        <span class="hint">List price for a book, app or product.</span>
+      </div>
+      <div class="field">
+        <label for="units">Units sold (or transactions)</label>
+        <input type="number" id="units" name="units" value="500" min="0" step="1" inputmode="decimal">
+        <span class="hint">Number of copies, sales or payments in the period.</span>
+      </div>
+    </div>
+    <div class="field-grid" style="margin-top:12px">
+      <div class="field">
+        <label for="preset">Platform or payment processor</label>
+        <select id="preset" name="preset">
+          <option value="kdp70" selected>Amazon KDP eBook &mdash; 70% royalty</option>
+          <option value="kdp35">Amazon KDP eBook &mdash; 35% royalty</option>
+          <option value="gplay15">Google Play &mdash; 15% fee</option>
+          <option value="gplay30">Google Play &mdash; 30% fee</option>
+          <option value="stripe">Stripe &mdash; 2.9% + $0.30</option>
+          <option value="paypal">PayPal Checkout &mdash; 3.49% + $0.49</option>
+          <option value="custom">Custom fee</option>
+        </select>
+        <span class="hint">Reference presets; confirm current terms with the platform. Rates are stored in data/rates.json.</span>
+      </div>
+      <div class="field field-kdp">
+        <label for="kdpFileMb">KDP eBook file size (MB)</label>
+        <div class="input-wrap has-suffix">
+          <input type="number" id="kdpFileMb" name="kdpFileMb" value="2" min="0" step="0.1" inputmode="decimal">
+          <span class="suffix">MB</span>
+        </div>
+        <span class="hint">KDP 70% delivery cost: $0.15/MB on Amazon.com (minimum $0.01). Used only for KDP 70%.</span>
+      </div>
+      <div class="field field-custom" hidden>
+        <label for="customFeePct">Custom percentage fee</label>
+        <div class="input-wrap has-suffix">
+          <input type="number" id="customFeePct" name="customFeePct" value="10" min="0" max="100" step="0.1" inputmode="decimal">
+          <span class="suffix">%</span>
+        </div>
+      </div>
+      <div class="field field-custom" hidden>
+        <label for="customFixed">Custom fixed fee per transaction</label>
+        <div class="input-wrap has-prefix"><span class="prefix">$</span>
+          <input type="number" id="customFixed" name="customFixed" value="0.30" min="0" step="0.01" inputmode="decimal">
+        </div>
+      </div>
+    </div>
+  </fieldset>
+
+  <fieldset class="field-group">
+    <legend>Currency conversion</legend>
+    <div class="field-grid cols-2">
+      <div class="field">
+        <label for="fxSpread">FX conversion spread</label>
+        <div class="input-wrap has-suffix">
+          <input type="number" id="fxSpread" name="fxSpread" value="1" min="0" max="100" step="0.1" inputmode="decimal">
+          <span class="suffix">%</span>
+        </div>
+        <span class="hint">Bank or payout provider margin when converting USD to KRW. Use 0 if you keep USD.</span>
+      </div>
+      <div class="field">
+        <label for="fxRate">USD &rarr; KRW exchange rate</label>
+        <div class="input-wrap has-prefix"><span class="prefix">&#8361;</span>
+          <input type="number" id="fxRate" name="fxRate" value="1330" min="0" step="0.01" inputmode="decimal">
+        </div>
+        <span class="hint">Editable. Prefilled from the live reference feed when available.</span>
+        <p class="fx-badge" data-out="fxBadge" aria-live="polite">Default rate (as of January 1, 2027) &middot; 1 USD = &#8361;1,330</p>
+      </div>
+    </div>
+  </fieldset>
+
+  <div class="form-actions"><button type="reset" class="btn btn-secondary">Reset to defaults</button><span class="btn-note">Results update as you type. Nothing is sent to a server.</span></div>
+</form>
+
+          <div class="calc-results-col">
+            
+<div class="card results-card" id="results">
+  <h2>Your payout</h2>
+  <p class="results-sub">Before income tax &middot; estimate only</p>
+
+  <div class="hero-result">
+    <div class="hero-label">Estimated net payout (USD)</div>
+    <div class="hero-value" data-out="netUsd">&ndash;</div>
+    <div class="hero-caption"><span data-out="netKrw">&ndash;</span> at &#8361;<span data-out="fxRateOut">&ndash;</span>/USD &middot; <span data-out="presetLabel">&ndash;</span></div>
+  </div>
+
+  <div class="notice" data-out="notice" hidden></div>
+
+  <div class="stat-grid cols-3">
+    <div class="stat "><div class="stat-label">Net before FX</div><div class="stat-value"><span data-out="netBeforeFx">&ndash;</span></div><div class="stat-note">After platform &amp; payment fees</div></div>
+    <div class="stat "><div class="stat-label">Total fees &amp; delivery</div><div class="stat-value"><span data-out="totalFees">&ndash;</span></div><div class="stat-note">Share of gross: <span data-out="shareFees">&ndash;</span></div></div>
+    <div class="stat "><div class="stat-label">Net per unit (USD)</div><div class="stat-value"><span data-out="perUnitNetUsd">&ndash;</span></div><div class="stat-note">After all fees and FX spread</div></div>
+  </div>
+  <div class="stat-grid cols-3">
+    <div class="stat "><div class="stat-label">Effective fee rate</div><div class="stat-value"><span data-out="effectiveFeePct">&ndash;</span></div><div class="stat-note">Total deductions &divide; gross sales</div></div>
+    <div class="stat "><div class="stat-label">Net per unit (KRW est.)</div><div class="stat-value"><span data-out="perUnitNetKrw">&ndash;</span></div><div class="stat-note">At your exchange rate and spread</div></div>
+    <div class="stat "><div class="stat-label">FX spread loss</div><div class="stat-value"><span data-out="fxLoss">&ndash;</span></div><div class="stat-note">Share of net: <span data-out="shareFx">&ndash;</span></div></div>
+  </div>
+
+  <ul class="breakdown">
+    <li><span class="bk-label">Gross sales<small>Price &times; units</small></span><span class="bk-value"><span data-out="gross">&ndash;</span></span></li>
+    <li><span class="bk-label">Platform / payment fees</span><span class="bk-value"><span data-out="commissionFee">&ndash;</span></span></li>
+    <li><span class="bk-label">Fixed per-transaction fees</span><span class="bk-value"><span data-out="fixedFees">&ndash;</span></span></li>
+    <li><span class="bk-label">Delivery cost (KDP 70%)</span><span class="bk-value"><span data-out="deliveryCost">&ndash;</span></span></li>
+    <li class="bk-total"><span class="bk-label">Total fees</span><span class="bk-value"><span data-out="totalFees">&ndash;</span></span></li>
+    <li><span class="bk-label">Net before FX conversion</span><span class="bk-value"><span data-out="netBeforeFx">&ndash;</span></span></li>
+    <li><span class="bk-label">FX spread loss</span><span class="bk-value"><span data-out="fxLoss">&ndash;</span></span></li>
+    <li class="bk-total"><span class="bk-label">Net payout (USD)</span><span class="bk-value"><span data-out="netUsd">&ndash;</span></span></li>
+    <li><span class="bk-label">Net payout (KRW est.)</span><span class="bk-value"><span data-out="netKrw">&ndash;</span></span></li>
+    <li><span class="bk-label">Effective net rate<small>Share of gross kept before FX</small></span><span class="bk-value"><span data-out="effectiveRoyaltyRate">&ndash;</span></span></li>
+  </ul>
+
+  <div class="stack-bar" aria-hidden="true">
+    <span class="seg-net" data-bar="bar-net"></span>
+    <span class="seg-fees" data-bar="bar-fees"></span>
+    <span class="seg-fx" data-bar="bar-fx"></span>
+  </div>
+  <ul class="stack-legend"><li><span class="dot seg-net"></span>You keep <b><span data-out="shareNet">&ndash;</span></b></li><li><span class="dot seg-fees"></span>Fees &amp; delivery <b><span data-out="shareFees">&ndash;</span></b></li><li><span class="dot seg-fx"></span>FX spread <b><span data-out="shareFx">&ndash;</span></b></li></ul>
+
+  <div class="estimate-note">Platform presets are reference rates (KDP: 70% band $2.99&ndash;$12.99 on Amazon.com as of July 7, 2026, delivery $0.15/MB; Stripe US 2.9% + $0.30; PayPal Checkout US 3.49% + $0.49). Income tax, VAT/GST and withholding are not included. <span>Rate data reviewed: <span data-out="ratesUpdatedAt">January 1, 2027</span>.</span></div>
+</div>
+
+            <!-- AdSense reserved slot (after-results) — hidden until AdSense is approved for this site. Insert the approved ad unit code inside this container, then remove the hidden attribute. -->
+<div class="ad-reserve" data-ad-slot="after-results" hidden aria-hidden="true"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section class="section">
+      <div class="wrap">
+        <div class="content-grid"><div class="prose">
+<h2>How this creator payout calculator works</h2>
+<p>Where you sell decides how much of each sale you keep. A $4.99 ebook can net very different amounts on Amazon KDP, Google Play or your own Stripe checkout, especially once per-transaction fees and currency conversion are added. This calculator shows the full path from <strong>gross sales</strong> to <strong>net payout</strong> in USD and an estimate in KRW.</p>
+<ul>
+  <li><strong>Amazon KDP</strong>: 70% royalty minus delivery cost on eligible sales, or a flat 35% royalty.</li>
+  <li><strong>Google Play</strong>: 15% and 30% fee presets you can apply to app or book revenue.</li>
+  <li><strong>Stripe and PayPal</strong>: a percentage plus a fixed fee per transaction, which hits small sales harder.</li>
+  <li><strong>FX spread</strong>: the margin your bank or payout provider takes when converting USD to KRW.</li>
+</ul>
+
+<h2>The formulas behind the numbers</h2>
+<pre class="formula">Gross sales       = Price x Units
+
+// Percent platforms (Google Play 15% / 30%, custom)
+Fees              = Gross sales x Fee %
+
+// Fixed-fee processors (Stripe, PayPal, custom)
+Fees              = Gross sales x Fee % + Fixed fee x Units
+
+// Amazon KDP
+Royalty per unit  = Price x 70% - Delivery   (only if $2.99 <= Price <= $12.99)
+Delivery per unit = max($0.01, File size MB x $0.15)
+35% royalty       = Price x 35%   (no delivery cost)
+
+Net before FX     = Gross sales - Total fees
+FX loss           = Net before FX x FX spread %
+Net payout (USD)  = Net before FX - FX loss
+Net payout (KRW)  = Net payout (USD) x USD/KRW rate</pre>
+
+<h2>What each result means</h2>
+<h3>Net before FX</h3>
+<p>What the platform or processor pays you in USD before you convert it to Korean won. Compare this number with your royalty statement or dashboard.</p>
+<h3>Effective fee rate</h3>
+<p>Total deductions, including delivery and fixed fees, as a share of gross sales. It is usually higher than the headline fee on small sales because fixed per-transaction fees take a bigger bite of a $3 sale than of a $100 one.</p>
+<h3>Net per unit (USD and KRW)</h3>
+<p>Your per-sale take after all fees and FX spread. This is the number to use when setting a price or deciding whether a sale is worth the effort.</p>
+<h3>FX spread loss</h3>
+<p>If you keep the money in USD, set the spread to 0 and the KRW estimate becomes a straight conversion. If you convert through your bank or a payout platform, 0.5% to 3% is a realistic spread range; enter the one your provider quotes.</p>
+
+<h2>Choosing the right price point</h2>
+<ul>
+  <li><strong>$2.99&ndash;$12.99 on KDP</strong> keeps your book in the 70% royalty band on Amazon.com, but delivery cost rises with file size: a 10 MB file costs about $1.50 per sale.</li>
+  <li><strong>Small sales suffer from fixed fees.</strong> At $3, Stripe's 2.9% + $0.30 takes almost 13% of the sale.</li>
+  <li><strong>Google Play fee structures changed in 2026.</strong> If most of your revenue is apps, compare the new 10% + billing fee tiers with the older 15%/30% presets before deciding on a price.</li>
+  <li><strong>Keep FX spread low.</strong> Over many small payouts, a 1% difference in spread adds up; compare your bank's wire rate with remittance services.</li>
+</ul>
+
+<h2>Frequently asked questions</h2><details class="faq"><summary>Which Amazon KDP royalty option pays more?</summary><div class="faq-body"><p>For ebooks priced within $2.99 to $12.99 on Amazon.com, the 70% eligible band effective July 7, 2026, the 70% option usually pays more even after delivery costs of $0.15 per MB. Outside that band, or for sales to customers outside eligible territories, the 35% option applies. Delivery cost is based on file size with a $0.01 minimum.</p></div></details>
+<details class="faq"><summary>Why is delivery cost separate from the platform commission?</summary><div class="faq-body"><p>KDP calculates the 70% royalty on list price minus delivery cost. This calculator splits the deduction into a 30% platform commission and a per-MB delivery cost so you can see what a larger file, with more images or fonts, costs you on every sale.</p></div></details>
+<details class="faq"><summary>Is Google Play's fee 15% or 30%?</summary><div class="faq-body"><p>Both presets are provided for reference. Google Play has offered a 15% service fee on eligible apps and subscriptions and a 30% standard rate, and in 2026 introduced a new structure with a 10% service fee on the first $1 million of annual earnings plus a 5% billing fee in the US, UK and EEA. Terms also differ for Google Play Books. Confirm the current rate in Play Console or Partner Center.</p></div></details>
+<details class="faq"><summary>How are Stripe and PayPal fees modeled?</summary><div class="faq-body"><p>Stripe's US reference rate is 2.9% plus $0.30 per successful domestic card payment; PayPal Checkout's US reference rate is 3.49% plus $0.49 per transaction. Both are applied per unit or sale. International cards, which add 1.5%, and currency conversion fees are not included, so put them in the custom fee or the FX spread.</p></div></details>
+<details class="faq"><summary>Where does the USD to KRW rate come from?</summary><div class="faq-body"><p>The calculator first tries to load a live reference rate from Frankfurter, an ECB-based daily rate feed that needs no API key. If that request fails or is blocked, it silently uses the default rate stored in data/rates.json and shows a Default rate badge. You can always type your own rate: banks and payout providers add their own spread, which is what the FX spread field models.</p></div></details>
+<details class="faq"><summary>Are income taxes and VAT included?</summary><div class="faq-body"><p>No. Income tax, withholding, VAT/GST and sales tax are not included. The result is the amount the platform or payment processor would pay out before tax.</p></div></details>
+<details class="ko-summary"><summary>&#55092;&#44397;&#50612; &#50836;&#50557; (Korean summary)</summary><div class="ko-body"><p><strong>&#44544;&#47196;&#48268; &#53356;&#47532;&#50640;&#51060;&#53552; &middot; &#52636;&#54032; &#49692;&#51060;&#51061; &#44228;&#49328;&#44592; (KDP &middot; Google Play &middot; Stripe &middot; PayPal)</strong></p><ul><li>&#51077;&#47141;: &#54032;&#47588;&#44032;, &#54032;&#47588; &#48512;&#49688;(&#44148;&#49688;), &#54540;&#47057;&#54268; &#49884;&#44536;&#45768;&#52768;, KDP &#54028;&#51068; &#53356;&#44592;(MB), &#54872;&#51204; &#49828;&#54532;&#47548;(&#46520;), USD&rarr;KRW &#54872;&#50984;.</li><li>&#49324;&#50857;: &#54540;&#47057;&#54268;&#48324; &#49688;&#49688;&#47308;&#50752; &#54872;&#50984; &#50517;&#51060; &#48132;&#54620; &#49892;&#49688;&#47151;&#51061;&#51012; &#48120;&#47532; &#48120;&#47532; &#48372;&#47140;&#44600; &#46412; &#49324;&#50857;&#54633;&#45768;&#45796;(&#48120;&#44397; &#48124;&#44544;&#51012; &#44592;&#51456;&#51004;&#47196; &#54872;&#50984;&#45440; &#51088;&#46041;&#51004;&#47196; &#44256;&#52852;&#51656; &#53685;&#54644; &#51077;&#47141; &#44050;&#51012; &#51452;&#51077; &#48520;&#44032;&#54633;&#45768;&#45796;).</li><li>&#51452;&#51032;: &#49548;&#46301;&#49464;, VAT, &#50976;&#54644;&#49464;&#45716; &#54244;&#53944;&#44040; &#48120;&#54252;&#54632;&#54633;&#45768;&#45796;. &#51452;&#44036; &#54872;&#50984;&#51008; &#47196;&#52964;&#50640;&#49436; &#49892;&#49884;&#44036; API&#47484; &#49324;&#50857;&#54616;&#47728; &#48120;&#50752;&#49688;&#49888; &#49892;&#54056; &#49884; data/rates.json &#44592;&#48376;&#44050;&#51012; &#49324;&#50857;&#54633;&#45768;&#45796;.</li></ul></div></details>
+</div><aside class="aside-stack"><div class="aside-card"><h3>Official fee pages</h3><ul class="aside-links"><li><a href="https://kdp.amazon.com/en_US/help/topic/G200634500" rel="noopener" target="_blank">Amazon KDP &mdash; Digital Book Pricing (royalties &amp; delivery costs)</a></li><li><a href="https://kdp.amazon.com/en_US/help/topic/G200634560" rel="noopener" target="_blank">Amazon KDP &mdash; eBook list price requirements (70% band $2.99&ndash;$12.99)</a></li><li><a href="https://support.google.com/googleplay/android-developer/answer/16954621?hl=en" rel="noopener" target="_blank">Google Play &mdash; Understanding Google Play's lower service fees</a></li><li><a href="https://support.google.com/books/partner/answer/9331459?hl=en" rel="noopener" target="_blank">Google Play Books &mdash; Revenue Split FAQs</a></li><li><a href="https://stripe.com/pricing" rel="noopener" target="_blank">Stripe &mdash; Pricing</a></li><li><a href="https://www.paypal.com/us/business/paypal-business-fees" rel="noopener" target="_blank">PayPal &mdash; US business fees</a></li><li><a href="https://frankfurter.dev/" rel="noopener" target="_blank">Frankfurter &mdash; free ECB-reference FX API (no key)</a></li></ul></div><div class="aside-card"><h3>Related calculators</h3><ul class="aside-links"><li><a href="freelancer-tax/">Freelancer Tax & Break-Even</a><span>Open calculator</span></li><li><a href="trucking-cpm/">Trucking Cost-Per-Mile</a><span>Open calculator</span></li><li><a href="rental-yield/">Rental Yield (Cap Rate / DSCR)</a><span>Open calculator</span></li><li><a href="hourly-pay/">Hourly, Overtime & Tips</a><span>Open calculator</span></li></ul></div><div class="aside-card"><h3>Disclaimer</h3><p>Fee schedules change and platform terms differ by country. Verify current rates in your seller dashboard before pricing decisions. <a href="../disclaimer/">Read the full disclaimer</a>.</p></div></aside></div>
+      </div>
+    </section>
+    <!-- AdSense reserved slot (pre-footer) — hidden until AdSense is approved for this site. Insert the approved ad unit code inside this container, then remove the hidden attribute. -->
+<div class="ad-reserve" data-ad-slot="pre-footer" hidden aria-hidden="true"></div>
+
+  </main>
+  <footer class="site-footer">
+  <div class="wrap">
+    <div class="footer-grid">
+      <div>
+        <div class="footer-brand"><span class="brand-mark" aria-hidden="true">&#8721;</span> SmartCalcs</div>
+        <p>Free, privacy-friendly calculators for US freelancers, owner-operators, rental investors, creators and hourly workers. Every calculation runs in your browser.</p>
+      </div>
+      <div>
+        <h3>Calculators</h3>
+        <ul class="footer-links"><li><a href="../freelancer-tax/">Freelancer Tax & Break-Even</a></li><li><a href="../trucking-cpm/">Trucking Cost-Per-Mile</a></li><li><a href="../rental-yield/">Rental Yield (Cap Rate / DSCR)</a></li><li><a href="../creator-payout/">Creator & Publishing Payout</a></li><li><a href="../hourly-pay/">Hourly, Overtime & Tips</a></li></ul>
+      </div>
+      <div>
+        <h3>Site</h3>
+        <ul class="footer-links"><li><a href="../about/">About</a></li><li><a href="../privacy/">Privacy Policy</a></li><li><a href="../disclaimer/">Disclaimer</a></li><li><a href="../contact/">Contact</a></li></ul>
+      </div>
+    </div>
+    <p class="footer-legal">&copy; 2027 SmartCalcs. All calculators provide estimates for educational purposes only and are not tax, legal, lending or investment advice. See our <a href="../disclaimer/">Disclaimer</a> and <a href="../privacy/">Privacy Policy</a>. Rate data last reviewed January 1, 2027.</p>
+  </div>
+</footer>
+  <script src="../assets/js/calc-core.js" defer></script>
+  <script src="../assets/js/app.js" defer></script>
+</body>
+</html>
