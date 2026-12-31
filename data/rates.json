@@ -102,10 +102,93 @@
   },
   "fx": {
     "pair": "USD/KRW",
-    "default_usd_krw": 1330,
+    "default_usd_krw": 1332.23,
+    "default_rates": {
+      "EUR": 0.94254,
+      "JPY": 162.57,
+      "GBP": 0.78582,
+      "CNY": 6.664
+    },
     "default_rate_as_of": "2027-01-01",
     "live_api_url": "https://api.frankfurter.dev/v2/rates?base=USD&quotes=KRW",
+    "live_api_url_multi": "https://api.frankfurter.dev/v2/rates?base=USD&quotes=KRW,EUR,JPY,GBP,CNY",
     "live_api_provider": "Frankfurter (ECB reference rates)",
-    "notes": "The creator calculator fetches the live rate client-side (no API key). If the request fails or is blocked it silently uses default_usd_krw and shows a Default rate badge."
+    "notes": "The creator, AI pricing and import duty calculators fetch the live rate client-side (no API key). If the request fails or is blocked they silently use the defaults above and show a Default rate badge. Default rates are the ECB reference rates published by Frankfurter for 2027-01-01 (1 USD = ... of each currency)."
+  },
+  "import_duty": {
+    "checked": "2027-01-01",
+    "sources": [
+      "관세법 시행규칙 제45조 제2항 제1호 (시행 2027-01-01): 자가사용 물품 물품가격 미화 150달러 이하 관세 면제",
+      "관세법 제94조 제4호, 부가가치세법 제27조 제6호: 면세 소액물품은 부가세도 면제",
+      "특송물품 수입통관 사무처리에 관한 고시 제9조 / 한미 FTA 특례법 시행규칙 제29조: 목록통관 150달러, 미국발 200달러 이하",
+      "관세청 해외직구물품 예상세액 조회 (customs.go.kr): 물품가격 기준 면세 판단, 초과 시 운임·보험료 포함 총과세가격에 과세, 부가세=(과세가격+관세)*10%",
+      "미국: Executive Order 14324 (2025-08-29 모든 국가 소액면세 중단), CBP Dec. 26-12 / 91 FR 37800 (2026-06-24 우편물 소액면세 무기한 중단, 19 CFR 10.151(b), 145.31)"
+    ],
+    "kr": {
+      "de_minimis_usd": 150,
+      "us_list_clearance_usd": 200,
+      "vat_rate": 0.1,
+      "threshold_basis": "goods value only: item price incl. seller-side taxes and domestic shipping; international shipping and insurance excluded",
+      "taxable_basis": "goods + international shipping + insurance, no deduction once the threshold is exceeded",
+      "note_2027": "From 2027-01-01 the e-commerce list-clearance route requires the overseas order to be pre-declared with a one-time OTP through the Korea Customs e-commerce platform (전자상거래물품의 특별통관에 관한 고시). Shipments that cannot use it go through normal import declaration, where the US-origin allowance is $150, not $200."
+    },
+    "us": {
+      "de_minimis_usd": 0,
+      "informal_entry_limit_usd": 2500,
+      "note": "The $800 de minimis exemption is suspended: for all countries and modes from 2025-08-29 (EO 14324) and indefinitely for international mail from 2026-06-24 (CBP Dec. 26-12). Low-value shipments are dutiable from the first dollar at the HTS rate plus any country-of-origin tariff (e.g. IEEPA, Section 301)."
+    },
+    "presets": {
+      "apparel": {
+        "label": "Clothing & apparel",
+        "ratePct": 13,
+        "vatExempt": false,
+        "listClearance": true,
+        "note": "Apparel, underwear, socks and sportswear: 13% representative rate"
+      },
+      "shoes": {
+        "label": "Shoes & footwear",
+        "ratePct": 13,
+        "vatExempt": false,
+        "listClearance": true,
+        "note": "Footwear incl. sports shoes: 13% representative rate"
+      },
+      "electronics": {
+        "label": "Electronics & gadgets",
+        "ratePct": 8,
+        "vatExempt": false,
+        "listClearance": true,
+        "note": "Most consumer electronics 8%; smartphones, laptops, tablets and digital cameras are 0% under the ITA"
+      },
+      "supplements": {
+        "label": "Health supplements",
+        "ratePct": 8,
+        "vatExempt": false,
+        "listClearance": false,
+        "note": "List clearance excluded: always the $150 threshold even from the US; self-use limit 6 bottles"
+      },
+      "books": {
+        "label": "Books & print",
+        "ratePct": 0,
+        "vatExempt": true,
+        "listClearance": true,
+        "note": "Books and magazines: 0% duty and VAT-exempt"
+      },
+      "general": {
+        "label": "General goods (other)",
+        "ratePct": 8,
+        "vatExempt": false,
+        "listClearance": true,
+        "note": "Other goods: 8% representative rate"
+      },
+      "custom": {
+        "label": "Custom duty rate",
+        "ratePct": 0,
+        "vatExempt": false,
+        "listClearance": true,
+        "custom": true,
+        "note": "Enter the rate from the customs expected-tax lookup or a broker"
+      }
+    },
+    "preset_source": "Representative rates from the Korea Customs Service expected-tax lookup (customs.go.kr/kcs/ad/tax/BuyTaxCalculation.do), checked 2026-12 and 2027-01-01: clothing/shoes 13%, health supplements and general electronics 8%, books 0% (VAT-exempt). Real rates depend on the HS code, material and origin (FTA rates can be 0%)."
   }
 }

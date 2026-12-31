@@ -35,7 +35,7 @@
       <span class="brand-mark" aria-hidden="true">&#8721;</span>
       <span>SmartCalcs<small>Free finance calculators</small></span>
     </a>
-    <nav class="nav" aria-label="Calculators"><a href="../">All Calculators</a><a href="../freelancer-tax/">Freelancer Tax</a><a href="../trucking-cpm/">Trucking CPM</a><a href="../rental-yield/">Rental Yield</a><a href="../creator-payout/">Creator Payout</a><a href="../hourly-pay/">Hourly Pay</a></nav>
+    <nav class="nav" aria-label="Calculators"><a href="../">All Calculators</a><a href="../freelancer-tax/">Freelancer Tax</a><a href="../trucking-cpm/">Trucking CPM</a><a href="../rental-yield/">Rental Yield</a><a href="../creator-payout/">Creator Payout</a><a href="../hourly-pay/">Hourly Pay</a><a href="../ai-pricing/">AI Pricing</a><a href="../import-duty/">Import Duty</a></nav>
   </div>
 </header>
   <main id="main">
@@ -56,7 +56,7 @@
             <li><strong>We do not collect personal information about you.</strong> SmartCalcs has no accounts, no sign-up forms, no contact form and no analytics.</li>
             <li><strong>Calculator inputs stay on your device.</strong> Everything you type is processed in your browser only. It is not transmitted to us or to any third party, and it is not stored on a server.</li>
             <li><strong>No cookies are set by SmartCalcs itself.</strong> Third-party advertising (Google AdSense), when enabled, may use cookies as described below.</li>
-            <li><strong>One optional external request:</strong> the Creator Payout calculator may request a USD/KRW exchange rate from the Frankfurter reference API. That request contains no personal data or values you entered.</li>
+            <li><strong>One optional external request:</strong> the Creator Payout, AI Pricing and Import Duty calculators may request an exchange rate (USD/KRW and USD/EUR, JPY, GBP, CNY) from the Frankfurter reference API. That request contains no personal data or values you entered. The AI Pricing page also loads its own public price file, <code>data/ai-pricing.json</code>, from this site.</li>
           </ul>
 
           <h2>2. Information you enter into the calculators</h2>
@@ -77,7 +77,7 @@
 
           <h2>5. External links and the exchange-rate request</h2>
           <p>Some pages link to external websites (for example irs.gov, ssa.gov, platform help pages). Those sites have their own privacy policies and we are not responsible for their content or practices.</p>
-          <p>On the <a href="../creator-payout/">Creator Payout</a> page, the calculator may request the current USD/KRW reference rate from <code>api.frankfurter.dev</code> (Frankfurter, an ECB-reference-rate service). The request is a simple page request for a JSON file; no values you entered are included, and no cookies are sent to us. If the request fails or is blocked, the calculator uses the default rate in <code>data/rates.json</code>.</p>
+          <p>On the <a href="../creator-payout/">Creator Payout</a>, <a href="../ai-pricing/">AI Pricing</a> and <a href="../import-duty/">Import Duty</a> pages, the calculator may request the current exchange rate from <code>api.frankfurter.dev</code> (Frankfurter, an ECB-reference-rate service). The request is a simple page request for a JSON file; no values you entered are included, and no cookies are sent to us. If the request fails or is blocked, the calculator uses the default rates in <code>data/rates.json</code>. The AI Pricing page also fetches <code>data/ai-pricing.json</code> from this site to keep its price table current.</p>
 
           <h2>6. Children's privacy</h2>
           <p>SmartCalcs is a general-audience financial education site and is not directed to children. We do not knowingly collect any information from children.</p>
@@ -104,11 +104,11 @@
     <div class="footer-grid">
       <div>
         <div class="footer-brand"><span class="brand-mark" aria-hidden="true">&#8721;</span> SmartCalcs</div>
-        <p>Free, privacy-friendly calculators for US freelancers, owner-operators, rental investors, creators and hourly workers. Every calculation runs in your browser.</p>
+        <p>Free, privacy-friendly calculators for US freelancers, owner-operators, rental investors, creators, hourly workers, AI subscribers and cross-border shoppers. Every calculation runs in your browser.</p>
       </div>
       <div>
         <h3>Calculators</h3>
-        <ul class="footer-links"><li><a href="../freelancer-tax/">Freelancer Tax & Break-Even</a></li><li><a href="../trucking-cpm/">Trucking Cost-Per-Mile</a></li><li><a href="../rental-yield/">Rental Yield (Cap Rate / DSCR)</a></li><li><a href="../creator-payout/">Creator & Publishing Payout</a></li><li><a href="../hourly-pay/">Hourly, Overtime & Tips</a></li></ul>
+        <ul class="footer-links"><li><a href="../freelancer-tax/">Freelancer Tax & Break-Even</a></li><li><a href="../trucking-cpm/">Trucking Cost-Per-Mile</a></li><li><a href="../rental-yield/">Rental Yield (Cap Rate / DSCR)</a></li><li><a href="../creator-payout/">Creator & Publishing Payout</a></li><li><a href="../hourly-pay/">Hourly, Overtime & Tips</a></li><li><a href="../ai-pricing/">AI Tool Pricing & Stack Cost</a></li><li><a href="../import-duty/">Import Duty & Landed Cost</a></li></ul>
       </div>
       <div>
         <h3>Site</h3>

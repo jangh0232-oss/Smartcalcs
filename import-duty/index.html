@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Import Duty &amp; Landed Cost Calculator (Korea / US) — SmartCalcs</title>
+  <meta name="description" content="Check Korea's $150 de minimis rule ($200 for US-origin list clearance) and estimate customs duty, 10% VAT and the total landed cost of an overseas order in USD and KRW.">
+  <link rel="canonical" href="https://jangh0232-oss.github.io/Smartcalcs/import-duty/">
+  <meta name="robots" content="index,follow,max-image-preview:large">
+  <meta name="google-adsense-account" content="ca-pub-5508814616565309">
+  <meta name="theme-color" content="#0b2545">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="SmartCalcs">
+  <meta property="og:title" content="Import Duty &amp; Landed Cost Calculator (Korea / US) — SmartCalcs">
+  <meta property="og:description" content="Check Korea's $150 de minimis rule ($200 for US-origin list clearance) and estimate customs duty, 10% VAT and the total landed cost of an overseas order in USD and KRW.">
+  <meta property="og:url" content="https://jangh0232-oss.github.io/Smartcalcs/import-duty/">
+  <meta property="og:locale" content="en_US">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Import Duty &amp; Landed Cost Calculator (Korea / US) — SmartCalcs">
+  <meta name="twitter:description" content="Check Korea's $150 de minimis rule ($200 for US-origin list clearance) and estimate customs duty, 10% VAT and the total landed cost of an overseas order in USD and KRW.">
+  <link rel="icon" type="image/svg+xml" href="../favicon.svg">
+  <link rel="stylesheet" href="../assets/css/styles.css">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","@id":"https://jangh0232-oss.github.io/Smartcalcs/import-duty/#app","name":"Overseas Shopping Import Duty & Landed Cost Calculator","url":"https://jangh0232-oss.github.io/Smartcalcs/import-duty/","description":"Check Korea's $150 de minimis rule ($200 for US-origin list clearance) and estimate customs duty, 10% VAT and the total landed cost of an overseas order in USD and KRW.","applicationCategory":"FinanceApplication","operatingSystem":"Any (web browser)","browserRequirements":"Requires JavaScript","isAccessibleForFree":true,"inLanguage":"en-US","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"publisher":{"@type":"Organization","name":"SmartCalcs","url":"https://jangh0232-oss.github.io/Smartcalcs/"}},{"@type":"FAQPage","@id":"https://jangh0232-oss.github.io/Smartcalcs/import-duty/#faq","mainEntity":[{"@type":"Question","name":"What is Korea's de minimis limit for overseas direct purchases?","acceptedAnswer":{"@type":"Answer","text":"Goods value up to $150 is exempt from customs duty and VAT when the item is for personal use (Customs Act Article 94(4), Enforcement Rule Article 45(2)(1), VAT Act Article 27(6)). US-origin express shipments cleared through the list-clearance route get a $200 ceiling under the KORUS FTA special provision. The test uses goods value only: the item price including seller-side taxes, but excluding international shipping and insurance."}},{"@type":"Question","name":"What happens when the goods value goes over the limit?","acceptedAnswer":{"@type":"Answer","text":"Nothing is deducted. The whole customs value (goods + international shipping + insurance) is taxed: duty at the item's rate, then 10% VAT on the customs value plus the duty. Example: $180 of clothing shipped from a non-US country with $20 shipping gives a $200 customs value, 13% duty of $26, VAT of $22.60 on $226, total tax $48.60 and a landed cost of $248.60. Below the limit the same order costs $200 with no tax."}},{"@type":"Question","name":"Why is the US limit $200 while other countries are $150?","acceptedAnswer":{"@type":"Answer","text":"The $200 is the list-clearance ceiling for US-origin express shipments under the KORUS FTA special provision; the duty exemption itself is $150. Goods that cannot use list clearance, such as health supplements, medicines, foods, liquor, tobacco, quarantine items and some cosmetics, always get the $150 limit even when shipped from the US. The calculator applies this automatically when you pick Health supplements and United States."}},{"@type":"Question","name":"Does the US still have an $800 de minimis exemption?","acceptedAnswer":{"@type":"Answer","text":"No. The $800 exemption was suspended for all countries and modes of transport on August 29, 2025 (Executive Order 14324) and suspended indefinitely for international mail on June 24, 2026 (CBP Dec. 26-12, 19 CFR 10.151 and 145.31). Low-value shipments are now dutiable from the first dollar at the HTS rate plus any country-of-origin tariff (for example IEEPA or Section 301 tariffs). Informal entry is available for shipments up to $2,500. Because US duty depends on the HTS code and origin, the US mode uses the blended rate you enter as your own estimate."}},{"@type":"Question","name":"Is duty calculated on the item price or on the price including shipping?","acceptedAnswer":{"@type":"Answer","text":"Two different numbers. The de minimis test uses goods value, which excludes international shipping and insurance. Once duty applies, the customs value includes them: customs value = item price + international shipping + insurance. Duty = customs value x duty rate; VAT = (customs value + duty) x 10%."}},{"@type":"Question","name":"What is combined assessment (합산과세)?","acceptedAnswer":{"@type":"Answer","text":"If one order is split across several parcels under one bill of lading or air waybill to stay under the limit, or goods bought from the same overseas supplier on the same date are split and brought in separately, Korea Customs adds the values together. If the combined goods value exceeds the list-clearance limit ($150, or $200 for US-origin general goods), list clearance is refused and duty applies to the combined value. Repeated or split imports can also lose the exemption."}},{"@type":"Question","name":"What is not included in this estimate?","acceptedAnswer":{"@type":"Answer","text":"Individual consumption tax (20%) and education tax on luxury bags and watches above 2,000,000 KRW, liquor tax and education tax on alcohol, a separate luxury tax on perfume, and any anti-dumping duty. The real assessment also uses Korea Customs' own weekly assessment rate rather than the market reference rate here, and HS classification and FTA origin rules can change the rate. Check the Korea Customs expected-tax lookup or a licensed customs broker before a large order."}},{"@type":"Question","name":"Why might the real bill differ from this estimate?","acceptedAnswer":{"@type":"Answer","text":"Customs uses its own weekly assessment rate (과세환율), classifies the item under its HS code from the invoice and material, decides whether an FTA rate applies, and judges whether the quantity is self-use. And since January 1, 2027, e-commerce list clearance requires the order to be pre-declared with a one-time OTP through the Korea Customs platform; shipments that cannot use it are declared as normal imports, where the US-origin allowance is $150."}}]},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://jangh0232-oss.github.io/Smartcalcs/"},{"@type":"ListItem","position":2,"name":"Import Duty","item":"https://jangh0232-oss.github.io/Smartcalcs/import-duty/"}]}]}</script>
+  <!--
+    AdSense: this site is verified for publisher ca-pub-5508814616565309 via the google-adsense-account meta tag and /ads.txt.
+    After the site is approved in Google AdSense, paste the AdSense ad code snippet here (head, async script).
+    Reserved (hidden) ad containers exist only below the result area and above the footer of calculator pages.
+  -->
+</head>
+<body data-root="../" data-page="import-duty">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+  <div class="wrap header-inner">
+    <a class="brand" href="../" aria-label="SmartCalcs home">
+      <span class="brand-mark" aria-hidden="true">&#8721;</span>
+      <span>SmartCalcs<small>Free finance calculators</small></span>
+    </a>
+    <nav class="nav" aria-label="Calculators"><a href="../">All Calculators</a><a href="../freelancer-tax/">Freelancer Tax</a><a href="../trucking-cpm/">Trucking CPM</a><a href="../rental-yield/">Rental Yield</a><a href="../creator-payout/">Creator Payout</a><a href="../hourly-pay/">Hourly Pay</a><a href="../ai-pricing/">AI Pricing</a><a href="../import-duty/">Import Duty</a></nav>
+  </div>
+</header>
+  <main id="main">
+
+    <section class="page-head">
+      <div class="wrap">
+        <nav class="breadcrumb" aria-label="Breadcrumb"><a href="../">Home</a><span aria-hidden="true">/</span>Import Duty</nav>
+        <h1>Overseas Shopping Import Duty &amp; Landed Cost Calculator (Korea / US)</h1>
+        <p class="lede">Check Korea's $150 de minimis limit ($200 for US-origin list clearance) and estimate customs duty, 10% VAT and the total landed cost of an overseas order in USD and KRW. Includes US and custom reference modes.</p>
+        <span class="updated">Updated January 1, 2027 &middot; Korea de minimis $150 (&le; $200 US-origin list clearance) &middot; US de minimis suspended</span>
+      </div>
+    </section>
+    <section class="section-tight">
+      <div class="wrap">
+        <div class="calc-layout">
+          
+<form class="card calc-form" data-calc="import-duty" id="calcForm" novalidate autocomplete="off">
+  <h2>Your overseas order</h2>
+  <p class="form-intro">Enter the price you pay at the overseas store. The calculator checks Korea's de minimis limit first, then estimates duty and VAT on the full customs value.</p>
+
+  <fieldset class="field-group">
+    <legend>Destination &amp; category</legend>
+    <div class="toggle-row" role="radiogroup" aria-label="Destination">
+      <label class="toggle-pill"><input type="radio" name="destination" value="KR" checked><span>Korea (KRW)</span></label>
+      <label class="toggle-pill"><input type="radio" name="destination" value="US"><span>US (reference)</span></label>
+      <label class="toggle-pill"><input type="radio" name="destination" value="CUSTOM"><span>Custom</span></label>
+    </div>
+    <div class="field-grid cols-2" style="margin-top:12px">
+      <div class="field field-kr-only">
+        <label for="category">Item category (Korea duty rate)</label>
+        <select id="category" name="category">
+<option value="apparel" selected>Clothing &amp; apparel &mdash; 13%</option>
+<option value="shoes">Shoes &amp; footwear &mdash; 13%</option>
+<option value="electronics">Electronics &amp; gadgets &mdash; 8% (phones/laptops 0%)</option>
+<option value="supplements">Health supplements &mdash; 8% (no list clearance, $150 limit)</option>
+<option value="books">Books &amp; print &mdash; 0% (VAT-exempt)</option>
+<option value="general">General goods (other) &mdash; 8%</option>
+<option value="custom">Custom duty rate &mdash; enter your own %</option>
+        </select>
+        <span class="hint">Representative rates from the Korea Customs expected-tax lookup. Real rates depend on the HS code, material and origin.</span>
+      </div>
+      <div class="field field-kr-only">
+        <label for="origin">Shipped from</label>
+        <select id="origin" name="origin">
+          <option value="US" selected>United States &mdash; list clearance up to $200</option>
+          <option value="OTHER">Other country &mdash; standard $150 limit</option>
+        </select>
+        <span class="hint">US-origin express shipments use the $200 list-clearance ceiling under the KORUS FTA special provision.</span>
+      </div>
+      <div class="field field-kr-custom" hidden>
+        <label for="krCustomRate">Custom duty rate (%)</label>
+        <div class="input-wrap has-suffix">
+          <input type="number" id="krCustomRate" name="krCustomRate" value="8" min="0" max="100" step="0.1" inputmode="decimal">
+          <span class="suffix">%</span>
+        </div>
+        <span class="hint">Use the rate shown for your item in the customs expected-tax lookup.</span>
+      </div>
+      <div class="field field-us-only" hidden>
+        <label for="usDutyPct">Assumed US duty + tariff rate (%)</label>
+        <div class="input-wrap has-suffix">
+          <input type="number" id="usDutyPct" name="usDutyPct" value="15" min="0" max="100" step="0.1" inputmode="decimal">
+          <span class="suffix">%</span>
+        </div>
+        <span class="hint">Your estimate: US duty depends on the HTS code and country-of-origin tariffs, and there is no de minimis exemption.</span>
+      </div>
+      <div class="field field-custom-only" hidden>
+        <label for="oDutyPct">Duty rate (%)</label>
+        <div class="input-wrap has-suffix">
+          <input type="number" id="oDutyPct" name="oDutyPct" value="10" min="0" max="100" step="0.1" inputmode="decimal">
+          <span class="suffix">%</span>
+        </div>
+      </div>
+      <div class="field field-custom-only" hidden>
+        <label for="oVatPct">VAT / consumption tax rate (%)</label>
+        <div class="input-wrap has-suffix">
+          <input type="number" id="oVatPct" name="oVatPct" value="10" min="0" max="100" step="0.1" inputmode="decimal">
+          <span class="suffix">%</span>
+        </div>
+      </div>
+    </div>
+  </fieldset>
+
+  <fieldset class="field-group">
+    <legend>Order amounts</legend>
+    <div class="field-grid cols-2">
+      <div class="field">
+        <label for="currency">Currency</label>
+        <select id="currency" name="currency">
+          <option value="USD" selected>USD &mdash; US dollar</option>
+          <option value="EUR">EUR &mdash; Euro</option>
+          <option value="JPY">JPY &mdash; Japanese yen</option>
+          <option value="GBP">GBP &mdash; British pound</option>
+          <option value="CNY">CNY &mdash; Chinese yuan</option>
+        </select>
+        <span class="hint">Converted to USD at the reference rate shown under Exchange rate.</span>
+      </div>
+      <div class="field">
+        <label for="itemPrice">Item price (<span data-cur-label>USD</span>)</label>
+        <div class="input-wrap has-prefix"><span class="prefix" data-cur-symbol>$</span>
+          <input type="number" id="itemPrice" name="itemPrice" value="180" min="0" step="1" inputmode="decimal">
+        </div>
+        <span class="hint">Goods value incl. seller-side taxes and local delivery; excludes international shipping.</span>
+      </div>
+      <div class="field">
+        <label for="shipping">International shipping (<span data-cur-label>USD</span>)</label>
+        <div class="input-wrap has-prefix"><span class="prefix" data-cur-symbol>$</span>
+          <input type="number" id="shipping" name="shipping" value="20" min="0" step="1" inputmode="decimal">
+        </div>
+        <span class="hint">Left out of the de minimis test, but added to the customs value once duty applies.</span>
+      </div>
+      <div class="field">
+        <label for="insurance">Insurance (<span data-cur-label>USD</span>)</label>
+        <div class="input-wrap has-prefix"><span class="prefix" data-cur-symbol>$</span>
+          <input type="number" id="insurance" name="insurance" value="0" min="0" step="1" inputmode="decimal">
+        </div>
+        <span class="hint">Optional. Added to the customs value.</span>
+      </div>
+    </div>
+  </fieldset>
+
+  <fieldset class="field-group">
+    <legend>Exchange rate</legend>
+    <div class="field">
+      <label for="fxRate">USD &rarr; KRW exchange rate</label>
+      <div class="input-wrap has-prefix"><span class="prefix">&#8361;</span>
+        <input type="number" id="fxRate" name="fxRate" value="1332.23" min="0" step="0.01" inputmode="decimal">
+      </div>
+      <span class="hint">A reference rate for the KRW estimate, not the customs assessment rate (&#44284;&#49464;&#54872;&#50984;, set weekly). Prefilled from the live feed when available.</span>
+      <p class="fx-badge" data-out="fxBadge" aria-live="polite">Default rate (as of January 1, 2027) &middot; 1 USD = &#8361;1,332.23</p>
+      <p class="hint" data-out="fxRatesLine"></p>
+    </div>
+  </fieldset>
+
+  <div class="form-actions"><button type="reset" class="btn btn-secondary">Reset to defaults</button><span class="btn-note">Results update as you type. Nothing is sent to a server.</span></div>
+</form>
+
+          <div class="calc-results-col">
+            
+<div class="card results-card" id="results">
+  <h2>Estimated landed cost</h2>
+  <p class="results-sub">Goods + international shipping + insurance + duty + VAT</p>
+
+  <div class="hero-result">
+    <div class="hero-label">Estimated total cost (KRW)</div>
+    <div class="hero-value" data-out="landedKrw">&ndash;</div>
+    <div class="hero-caption"><span data-out="landedUsd">&ndash;</span> total incl. duty &amp; VAT &middot; at &#8361;<span data-out="usdKrwOut">&ndash;</span>/USD</div>
+  </div>
+
+  <p class="badge-row"><span class="pill pill-good" data-out="thresholdBadge">&ndash;</span></p>
+  <p class="threshold-note" data-out="thresholdNote">&ndash;</p>
+
+  <div class="stat-grid cols-3">
+    <div class="stat "><div class="stat-label">Goods value (USD)</div><div class="stat-value"><span data-out="goodsUsd">&ndash;</span></div><div class="stat-note">De minimis test uses this, not shipping</div></div>
+    <div class="stat "><div class="stat-label">Customs value (USD)</div><div class="stat-value"><span data-out="customsValueUsd">&ndash;</span></div><div class="stat-note">Goods + shipping + insurance</div></div>
+    <div class="stat "><div class="stat-label">Customs value (KRW)</div><div class="stat-value"><span data-out="customsValueKrw">&ndash;</span></div><div class="stat-note">At the reference rate</div></div>
+  </div>
+  <div class="stat-grid cols-3">
+    <div class="stat "><div class="stat-label">Duty</div><div class="stat-value"><span data-out="dutyUsd">&ndash;</span></div><div class="stat-note">KRW: <span data-out="dutyKrw">&ndash;</span></div></div>
+    <div class="stat "><div class="stat-label">VAT</div><div class="stat-value"><span data-out="vatUsd">&ndash;</span></div><div class="stat-note">KRW: <span data-out="vatKrw">&ndash;</span></div></div>
+    <div class="stat "><div class="stat-label">Total tax</div><div class="stat-value"><span data-out="totalTaxUsd">&ndash;</span></div><div class="stat-note">KRW: <span data-out="totalTaxKrw">&ndash;</span></div></div>
+  </div>
+
+  <ul class="breakdown">
+    <li><span class="bk-label">Item price (USD)<small>In your currency: price converted at the reference rate</small></span><span class="bk-value"><span data-out="goodsUsd">&ndash;</span></span></li>
+    <li><span class="bk-label">International shipping (USD)</span><span class="bk-value"><span data-out="shippingUsd">&ndash;</span></span></li>
+    <li><span class="bk-label">Insurance (USD)</span><span class="bk-value"><span data-out="insuranceUsd">&ndash;</span></span></li>
+    <li class="bk-total"><span class="bk-label">Customs value (USD)</span><span class="bk-value"><span data-out="customsValueUsd">&ndash;</span></span></li>
+    <li><span class="bk-label">Customs value (KRW)</span><span class="bk-value"><span data-out="customsValueKrw">&ndash;</span></span></li>
+    <li><span class="bk-label">Duty &mdash; <span data-out="dutyRateLabel"></span><small>KRW: <span data-out="dutyKrw">&ndash;</span></small></span><span class="bk-value"><span data-out="dutyUsd">&ndash;</span></span></li>
+    <li><span class="bk-label">VAT &mdash; <span data-out="vatRateOut"></span><small>KRW: <span data-out="vatKrw">&ndash;</span></small></span><span class="bk-value"><span data-out="vatUsd">&ndash;</span></span></li>
+    <li class="bk-total"><span class="bk-label">Total tax (USD)</span><span class="bk-value"><span data-out="totalTaxUsd">&ndash;</span></span></li>
+    <li><span class="bk-label">Effective tax on customs value<small>Total tax &divide; customs value</small></span><span class="bk-value"><span data-out="effectiveTaxPct">&ndash;</span></span></li>
+    <li class="bk-total"><span class="bk-label">Landed cost (USD)</span><span class="bk-value"><span data-out="landedUsd">&ndash;</span></span></li>
+    <li class="bk-total"><span class="bk-label">Landed cost (KRW)</span><span class="bk-value"><span data-out="landedKrw">&ndash;</span></span></li>
+    <li><span class="bk-label">De minimis threshold (goods value)<small>Korea: $150, or $200 for US-origin list clearance</small></span><span class="bk-value"><span data-out="thresholdUsd">&ndash;</span></span></li>
+    <li><span class="bk-label">Room under threshold<small>Negative means the goods value is over the limit</small></span><span class="bk-value"><span data-out="headroomUsd">&ndash;</span></span></li>
+  </ul>
+
+  <div class="callout note-kr"><strong>2027 change:</strong> from January 1, 2027 Korea's e-commerce list clearance requires the overseas order to be pre-declared with a one-time OTP through the Korea Customs e-commerce platform. Shipments that cannot use it go through normal import declaration, where the US-origin allowance is $150, not $200.</div>
+  <div class="callout warn note-us" hidden><strong>US reference:</strong> the $800 de minimis exemption is suspended for all countries (EO 14324, Aug 29, 2025) and indefinitely for international mail (CBP Dec. 26-12, Jun 24, 2026). State sales tax is not included here.</div>
+
+  <div class="estimate-note">Reference estimate only. Korea: goods value &le; $150 self-use is duty- and VAT-exempt (Art. 94 Customs Act; Art. 45 Enforcement Rule); US-origin list clearance up to $200 (KORUS FTA special). Over the limit, duty and 10% VAT apply to the full customs value. Excise tax, liquor tax and individual consumption tax are not modelled. <span>Rate data reviewed: <span data-out="ratesUpdatedAt">January 1, 2027</span>.</span></div>
+</div>
+
+            <!-- AdSense reserved slot (after-results) — hidden until AdSense is approved for this site. Insert the approved ad unit code inside this container, then remove the hidden attribute. -->
+<div class="ad-reserve" data-ad-slot="after-results" hidden aria-hidden="true"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section class="section">
+      <div class="wrap">
+        <div class="content-grid"><div class="prose">
+<h2>How this import duty calculator works</h2>
+<p>Enter the price you pay the overseas store, the international shipping cost and (optionally) insurance, then pick the destination and item category. The calculator answers three questions: <strong>is the order under the duty-free limit?</strong>, <strong>how much duty and VAT would apply?</strong> and <strong>what is the true landed cost in USD and KRW?</strong></p>
+<ul>
+  <li><strong>Korea is the default destination</strong>: duty and VAT are exempt when the goods value is up to $150 ($200 for US-origin list-clearance goods). Over the limit, duty and 10% VAT apply to the full customs value.</li>
+  <li><strong>US and Custom modes are reference calculators</strong> for the other side of a cross-border order. US duty and tariff rates depend on the HTS code and country of origin, so the US mode applies the rate you enter.</li>
+  <li><strong>Currencies</strong>: enter the order in USD, EUR, JPY, GBP or CNY; amounts are converted to USD at the reference rate (live ECB reference rate when available, otherwise the default in <code>data/rates.json</code>).</li>
+</ul>
+
+<h2>The formulas behind the numbers</h2>
+<pre class="formula">Goods value (de minimis test) = item price (excl. international shipping and insurance)
+
+Korea limit = $150 goods value
+            = $200 for US-origin express goods eligible for list clearance
+
+If goods value &lt;= limit:  duty = 0, VAT = 0, landed = goods + shipping + insurance
+
+If goods value &gt; limit (Korea):
+  Customs value = goods + international shipping + insurance
+  Duty          = customs value x duty rate
+  VAT           = (customs value + Duty) x 10%      (books and print: VAT-exempt)
+  Landed cost   = customs value + Duty + VAT
+
+United States (reference): no de minimis (suspended from 2025-08-29)
+  Duty          = customs value x assumed US rate     (no VAT in this model)
+
+Custom destination:
+  Duty = customs value x rate;  Tax = (customs value + Duty) x VAT rate</pre>
+
+<h2>What each result means</h2>
+<h3>Goods value vs customs value</h3>
+<p>The de minimis test looks at <strong>goods value</strong> only: the item price including seller-side taxes, but not the international shipping you pay to Korea. Once the order is over the limit, the tax base switches to the <strong>customs value</strong>, which adds international shipping and insurance. That is why a $149 order can be duty-free while a $151 order is taxed on the full $151 plus shipping, not just on the extra $1.</p>
+<h3>Duty rate</h3>
+<p>Korea's representative rates used as presets: clothing and shoes 13%, health supplements and most electronics 8%, general goods 8%, books 0% (also VAT-exempt). Smartphones, laptops, tablets and digital cameras are 0% under the WTO Information Technology Agreement. Your item's real rate comes from its HS code, material and origin, and FTA rates such as KORUS can be 0% with origin documents.</p>
+<h3>VAT</h3>
+<p>Korea adds 10% VAT on the customs value plus the duty. Duty therefore attracts VAT as well: an item at 13% duty carries about 24.3% of its customs value in total tax, and an 8% item about 18.8%. Books are VAT-exempt.</p>
+<h3>Landed cost</h3>
+<p>Everything you really pay for the order: goods + international shipping + insurance + duty + VAT, shown in USD and converted to KRW at your reference rate. Compare it with the local Korean price before ordering.</p>
+
+<h2>What changed for 2027</h2>
+<ul>
+  <li><strong>Korea, January 1, 2027:</strong> the e-commerce list-clearance route now requires the overseas order to be pre-declared with a one-time OTP through the Korea Customs e-commerce platform (Special Clearance of E-commerce Goods Notice). Shipments that cannot use it go through normal import declaration, where the US-origin allowance is $150 rather than $200. The $150 exemption itself is unchanged.</li>
+  <li><strong>US, since August 29, 2025:</strong> the $800 de minimis exemption is suspended for all countries (Executive Order 14324), and since June 24, 2026 it is suspended indefinitely for international mail as well (CBP Dec. 26-12). Every low-value shipment is dutiable from the first dollar.</li>
+  <li><strong>Korea personal customs code (개인통관고유부호):</strong> since 2026 it is valid for one year and must be renewed within 30 days before or after it expires.</li>
+</ul>
+
+<h2>Ideas to lower the landed cost</h2>
+<ul>
+  <li><strong>Compare landed cost with the Korean price</strong> before using a threshold: an order just under $150 wins, one just over it can carry 20% or more in duty and VAT.</li>
+  <li><strong>Do not split orders to dodge the limit.</strong> The same supplier on the same day, or one parcel split into two for the same air waybill, is combined and reassessed.</li>
+  <li><strong>Shortlist low-rate categories.</strong> Books (0%, VAT-exempt), smartphones and laptops (0% duty) and cosmetics around 8% cost far less than clothing or shoes at 13% plus VAT.</li>
+  <li><strong>Ask about FTA origin.</strong> US-origin goods can get a 0% KORUS FTA rate; the origin declaration can sometimes be replaced by a receipt showing seller and price for shipments up to $1,000.</li>
+  <li><strong>Use the customs service's expected-tax lookup</strong> for the exact HS item when the order is large or the rate matters.</li>
+</ul>
+
+<h2>Frequently asked questions</h2><details class="faq"><summary>What is Korea's de minimis limit for overseas direct purchases?</summary><div class="faq-body"><p>Goods value up to $150 is exempt from customs duty and VAT when the item is for personal use (Customs Act Article 94(4), Enforcement Rule Article 45(2)(1), VAT Act Article 27(6)). US-origin express shipments cleared through the list-clearance route get a $200 ceiling under the KORUS FTA special provision. The test uses goods value only: the item price including seller-side taxes, but excluding international shipping and insurance.</p></div></details>
+<details class="faq"><summary>What happens when the goods value goes over the limit?</summary><div class="faq-body"><p>Nothing is deducted. The whole customs value (goods + international shipping + insurance) is taxed: duty at the item's rate, then 10% VAT on the customs value plus the duty. Example: $180 of clothing shipped from a non-US country with $20 shipping gives a $200 customs value, 13% duty of $26, VAT of $22.60 on $226, total tax $48.60 and a landed cost of $248.60. Below the limit the same order costs $200 with no tax.</p></div></details>
+<details class="faq"><summary>Why is the US limit $200 while other countries are $150?</summary><div class="faq-body"><p>The $200 is the list-clearance ceiling for US-origin express shipments under the KORUS FTA special provision; the duty exemption itself is $150. Goods that cannot use list clearance, such as health supplements, medicines, foods, liquor, tobacco, quarantine items and some cosmetics, always get the $150 limit even when shipped from the US. The calculator applies this automatically when you pick Health supplements and United States.</p></div></details>
+<details class="faq"><summary>Does the US still have an $800 de minimis exemption?</summary><div class="faq-body"><p>No. The $800 exemption was suspended for all countries and modes of transport on August 29, 2025 (Executive Order 14324) and suspended indefinitely for international mail on June 24, 2026 (CBP Dec. 26-12, 19 CFR 10.151 and 145.31). Low-value shipments are now dutiable from the first dollar at the HTS rate plus any country-of-origin tariff (for example IEEPA or Section 301 tariffs). Informal entry is available for shipments up to $2,500. Because US duty depends on the HTS code and origin, the US mode uses the blended rate you enter as your own estimate.</p></div></details>
+<details class="faq"><summary>Is duty calculated on the item price or on the price including shipping?</summary><div class="faq-body"><p>Two different numbers. The de minimis test uses goods value, which excludes international shipping and insurance. Once duty applies, the customs value includes them: customs value = item price + international shipping + insurance. Duty = customs value x duty rate; VAT = (customs value + duty) x 10%.</p></div></details>
+<details class="faq"><summary>What is combined assessment (합산과세)?</summary><div class="faq-body"><p>If one order is split across several parcels under one bill of lading or air waybill to stay under the limit, or goods bought from the same overseas supplier on the same date are split and brought in separately, Korea Customs adds the values together. If the combined goods value exceeds the list-clearance limit ($150, or $200 for US-origin general goods), list clearance is refused and duty applies to the combined value. Repeated or split imports can also lose the exemption.</p></div></details>
+<details class="faq"><summary>What is not included in this estimate?</summary><div class="faq-body"><p>Individual consumption tax (20%) and education tax on luxury bags and watches above 2,000,000 KRW, liquor tax and education tax on alcohol, a separate luxury tax on perfume, and any anti-dumping duty. The real assessment also uses Korea Customs' own weekly assessment rate rather than the market reference rate here, and HS classification and FTA origin rules can change the rate. Check the Korea Customs expected-tax lookup or a licensed customs broker before a large order.</p></div></details>
+<details class="faq"><summary>Why might the real bill differ from this estimate?</summary><div class="faq-body"><p>Customs uses its own weekly assessment rate (과세환율), classifies the item under its HS code from the invoice and material, decides whether an FTA rate applies, and judges whether the quantity is self-use. And since January 1, 2027, e-commerce list clearance requires the order to be pre-declared with a one-time OTP through the Korea Customs platform; shipments that cannot use it are declared as normal imports, where the US-origin allowance is $150.</p></div></details>
+<details class="ko-summary"><summary>&#55092;&#44397;&#50612; &#50836;&#50557; (Korean summary)</summary><div class="ko-body"><p><strong>해외직구 관부가세 · 최종 구매가 계산기 (한국 기준)</strong></p><ul><li>한국 면세 기준: 자가사용 물품 물품가격 미화 150달러 이하(관세법 시행규칙 제45조, 시행 2027.1.1.), 미국발 목록통관 품목은 200달러 이하(한미 FTA 특송 특례).</li><li>계산: 물품가격이 기준을 넘으면 관세 = 총과세가격(물품가격+국제 배송비+보험료) x 관세율, 부가세 = (총과세가격+관세) x 10%.</li><li>목록통관 배제 품목(건강기능식품 등)은 미국발이라도 150달러 기준입니다.</li><li>미국은 2025년 8월 29일부터 800달러 소액면세가 중단되었고, 2026년 6월 24일부터는 우편물에도 무기한 중단되어 첫 달러부터 과세됩니다.</li><li>참고용 추정치입니다. 실제 통관 세액은 관세청(해외직구물품 예상세액 조회)이나 관세사에게 확인하세요. 원산지, 합산과세, 목록통관 제외 품목, 과세환율에 따라 달라집니다.</li></ul></div></details>
+</div><aside class="aside-stack"><div class="aside-card"><h3>Official sources</h3><ul class="aside-links"><li><a href="https://www.customs.go.kr/kcs/ad/tax/BuyTaxCalculation.do" rel="noopener" target="_blank">Korea Customs &mdash; expected tax lookup for overseas direct purchases</a></li><li><a href="https://www.customs.go.kr/kcs/cm/cntnts/cntntsView.do?cntntsId=2807&mi=8457" rel="noopener" target="_blank">Korea Customs &mdash; simple clearance procedure (list clearance, combined assessment)</a></li><li><a href="https://www.consumer.go.kr/consumer/subIndex/1256.do" rel="noopener" target="_blank">Consumer24 &mdash; overseas purchase duty and VAT guide</a></li><li><a href="https://www.cbp.gov/trade/basic-import-export/e-commerce/faqs" rel="noopener" target="_blank">US CBP &mdash; e-commerce and de minimis FAQs</a></li></ul></div><div class="aside-card"><h3>Related calculators</h3><ul class="aside-links"><li><a href="freelancer-tax/">Freelancer Tax & Break-Even</a><span>Open calculator</span></li><li><a href="trucking-cpm/">Trucking Cost-Per-Mile</a><span>Open calculator</span></li><li><a href="rental-yield/">Rental Yield (Cap Rate / DSCR)</a><span>Open calculator</span></li><li><a href="creator-payout/">Creator & Publishing Payout</a><span>Open calculator</span></li><li><a href="hourly-pay/">Hourly, Overtime & Tips</a><span>Open calculator</span></li><li><a href="ai-pricing/">AI Tool Pricing & Stack Cost</a><span>Open calculator</span></li></ul></div><div class="aside-card"><h3>Quick reference (Korea)</h3><ul><li>De minimis: goods value &le; $150</li><li>US-origin list clearance: &le; $200</li><li>Excluded goods (supplements etc.): $150 even from the US</li><li>VAT: 10% on customs value + duty</li><li>Clothing, shoes 13% &middot; supplements, electronics 8% &middot; books 0%</li></ul></div><div class="aside-card"><h3>Disclaimer</h3><p>Reference estimate only &mdash; not customs, tax or legal advice. Actual duty and VAT are assessed by Korea Customs (or the destination customs authority) and depend on HS code, origin, combined assessment and the weekly assessment rate. Confirm with the customs expected-tax lookup or a licensed customs broker. <a href="../disclaimer/">Read the full disclaimer</a>.</p></div></aside></div>
+      </div>
+    </section>
+    <!-- AdSense reserved slot (pre-footer) — hidden until AdSense is approved for this site. Insert the approved ad unit code inside this container, then remove the hidden attribute. -->
+<div class="ad-reserve" data-ad-slot="pre-footer" hidden aria-hidden="true"></div>
+
+  </main>
+  <footer class="site-footer">
+  <div class="wrap">
+    <div class="footer-grid">
+      <div>
+        <div class="footer-brand"><span class="brand-mark" aria-hidden="true">&#8721;</span> SmartCalcs</div>
+        <p>Free, privacy-friendly calculators for US freelancers, owner-operators, rental investors, creators, hourly workers, AI subscribers and cross-border shoppers. Every calculation runs in your browser.</p>
+      </div>
+      <div>
+        <h3>Calculators</h3>
+        <ul class="footer-links"><li><a href="../freelancer-tax/">Freelancer Tax & Break-Even</a></li><li><a href="../trucking-cpm/">Trucking Cost-Per-Mile</a></li><li><a href="../rental-yield/">Rental Yield (Cap Rate / DSCR)</a></li><li><a href="../creator-payout/">Creator & Publishing Payout</a></li><li><a href="../hourly-pay/">Hourly, Overtime & Tips</a></li><li><a href="../ai-pricing/">AI Tool Pricing & Stack Cost</a></li><li><a href="../import-duty/">Import Duty & Landed Cost</a></li></ul>
+      </div>
+      <div>
+        <h3>Site</h3>
+        <ul class="footer-links"><li><a href="../about/">About</a></li><li><a href="../privacy/">Privacy Policy</a></li><li><a href="../disclaimer/">Disclaimer</a></li><li><a href="../contact/">Contact</a></li></ul>
+      </div>
+    </div>
+    <p class="footer-legal">&copy; 2027 SmartCalcs. All calculators provide estimates for educational purposes only and are not tax, legal, lending or investment advice. See our <a href="../disclaimer/">Disclaimer</a> and <a href="../privacy/">Privacy Policy</a>. Rate data last reviewed January 1, 2027.</p>
+  </div>
+</footer>
+  <script src="../assets/js/calc-core.js" defer></script>
+  <script src="../assets/js/app.js" defer></script>
+</body>
+</html>

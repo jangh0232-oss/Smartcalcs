@@ -1,0 +1,416 @@
+{
+  "title": "AI tool pricing snapshot (US list prices, USD)",
+  "site": "https://jangh0232-oss.github.io/Smartcalcs/",
+  "currency": "USD",
+  "verified_at": "2027-01-01",
+  "verified_label": "January 1, 2027",
+  "notice": "Prices verified as of January 1, 2027; check each vendor's official pricing page before subscribing. US list prices in USD before tax; regional prices, app-store billing and first-month promotions can differ.",
+  "disclaimer": "AI tool comparison for general information only. SmartCalcs is not affiliated with, endorsed by or sponsored by any vendor listed and earns no commission from these links. Plan descriptions are short summaries of each vendor's public pricing page.",
+  "categories": {
+    "chat": "Chat",
+    "coding": "Coding",
+    "image": "Image",
+    "music": "Music",
+    "audio": "Audio"
+  },
+  "overlap_tags": {
+    "general-chat": {
+      "label": "General AI chat assistant",
+      "advice": "Both are all-round chat assistants. Most people only need one main chat subscription."
+    },
+    "research": {
+      "label": "AI search & deep research",
+      "advice": "Both cover web search and deep research. Consider keeping the one you use most."
+    },
+    "coding-agent": {
+      "label": "AI coding agent / IDE",
+      "advice": "Both include coding agents. If you code mostly in one tool, the other may be redundant."
+    },
+    "image-gen": {
+      "label": "AI image generation",
+      "advice": "Both generate images. Pick one for image work unless you need two different model styles."
+    },
+    "video-gen": {
+      "label": "AI video generation",
+      "advice": "Both generate video clips. Check which one you actually publish with."
+    },
+    "music-gen": {
+      "label": "AI music generation",
+      "advice": "Both generate music. Keep one unless you rely on each for different work."
+    },
+    "voice": {
+      "label": "AI voice / speech audio",
+      "advice": "Both offer voice features (voice chat, TTS or voice cloning). Check whether the cheaper one covers your use."
+    },
+    "transcription": {
+      "label": "Speech-to-text transcription",
+      "advice": "Both transcribe audio. Your phone's keyboard or OS may already include dictation for free."
+    }
+  },
+  "tools": [
+    {
+      "id": "chatgpt",
+      "name": "ChatGPT",
+      "vendor": "OpenAI",
+      "category": "chat",
+      "pricing_url": "https://openai.com/chatgpt/pricing/",
+      "verified_at": "2027-01-01",
+      "source": "OpenAI pricing page (openai.com/chatgpt/pricing/) read 2027-01-01.",
+      "note": "OpenAI lists monthly plans for Go, Plus and Business, and annual billing only for Business and Enterprise; individual plans here have no annual option. Pro starts at $100/mo with usage tiers at $100, $200 and $500.",
+      "tags": [
+        "general-chat",
+        "research",
+        "coding-agent",
+        "image-gen",
+        "voice"
+      ],
+      "plans": [
+        {
+          "id": "free",
+          "name": "Free",
+          "monthly": 0,
+          "annual_total": 0,
+          "limits": "Unlimited text chats, limited uploads, image creation, voice and deep research"
+        },
+        {
+          "id": "go",
+          "name": "Go",
+          "monthly": 8,
+          "annual_total": null,
+          "limits": "More messages, uploads, image and voice use; longer memory; plan may include ads"
+        },
+        {
+          "id": "plus",
+          "name": "Plus",
+          "monthly": 20,
+          "annual_total": null,
+          "limits": "GPT-6.3 reasoning models, expanded deep research, Codex, Dots assistant"
+        },
+        {
+          "id": "pro",
+          "name": "Pro",
+          "monthly": 100,
+          "annual_total": null,
+          "limits": "From $100 (tiers $100/$200/$500): frontier Pro model, max deep research, up to $500/mo API credits"
+        }
+      ]
+    },
+    {
+      "id": "claude",
+      "name": "Claude",
+      "vendor": "Anthropic",
+      "category": "chat",
+      "pricing_url": "https://www.anthropic.com/pricing",
+      "verified_at": "2027-01-01",
+      "source": "Anthropic plans & pricing page (anthropic.com/pricing) read 2027-01-01.",
+      "note": "Pro is the only individual plan with an annual option: $200 billed up front, shown as about $17/mo. Max and Ultra are billed monthly only.",
+      "tags": [
+        "general-chat",
+        "research",
+        "coding-agent"
+      ],
+      "plans": [
+        {
+          "id": "free",
+          "name": "Free",
+          "monthly": 0,
+          "annual_total": 0,
+          "limits": "Limited usage every 5 hours and weekly; chat on web, desktop and mobile"
+        },
+        {
+          "id": "pro",
+          "name": "Pro",
+          "monthly": 20,
+          "annual_total": 200,
+          "limits": "1x usage every 5 hours/week, Claude Code, Projects, Research, Opus models"
+        },
+        {
+          "id": "max",
+          "name": "Max",
+          "monthly": 100,
+          "annual_total": null,
+          "limits": "5x Pro usage, $100/mo API credits, priority access"
+        },
+        {
+          "id": "ultra",
+          "name": "Ultra",
+          "monthly": 200,
+          "annual_total": null,
+          "limits": "No 5-hour limit, 10x Pro weekly usage, $200/mo API credits"
+        }
+      ]
+    },
+    {
+      "id": "gemini",
+      "name": "Google Gemini",
+      "vendor": "Google",
+      "category": "chat",
+      "pricing_url": "https://gemini.google/subscriptions/",
+      "verified_at": "2027-01-01",
+      "source": "gemini.google/subscriptions/ and one.google.com/about/google-ai-plans/ read 2027-01-01.",
+      "note": "Google AI Pro is $19.99/mo or $199.99/yr. Ultra tiers are billed monthly only. The Google One plans page also shows a 2 TB Google AI Plus tier at $9.99/mo.",
+      "tags": [
+        "general-chat",
+        "research",
+        "image-gen",
+        "voice"
+      ],
+      "plans": [
+        {
+          "id": "free",
+          "name": "Free",
+          "monthly": 0,
+          "annual_total": 0,
+          "limits": "Gemini app and 15 GB Google Account storage"
+        },
+        {
+          "id": "plus",
+          "name": "Google AI Plus",
+          "monthly": 4.99,
+          "annual_total": null,
+          "limits": "2x Gemini usage, Gemini Helium, Gemini in Gmail, 400 GB storage"
+        },
+        {
+          "id": "pro",
+          "name": "Google AI Pro",
+          "monthly": 19.99,
+          "annual_total": 199.99,
+          "limits": "4x Gemini usage, Gemini Neon, Deep Research, Antigravity, 5 TB storage"
+        },
+        {
+          "id": "ultra5",
+          "name": "Google AI Ultra (5x)",
+          "monthly": 99.99,
+          "annual_total": null,
+          "limits": "5x Pro usage, Gemini Carbon, 20 TB storage, YouTube Premium family"
+        },
+        {
+          "id": "ultra20",
+          "name": "Google AI Ultra (20x)",
+          "monthly": 199.99,
+          "annual_total": null,
+          "limits": "20x Pro usage, Gemini Carbon, 30 TB storage"
+        }
+      ]
+    },
+    {
+      "id": "perplexity",
+      "name": "Perplexity",
+      "vendor": "Perplexity AI",
+      "category": "chat",
+      "pricing_url": "https://www.perplexity.ai/pricing",
+      "verified_at": "2027-01-01",
+      "source": "Perplexity pricing page did not respond during verification (HTTP 504); figures cross-checked against the Perplexity Help Center price list and three independent price trackers checked 2026-12-26 to 2026-12-29.",
+      "note": "Pro is $20/mo or $200/yr on the web; Max is $200/mo or $2,000/yr. Perplexity's own pricing page showed $17/mo (annual equivalent of $200) and Max at $167/mo billed annually.",
+      "tags": [
+        "general-chat",
+        "research"
+      ],
+      "plans": [
+        {
+          "id": "free",
+          "name": "Free",
+          "monthly": 0,
+          "annual_total": 0,
+          "limits": "Basic answer search with citations and limited model access"
+        },
+        {
+          "id": "pro",
+          "name": "Pro",
+          "monthly": 20,
+          "annual_total": 200,
+          "limits": "Advanced models, Pro Search, Research, file uploads, image generation"
+        },
+        {
+          "id": "max",
+          "name": "Max",
+          "monthly": 200,
+          "annual_total": 2000,
+          "limits": "Highest research limits and expanded model access for heavy daily research"
+        }
+      ]
+    },
+    {
+      "id": "cursor",
+      "name": "Cursor (Grok Build)",
+      "vendor": "Cursor / SpaceX Super Intelligence",
+      "category": "coding",
+      "pricing_url": "https://cursor.com/pricing",
+      "verified_at": "2027-01-01",
+      "source": "cursor.com/pricing (now The X Subscription / Grok Build pricing) and cursor.com docs 'Pricing and plans' (last updated 2026-11-23) read 2027-01-01.",
+      "note": "cursor.com/pricing now lists The X Subscription plans shared by Grok Build (Cursor) and Grok. Legacy Cursor plans stay for existing subscribers: Pro $20/mo, Pro+ $60/mo, Ultra $200/mo. Annual billing: Plus $80, Premium $300, Super $1,000, Ultra $2,000 per year.",
+      "tags": [
+        "coding-agent"
+      ],
+      "plans": [
+        {
+          "id": "free",
+          "name": "Free",
+          "monthly": 0,
+          "annual_total": 0,
+          "limits": "Limited Agent requests and Chat"
+        },
+        {
+          "id": "plus",
+          "name": "Plus",
+          "monthly": 8,
+          "annual_total": 80,
+          "limits": "Base usage of Grok and Composer models at fixed settings; no third-party models"
+        },
+        {
+          "id": "premium",
+          "name": "Premium",
+          "monthly": 30,
+          "annual_total": 300,
+          "limits": "4x Plus usage, Cloud Agents, Automations, Bugbot, third-party models at API rates"
+        },
+        {
+          "id": "super",
+          "name": "Super",
+          "monthly": 100,
+          "annual_total": 1000,
+          "limits": "15x Plus usage, priority model access at peak times"
+        },
+        {
+          "id": "ultra",
+          "name": "Ultra",
+          "monthly": 200,
+          "annual_total": 2000,
+          "limits": "50x Plus usage, earliest access to new features and models"
+        }
+      ]
+    },
+    {
+      "id": "midjourney",
+      "name": "Midjourney",
+      "vendor": "Midjourney",
+      "category": "image",
+      "pricing_url": "https://www.midjourney.com/pricing",
+      "verified_at": "2027-01-01",
+      "source": "midjourney.com/pricing and Midjourney docs 'Comparing Midjourney Plans' read 2027-01-01.",
+      "note": "No free plan. Annual billing is 20% off and paid upfront: $96, $288, $576 or $1,152 per year.",
+      "tags": [
+        "image-gen",
+        "video-gen"
+      ],
+      "plans": [
+        {
+          "id": "basic",
+          "name": "Basic",
+          "monthly": 10,
+          "annual_total": 96,
+          "limits": "3.3 fast GPU hours (~800 SD images), SD video, image editing"
+        },
+        {
+          "id": "standard",
+          "name": "Standard",
+          "monthly": 30,
+          "annual_total": 288,
+          "limits": "15 fast hours, unlimited relax images, HD video"
+        },
+        {
+          "id": "pro",
+          "name": "Pro",
+          "monthly": 60,
+          "annual_total": 576,
+          "limits": "30 fast hours, stealth mode, unlimited relax images and SD video"
+        },
+        {
+          "id": "mega",
+          "name": "Mega",
+          "monthly": 120,
+          "annual_total": 1152,
+          "limits": "60 fast hours, unlimited relax images and video"
+        }
+      ]
+    },
+    {
+      "id": "suno",
+      "name": "Suno",
+      "vendor": "Suno",
+      "category": "music",
+      "pricing_url": "https://suno.com/pricing",
+      "verified_at": "2027-01-01",
+      "source": "suno.com/pricing read 2027-01-01.",
+      "note": "Annual billing is 20% off Pro and Premier ($96 and $288 per year) and about 17% off Platinum ($1,200 per year, $100/mo equivalent).",
+      "tags": [
+        "music-gen"
+      ],
+      "plans": [
+        {
+          "id": "free",
+          "name": "Free",
+          "monthly": 0,
+          "annual_total": 0,
+          "limits": "50 song credits a day, shared queue, no monthly downloads or commercial rights"
+        },
+        {
+          "id": "pro",
+          "name": "Pro",
+          "monthly": 10,
+          "annual_total": 96,
+          "limits": "2,500 credits/mo, 20 downloads/mo, commercial use, best models, stem separation"
+        },
+        {
+          "id": "premier",
+          "name": "Premier",
+          "monthly": 30,
+          "annual_total": 288,
+          "limits": "10,000 credits/mo, 60 downloads/mo, Suno Studio"
+        },
+        {
+          "id": "platinum",
+          "name": "Platinum",
+          "monthly": 120,
+          "annual_total": 1200,
+          "limits": "15,000 credits/mo, 120 downloads/mo, 20,000 visual credits"
+        }
+      ]
+    },
+    {
+      "id": "elevenlabs",
+      "name": "ElevenLabs",
+      "vendor": "ElevenLabs",
+      "category": "audio",
+      "pricing_url": "https://elevenlabs.io/pricing",
+      "verified_at": "2027-01-01",
+      "source": "elevenlabs.io/pricing read 2027-01-01.",
+      "note": "Annual billing gives two months free: $60, $220 and $990 per year for Starter, Creator and Pro. First-month promotions ($1 Starter, $11 Creator) were ignored. Scale ($299/mo) and Business ($990/mo) are team tiers.",
+      "tags": [
+        "voice",
+        "music-gen",
+        "transcription"
+      ],
+      "plans": [
+        {
+          "id": "free",
+          "name": "Free",
+          "monthly": 0,
+          "annual_total": 0,
+          "limits": "10,000 credits/mo, text to speech, speech to text, sound effects"
+        },
+        {
+          "id": "starter",
+          "name": "Starter",
+          "monthly": 6,
+          "annual_total": 60,
+          "limits": "30,000 credits/mo, commercial license, instant voice cloning"
+        },
+        {
+          "id": "creator",
+          "name": "Creator",
+          "monthly": 22,
+          "annual_total": 220,
+          "limits": "121,000 credits/mo, professional voice cloning, additional credits"
+        },
+        {
+          "id": "pro",
+          "name": "Pro",
+          "monthly": 99,
+          "annual_total": 990,
+          "limits": "600,000 credits/mo, 44.1 kHz PCM output via API, 192 kbps audio"
+        }
+      ]
+    }
+  ]
+}

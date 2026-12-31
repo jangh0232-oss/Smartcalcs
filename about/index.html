@@ -35,7 +35,7 @@
       <span class="brand-mark" aria-hidden="true">&#8721;</span>
       <span>SmartCalcs<small>Free finance calculators</small></span>
     </a>
-    <nav class="nav" aria-label="Calculators"><a href="../">All Calculators</a><a href="../freelancer-tax/">Freelancer Tax</a><a href="../trucking-cpm/">Trucking CPM</a><a href="../rental-yield/">Rental Yield</a><a href="../creator-payout/">Creator Payout</a><a href="../hourly-pay/">Hourly Pay</a></nav>
+    <nav class="nav" aria-label="Calculators"><a href="../">All Calculators</a><a href="../freelancer-tax/">Freelancer Tax</a><a href="../trucking-cpm/">Trucking CPM</a><a href="../rental-yield/">Rental Yield</a><a href="../creator-payout/">Creator Payout</a><a href="../hourly-pay/">Hourly Pay</a><a href="../ai-pricing/">AI Pricing</a><a href="../import-duty/">Import Duty</a></nav>
   </div>
 </header>
   <main id="main">
@@ -55,13 +55,15 @@
           <p>SmartCalcs is an independent, ad-supported collection of free financial and business calculators for people working in the United States. It started from a simple idea: the numbers that decide whether a freelance rate, a trucking load, a rental property, a book price or an hourly shift actually works should be easy to see, and the math behind them should be in plain sight.</p>
           <p>Every tool runs entirely in your browser. You do not need an account, you are not asked for an email address, and nothing you type is sent to us or stored on a server.</p>
 
-          <h2>The five calculators</h2>
+          <h2>The seven calculators</h2>
           <ul>
             <li><a href="../freelancer-tax/">US Freelancer &amp; Self-Employed Tax Calculator</a> &mdash; net profit, self-employment tax, federal and state income tax, quarterly set-aside, after-tax income and break-even / required hourly rates.</li>
             <li><a href="../trucking-cpm/">US Owner-Operator Trucking Cost-Per-Mile &amp; Load Profit Calculator</a> &mdash; fuel, maintenance reserve, fixed costs, factoring, total CPM, net profit and break-even load pay.</li>
             <li><a href="../rental-yield/">Commercial &amp; Rental Property Yield Calculator</a> &mdash; NOI, cap rate, cash-on-cash return, monthly P&amp;I, cash flow and DSCR.</li>
             <li><a href="../creator-payout/">Global Creator &amp; Publishing Net Payout Calculator</a> &mdash; Amazon KDP, Google Play, Stripe, PayPal and custom fees, FX spread and net payout in USD and KRW.</li>
             <li><a href="../hourly-pay/">US Hourly, Overtime &amp; Tip Take-Home Pay Estimator</a> &mdash; regular pay, 1.5&times; overtime, tips and weekly / monthly / annual take-home pay.</li>
+            <li><a href="../ai-pricing/">AI Tool Pricing &amp; Monthly Stack Comparison</a> &mdash; published monthly and annual prices for ChatGPT, Claude, Google Gemini, Perplexity, Cursor, Midjourney, Suno and ElevenLabs, a stack total in USD and KRW, and duplicate-feature warnings.</li>
+            <li><a href="../import-duty/">Overseas Shopping Import Duty &amp; Landed Cost Calculator</a> &mdash; Korea's $150 de minimis rule ($200 for US-origin list clearance), estimated duty and 10% VAT, and the landed cost in USD and KRW, plus US and custom reference modes.</li>
           </ul>
 
           <h2>How the numbers are produced</h2>
@@ -72,9 +74,13 @@
           <h3>Platform and payment fees</h3>
           <p>Creator payout presets reflect published list rates and terms at the review date: Amazon KDP's 70% royalty band of $2.99&ndash;$12.99 on Amazon.com (effective July 7, 2026) with delivery cost of $0.15/MB and a $0.01 minimum, KDP's 35% royalty option, Google Play 15% and 30% fee presets, Stripe's US 2.9% + $0.30 and PayPal Checkout's US 3.49% + $0.49. Platforms change their rates and rules; always confirm in your own seller or payment dashboard before pricing decisions.</p>
           <h3>Exchange rate</h3>
-          <p>The creator calculator attempts to fetch a daily USD/KRW reference rate from <a href="https://frankfurter.dev/" rel="noopener" target="_blank">Frankfurter</a>, which publishes European Central Bank reference rates and requires no API key. If that feed is unavailable, the calculator silently falls back to the default rate stored in <code>data/rates.json</code> and shows a &ldquo;Default rate&rdquo; badge. No personal information or entered values are sent with that request.</p>
-          <h3>Rate data file</h3>
-          <p>Year-based constants (tax brackets, standard deduction, SE tax factors, wage base, KDP terms, creator presets and the default exchange rate) are kept in one public JSON file, <code>data/rates.json</code>, with a <code>rates_updated_at</code> date. That lets the site be reviewed and updated without touching the calculator code. Each calculator page shows the last review date at the bottom of its results.</p>
+          <p>The creator, AI pricing and import duty calculators attempt to fetch a daily USD/KRW (and EUR, JPY, GBP, CNY) reference rate from <a href="https://frankfurter.dev/" rel="noopener" target="_blank">Frankfurter</a>, which publishes European Central Bank reference rates and requires no API key. If that feed is unavailable, the calculators silently fall back to the default rates stored in <code>data/rates.json</code> and show a &ldquo;Default rate&rdquo; badge. No personal information or entered values are sent with that request.</p>
+          <h3>AI tool pricing</h3>
+          <p>AI tool prices come from each vendor's official pricing page, read on the verified date shown on the page (currently January 1, 2027) and stored with the source URL and a <code>verified_at</code> date per tool in <code>data/ai-pricing.json</code>. Prices are US list prices in USD before tax. No price is estimated: where a vendor publishes no annual price or no price at all, the table says so. SmartCalcs has no affiliate relationship or sponsorship with any vendor listed, and the duplicate-feature check is an automated comparison of public feature lists, not a recommendation.</p>
+          <h3>Import duty and customs thresholds</h3>
+          <p>The import duty calculator follows Korea's Customs Act and its Enforcement Rule (Article 94(4), Article 45(2)(1): goods value up to $150 for self-use), the list-clearance ceiling of $200 for US-origin express goods (KORUS FTA special, Special Clearance Notice Article 9), 10% VAT on the customs value plus duty, and representative rates from the Korea Customs expected-tax lookup (clothing and shoes 13%, health supplements and most electronics 8%, books 0% and VAT-exempt). For the United States it reflects the suspension of the $800 de minimis exemption (Executive Order 14324, August 29, 2025; CBP Dec. 26-12, June 24, 2026, for international mail). These are reference estimates, not a customs ruling.</p>
+          <h3>Rate data files</h3>
+          <p>Year-based constants (tax brackets, standard deduction, SE tax factors, wage base, KDP terms, creator presets, import duty presets and the default exchange rates) are kept in one public JSON file, <code>data/rates.json</code>, with a <code>rates_updated_at</code> date, and AI tool prices in <code>data/ai-pricing.json</code> with a <code>verified_at</code> date. That lets the site be reviewed and updated without touching the calculator code. Each calculator page shows the last review date at the bottom of its results.</p>
 
           <h2>Editorial standards</h2>
           <ul>
@@ -86,7 +92,7 @@
           </ul>
 
           <h2>Privacy-first design</h2>
-          <p>SmartCalcs does not collect personal information, does not use analytics and does not store what you type. The site is plain HTML, CSS and JavaScript with no external fonts or CDN dependencies. The only outbound request is the optional exchange-rate lookup in the creator calculator. The site is set up to display Google AdSense ads on pages once it is approved for AdSense; see the <a href="../privacy/">Privacy Policy</a> for how advertising cookies work and how to opt out of personalized ads.</p>
+          <p>SmartCalcs does not collect personal information, does not use analytics and does not store what you type. The site is plain HTML, CSS and JavaScript with no external fonts or CDN dependencies. The only outbound requests are the optional exchange-rate lookup in the creator, AI pricing and import duty calculators and the same-site fetch of <code>data/rates.json</code> and <code>data/ai-pricing.json</code>. The site is set up to display Google AdSense ads on pages once it is approved for AdSense; see the <a href="../privacy/">Privacy Policy</a> for how advertising cookies work and how to opt out of personalized ads.</p>
 
           <h2>Who runs SmartCalcs</h2>
           <p>SmartCalcs is an independent tools project maintained by an independent developer. It does not sell financial products, act as a tax preparer or provide personalized advice. Questions, corrections and tool suggestions can be sent to <a href="mailto:jangh0232@gmail.com">jangh0232@gmail.com</a> or through the <a href="../contact/">Contact page</a>.</p>
@@ -104,11 +110,11 @@
     <div class="footer-grid">
       <div>
         <div class="footer-brand"><span class="brand-mark" aria-hidden="true">&#8721;</span> SmartCalcs</div>
-        <p>Free, privacy-friendly calculators for US freelancers, owner-operators, rental investors, creators and hourly workers. Every calculation runs in your browser.</p>
+        <p>Free, privacy-friendly calculators for US freelancers, owner-operators, rental investors, creators, hourly workers, AI subscribers and cross-border shoppers. Every calculation runs in your browser.</p>
       </div>
       <div>
         <h3>Calculators</h3>
-        <ul class="footer-links"><li><a href="../freelancer-tax/">Freelancer Tax & Break-Even</a></li><li><a href="../trucking-cpm/">Trucking Cost-Per-Mile</a></li><li><a href="../rental-yield/">Rental Yield (Cap Rate / DSCR)</a></li><li><a href="../creator-payout/">Creator & Publishing Payout</a></li><li><a href="../hourly-pay/">Hourly, Overtime & Tips</a></li></ul>
+        <ul class="footer-links"><li><a href="../freelancer-tax/">Freelancer Tax & Break-Even</a></li><li><a href="../trucking-cpm/">Trucking Cost-Per-Mile</a></li><li><a href="../rental-yield/">Rental Yield (Cap Rate / DSCR)</a></li><li><a href="../creator-payout/">Creator & Publishing Payout</a></li><li><a href="../hourly-pay/">Hourly, Overtime & Tips</a></li><li><a href="../ai-pricing/">AI Tool Pricing & Stack Cost</a></li><li><a href="../import-duty/">Import Duty & Landed Cost</a></li></ul>
       </div>
       <div>
         <h3>Site</h3>

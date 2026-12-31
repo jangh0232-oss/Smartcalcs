@@ -415,3 +415,66 @@ details.ko-summary .ko-body { font-size: 0.9rem; }
   body { background: #fff; }
   .card { box-shadow: none; }
 }
+
+/* ==========================================================================
+   AI tool pricing comparison & import duty calculators
+   ========================================================================== */
+.toggle-row { display: flex; flex-wrap: wrap; gap: 8px; }
+.toggle-pill { position: relative; display: inline-flex; cursor: pointer; }
+.toggle-pill input { position: absolute; opacity: 0; width: 1px; height: 1px; margin: 0; }
+.toggle-pill span { display: inline-block; padding: 7px 12px; font-size: 0.84rem; font-weight: 600; border: 1px solid var(--line-strong); border-radius: 999px; background: #fff; color: var(--navy); line-height: 1.3; }
+.toggle-pill input:checked + span { background: var(--navy); border-color: var(--navy); color: #fff; }
+.toggle-pill input:focus-visible + span { outline: 2px solid var(--emerald); outline-offset: 2px; }
+.toggle-btn { appearance: none; background: #fff; border: 1px solid var(--line-strong); border-radius: 999px; padding: 6px 12px; font: inherit; font-size: 0.82rem; font-weight: 600; color: var(--navy); cursor: pointer; }
+.toggle-btn.is-active { background: var(--navy); border-color: var(--navy); color: #fff; }
+
+.filter-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.filter-chip { appearance: none; background: #fff; border: 1px solid var(--line-strong); border-radius: 999px; padding: 6px 12px; font: inherit; font-size: 0.82rem; font-weight: 600; color: var(--navy-3); cursor: pointer; }
+.filter-chip:hover { background: #eef3f9; }
+.filter-chip.is-active { background: var(--emerald); border-color: var(--emerald); color: #fff; }
+
+.table-toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin: 4px 0 14px; }
+.verified-note { font-size: 0.84rem; color: var(--muted); margin: 0 0 12px; }
+.price-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
+.price-card { padding: 16px 14px 10px; min-width: 0; }
+.price-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+.price-head h3 { margin: 0 0 2px; font-size: 1.05rem; }
+.price-head .vendor { font-size: 0.78rem; color: var(--muted); }
+.price-head .tag { display: inline-block; font-size: 0.68rem; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: var(--navy-3); background: #eaf0f7; padding: 3px 8px; border-radius: 999px; white-space: nowrap; }
+.price-note { font-size: 0.8rem; color: var(--muted); margin: 6px 0 8px; }
+.table-scroll { overflow-x: auto; }
+.plan-table { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
+.plan-table th, .plan-table td { padding: 6px 4px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+.plan-table th { font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); border-bottom: 2px solid var(--line); }
+.plan-table th.num, .plan-table td.num { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.plan-table td small { display: block; font-size: 0.68rem; color: var(--muted); }
+.plan-name-cell strong { font-size: 0.86rem; }
+.plan-name-cell .pill { font-size: 0.62rem; padding: 1px 6px; vertical-align: middle; }
+.plan-limit { display: block; font-size: 0.72rem; color: var(--muted); margin-top: 2px; }
+.plan-table tr.is-selected td { background: #f1faf6; }
+.plan-table tr:last-child td { border-bottom: 0; }
+.price-grid[data-billing="monthly"] .plan-table th.col-monthly,
+.price-grid[data-billing="annual"] .plan-table th.col-annual { color: var(--navy); }
+.price-grid[data-billing="monthly"] .plan-table td.col-monthly { background: #eef6fb; }
+.price-grid[data-billing="annual"] .plan-table td.col-annual { background: #e8f7f0; }
+.price-source { font-size: 0.76rem; color: var(--muted); margin: 8px 0 0; }
+
+.stack-selects { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
+.stack-row { display: grid; gap: 3px; min-width: 0; }
+.stack-row label { font-size: 0.86rem; font-weight: 600; color: var(--navy); }
+.stack-row .stack-vendor { display: block; font-size: 0.72rem; font-weight: 500; color: var(--muted); }
+.stack-row .hint { font-size: 0.74rem; color: var(--muted); }
+
+.subhead { font-size: 0.95rem; margin: 14px 0 6px; }
+.breakdown .bk-value small.bk-sub { display: block; font-size: 0.7rem; font-weight: 600; color: var(--muted); }
+.overlap-lead { font-size: 0.84rem; color: var(--navy); margin: 0 0 6px; font-weight: 600; }
+.overlap-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.overlap-item { background: var(--amber-soft); border-left: 3px solid #c2740c; border-radius: 6px; padding: 8px 10px; font-size: 0.8rem; margin: 0; }
+.overlap-item span { color: #6b4407; }
+.overlap-none { font-size: 0.84rem; color: var(--emerald-dark); margin: 0; }
+
+.badge-row { margin: 0 0 6px; }
+.threshold-note { font-size: 0.82rem; color: var(--muted); margin: 0 0 12px; }
+.callout[hidden] { display: none !important; }
+
+p.hint { font-size: 0.78rem; color: var(--muted); margin: 8px 0 0; line-height: 1.45; }

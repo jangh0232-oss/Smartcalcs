@@ -315,6 +315,22 @@
   /* ---------- Runtime rate overrides (loaded from data/rates.json) ---------- */
   var META = { ratesUpdatedAt: '2027-01-01', fx: null };
 
+  /* ---------- 7. Overseas shopping / import duty constants (Korea default) ---------- */
+  var IMPORT_CONFIG = {
+    kr: { deMinimisUsd: 150, usListClearanceUsd: 200, vatRate: 0.10 },
+    us: { deMinimisUsd: 0, informalEntryLimitUsd: 2500 },
+    fx: { KRW: 1332.23, EUR: 0.94254, JPY: 162.57, GBP: 0.78582, CNY: 6.664 },
+    presets: {
+      apparel: { label: 'Clothing & apparel', ratePct: 13, vatExempt: false, listClearance: true },
+      shoes: { label: 'Shoes & footwear', ratePct: 13, vatExempt: false, listClearance: true },
+      electronics: { label: 'Electronics & gadgets', ratePct: 8, vatExempt: false, listClearance: true },
+      supplements: { label: 'Health supplements', ratePct: 8, vatExempt: false, listClearance: false },
+      books: { label: 'Books & print', ratePct: 0, vatExempt: true, listClearance: true },
+      general: { label: 'General goods (other)', ratePct: 8, vatExempt: false, listClearance: true },
+      custom: { label: 'Custom duty rate', ratePct: 0, vatExempt: false, listClearance: true, custom: true }
+    }
+  };
+
   function applyRates(rates) {
     if (!rates || typeof rates !== 'object') return false;
     var changed = false;
@@ -366,7 +382,37 @@
       changed = true;
     }
 
-    if (rates.fx && typeof rates.fx === 'object') META.fx = rates.fx;
+    if (rates.fx && typeof rates.fx === 'object') {
+      META.fx = rates.fx;
+      if (num(rates.fx.default_usd_krw) > 0) IMPORT_CONFIG.fx.KRW = num(rates.fx.default_usd_krw);
+      var defRates = rates.fx.default_rates;
+      if (defRates && typeof defRates === 'object') {
+        Object.keys(defRates).forEach(function (k2) {
+          if (num(defRates[k2]) > 0) IMPORT_CONFIG.fx[k2] = num(defRates[k2]);
+        });
+      }
+    }
+    if (rates.import_duty && typeof rates.import_duty === 'object') {
+      var idf = rates.import_duty;
+      if (idf.kr) {
+        if (num(idf.kr.de_minimis_usd) > 0) IMPORT_CONFIG.kr.deMinimisUsd = num(idf.kr.de_minimis_usd);
+        if (num(idf.kr.us_list_clearance_usd) > 0) IMPORT_CONFIG.kr.usListClearanceUsd = num(idf.kr.us_list_clearance_usd);
+        if (idf.kr.vat_rate !== undefined) IMPORT_CONFIG.kr.vatRate = num(idf.kr.vat_rate);
+      }
+      if (idf.presets && typeof idf.presets === 'object') {
+        Object.keys(idf.presets).forEach(function (key) {
+          var src = idf.presets[key];
+          if (IMPORT_CONFIG.presets[key] && src && typeof src === 'object') {
+            if (src.label) IMPORT_CONFIG.presets[key].label = src.label;
+            if (src.ratePct !== undefined) IMPORT_CONFIG.presets[key].ratePct = num(src.ratePct);
+            if (src.vatExempt !== undefined) IMPORT_CONFIG.presets[key].vatExempt = !!src.vatExempt;
+            if (src.listClearance !== undefined) IMPORT_CONFIG.presets[key].listClearance = !!src.listClearance;
+            if (src.custom !== undefined) IMPORT_CONFIG.presets[key].custom = !!src.custom;
+          }
+        });
+      }
+      changed = true;
+    }
     return changed;
   }
 
@@ -508,10 +554,240 @@
     };
   }
 
+  /* ---------- 6. AI Tool Pricing & Monthly Stack Comparison ---------- */
+  function planHasAnnual(plan) {
+    if (!plan) return false;
+    if (plan.annual_total === null || plan.annual_total === undefined) return false;
+    var v = Number(plan.annual_total);
+    return isFinite(v) && v >= 0;
+  }
+
+  function aiStack(input) {
+    var raw = input || {};
+    var catalog = Array.isArray(raw.catalog) ? raw.catalog : [];
+    var selections = raw.selections || {};
+    var billing = raw.billing === 'annual' ? 'annual' : 'monthly';
+    var usdKrw = atLeastZero(num(raw.usdKrw));
+    var overlapDefs = raw.overlapTags || {};
+
+    var lines = [];
+    var paid = [];
+    var monthlyAtMonthly = 0;
+    var monthlyAtAnnual = 0;
+    var annualSavings = 0;
+    var fallback = [];
+
+    for (var i = 0; i < catalog.length; i++) {
+      var tool = catalog[i];
+      if (!tool || !tool.id) continue;
+      var pick = selections[tool.id];
+      if (!pick) continue;
+      var plan = null;
+      var plans = Array.isArray(tool.plans) ? tool.plans : [];
+      for (var j = 0; j < plans.length; j++) {
+        if (plans[j] && plans[j].id === pick) { plan = plans[j]; break; }
+      }
+      if (!plan) continue;
+
+      var monthly = atLeastZero(num(plan.monthly));
+      var hasAnnual = planHasAnnual(plan);
+      var annualTotal = hasAnnual ? atLeastZero(num(plan.annual_total)) : null;
+      var annualMonthly = hasAnnual ? annualTotal / 12 : monthly;
+      var useAnnual = billing === 'annual' && hasAnnual;
+      var effectiveMonthly = useAnnual ? annualMonthly : monthly;
+      var perYear = useAnnual ? annualTotal : monthly * 12;
+      if (billing === 'annual' && !hasAnnual && monthly > 0) fallback.push(tool.name + ' ' + plan.name);
+      var save = hasAnnual ? Math.max(0, monthly * 12 - annualTotal) : 0;
+
+      monthlyAtMonthly += monthly;
+      monthlyAtAnnual += annualMonthly;
+      annualSavings += save;
+
+      var line = {
+        toolId: tool.id,
+        toolName: tool.name,
+        vendor: tool.vendor || '',
+        category: tool.category || '',
+        planId: plan.id,
+        planName: plan.name,
+        monthly: monthly,
+        annualTotal: annualTotal,
+        hasAnnual: hasAnnual,
+        annualMonthly: annualMonthly,
+        effectiveMonthly: effectiveMonthly,
+        perYear: perYear,
+        annualSaving: save,
+        billedAnnually: useAnnual
+      };
+      lines.push(line);
+      if (monthly > 0) paid.push({ tool: tool, plan: plan, line: line });
+    }
+
+    var overlaps = [];
+    for (var a = 0; a < paid.length; a++) {
+      for (var b = a + 1; b < paid.length; b++) {
+        var ta = paid[a].tool;
+        var tb = paid[b].tool;
+        var taga = Array.isArray(ta.tags) ? ta.tags : [];
+        var tagb = Array.isArray(tb.tags) ? tb.tags : [];
+        var shared = [];
+        for (var k = 0; k < taga.length; k++) {
+          if (tagb.indexOf(taga[k]) !== -1) {
+            var def = overlapDefs[taga[k]];
+            shared.push({
+              id: taga[k],
+              label: (def && def.label) || taga[k],
+              advice: (def && def.advice) || ''
+            });
+          }
+        }
+        if (shared.length) {
+          overlaps.push({ aId: ta.id, bId: tb.id, aName: ta.name, bName: tb.name, tags: shared });
+        }
+      }
+    }
+    var tagSeen = {};
+    var overlapTagIds = [];
+    for (var o = 0; o < overlaps.length; o++) {
+      for (var t = 0; t < overlaps[o].tags.length; t++) {
+        if (!tagSeen[overlaps[o].tags[t].id]) { tagSeen[overlaps[o].tags[t].id] = true; overlapTagIds.push(overlaps[o].tags[t].id); }
+      }
+    }
+
+    var effectiveMonthlyUsd = billing === 'annual' ? monthlyAtAnnual : monthlyAtMonthly;
+
+    return {
+      billing: billing,
+      usdKrw: usdKrw,
+      lines: lines,
+      count: lines.length,
+      paidCount: paid.length,
+      freeCount: lines.length - paid.length,
+      monthlyAtMonthlyUsd: monthlyAtMonthly,
+      monthlyAtAnnualUsd: monthlyAtAnnual,
+      effectiveMonthlyUsd: effectiveMonthlyUsd,
+      annualTotalUsd: effectiveMonthlyUsd * 12,
+      annualSavingsUsd: annualSavings,
+      monthlyAtMonthlyKrw: monthlyAtMonthly * usdKrw,
+      monthlyAtAnnualKrw: monthlyAtAnnual * usdKrw,
+      effectiveMonthlyKrw: effectiveMonthlyUsd * usdKrw,
+      annualTotalKrw: effectiveMonthlyUsd * 12 * usdKrw,
+      overlaps: overlaps,
+      overlapCount: overlaps.length,
+      overlapTagIds: overlapTagIds,
+      fallbackMonthly: fallback
+    };
+  }
+
+  /* ---------- 7. Overseas Shopping & Import Duty Landed Cost ---------- */
+  function importDuty(input) {
+    var raw = input || {};
+    var fx = (raw.fx && typeof raw.fx === 'object') ? raw.fx : IMPORT_CONFIG.fx;
+    var currency = (raw.currency && num(fx[raw.currency]) > 0) ? String(raw.currency) : 'USD';
+    var perUsd = currency === 'USD' ? 1 : atLeastZero(num(fx[currency]));
+    if (!(perUsd > 0)) perUsd = 1;
+    var usdKrw = atLeastZero(num(raw.usdKrw)) || atLeastZero(num(fx.KRW)) || IMPORT_CONFIG.fx.KRW;
+
+    var destination = raw.destination === 'US' ? 'US' : (raw.destination === 'CUSTOM' ? 'CUSTOM' : 'KR');
+    var originUS = raw.origin === 'US' || raw.origin === true || raw.origin === 'united-states';
+    var presetKey = IMPORT_CONFIG.presets[raw.category] ? String(raw.category) : 'apparel';
+    var preset = IMPORT_CONFIG.presets[presetKey];
+
+    var itemLocal = atLeastZero(num(raw.itemPrice));
+    var shippingLocal = atLeastZero(num(raw.shipping));
+    var insuranceLocal = atLeastZero(num(raw.insurance));
+
+    var itemUsd = itemLocal / perUsd;
+    var shippingUsd = shippingLocal / perUsd;
+    var insuranceUsd = insuranceLocal / perUsd;
+    var goodsUsd = itemUsd;
+    var customsValueUsd = itemUsd + shippingUsd + insuranceUsd;
+
+    var thresholdUsd = 0;
+    var dutyRatePct = 0;
+    var vatRatePct = 0;
+    var vatExempt = false;
+    var exempt = false;
+    var badge = 'none';
+    var usListClearanceAllowed = false;
+
+    if (destination === 'KR') {
+      vatExempt = !!preset.vatExempt;
+      vatRatePct = vatExempt ? 0 : IMPORT_CONFIG.kr.vatRate * 100;
+      dutyRatePct = preset.custom ? Math.max(0, Math.min(100, num(raw.customRatePct))) : atLeastZero(num(preset.ratePct));
+      usListClearanceAllowed = originUS && preset.listClearance !== false;
+      thresholdUsd = usListClearanceAllowed
+        ? Math.max(IMPORT_CONFIG.kr.usListClearanceUsd, IMPORT_CONFIG.kr.deMinimisUsd)
+        : IMPORT_CONFIG.kr.deMinimisUsd;
+      exempt = goodsUsd <= thresholdUsd + 1e-9;
+      if (exempt) badge = usListClearanceAllowed && thresholdUsd > IMPORT_CONFIG.kr.deMinimisUsd ? 'us200' : 'exempt';
+      else badge = 'over';
+    } else if (destination === 'US') {
+      thresholdUsd = 0;
+      dutyRatePct = Math.max(0, Math.min(100, num(raw.usDutyPct)));
+      vatRatePct = 0;
+      exempt = false;
+      badge = 'no-de-minimis';
+    } else {
+      thresholdUsd = 0;
+      dutyRatePct = raw.customRatePct === undefined ? 10 : Math.max(0, Math.min(100, num(raw.customRatePct)));
+      vatRatePct = raw.customVatPct === undefined ? 10 : Math.max(0, Math.min(100, num(raw.customVatPct)));
+      exempt = false;
+      badge = 'custom';
+    }
+
+    var dutyUsd = exempt ? 0 : customsValueUsd * dutyRatePct / 100;
+    var vatUsd = exempt ? 0 : (customsValueUsd + dutyUsd) * vatRatePct / 100;
+    var totalTaxUsd = dutyUsd + vatUsd;
+    var landedUsd = customsValueUsd + totalTaxUsd;
+
+    return {
+      currency: currency,
+      perUsd: perUsd,
+      usdKrw: usdKrw,
+      destination: destination,
+      originUS: originUS,
+      category: presetKey,
+      categoryLabel: preset.label,
+      itemLocal: itemLocal,
+      shippingLocal: shippingLocal,
+      insuranceLocal: insuranceLocal,
+      itemUsd: itemUsd,
+      shippingUsd: shippingUsd,
+      insuranceUsd: insuranceUsd,
+      goodsUsd: goodsUsd,
+      goodsKrw: goodsUsd * usdKrw,
+      customsValueUsd: customsValueUsd,
+      customsValueKrw: customsValueUsd * usdKrw,
+      thresholdUsd: thresholdUsd,
+      thresholdKrw: thresholdUsd * usdKrw,
+      usListClearanceAllowed: usListClearanceAllowed,
+      exempt: exempt,
+      dutyRatePct: dutyRatePct,
+      vatRatePct: vatRatePct,
+      vatExempt: vatExempt,
+      dutyUsd: dutyUsd,
+      dutyKrw: dutyUsd * usdKrw,
+      vatUsd: vatUsd,
+      vatKrw: vatUsd * usdKrw,
+      totalTaxUsd: totalTaxUsd,
+      totalTaxKrw: totalTaxUsd * usdKrw,
+      landedUsd: landedUsd,
+      landedKrw: landedUsd * usdKrw,
+      effectiveTaxPct: customsValueUsd > 0 ? totalTaxUsd / customsValueUsd * 100 : 0,
+      taxVsGoodsPct: goodsUsd > 0 ? totalTaxUsd / goodsUsd * 100 : 0,
+      headroomUsd: destination === 'KR' ? thresholdUsd - goodsUsd : 0,
+      overByUsd: destination === 'KR' && !exempt ? goodsUsd - thresholdUsd : 0,
+      thresholdApplies: destination === 'KR',
+      badge: badge
+    };
+  }
+
   return {
     TAX: TAX,
     KDP: KDP,
     CREATOR_PRESETS: CREATOR_PRESETS,
+    IMPORT_CONFIG: IMPORT_CONFIG,
     federalIncomeTaxSingle: federalIncomeTaxSingle,
     selfEmploymentTax: selfEmploymentTax,
     freelancerTax: freelancerTax,
@@ -519,6 +795,8 @@
     rentalYield: rentalYield,
     creatorPayout: creatorPayout,
     hourlyPay: hourlyPay,
+    aiStack: aiStack,
+    importDuty: importDuty,
     applyRates: applyRates,
     getMeta: getMeta,
     num: num
