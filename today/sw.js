@@ -1,0 +1,49 @@
+/* 오늘의 한눈 / MorningPulse — service worker (offline app shell) */
+var CACHE = 'morning-pulse-v1';
+var SHELL = [
+  './', './index.html', './privacy.html', './manifest.json',
+  './css/style.css', './js/fortune.js', './js/i18n.js', './js/app.js',
+  './data/indices.json',
+  './icons/icon-192.png', './icons/icon-512.png', './icons/favicon.png', './icons/apple-touch-icon.png'
+];
+
+self.addEventListener('install', function (e) {
+  e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(SHELL); }).then(function () { return self.skipWaiting(); }));
+});
+
+self.addEventListener('activate', function (e) {
+  e.waitUntil(caches.keys().then(function (keys) {
+    return Promise.all(keys.filter(function (k) { return k !== CACHE; }).map(function (k) { return caches.delete(k); }));
+  }).then(function () { return self.clients.claim(); }));
+});
+
+self.addEventListener('fetch', function (e) {
+  var req = e.request;
+  if (req.method !== 'GET') return;
+  var url = new URL(req.url);
+
+  // Live data: network-first, no cache for weather API
+  if (url.hostname === 'api.open-meteo.com') {
+    e.respondWith(fetch(req).catch(function () { return new Response('{}', { status: 503, headers: { 'Content-Type': 'application/json' } }); }));
+    return;
+  }
+  if (url.origin !== self.location.origin) return; // other APIs (Twelve Data, Finnhub) go straight to network
+
+  // Snapshot data: network-first with cache fallback
+  if (url.pathname.indexOf('/data/') !== -1) {
+    e.respondWith(fetch(req).then(function (res) {
+      var copy = res.clone(); caches.open(CACHE).then(function (c) { c.put(req, copy); });
+      return res;
+    }).catch(function () { return caches.match(req); }));
+    return;
+  }
+
+  // App shell: cache-first, then network
+  e.respondWith(caches.match(req).then(function (hit) {
+    if (hit) return hit;
+    return fetch(req).then(function (res) {
+      var copy = res.clone(); caches.open(CACHE).then(function (c) { c.put(req, copy); });
+      return res;
+    });
+  }));
+});
