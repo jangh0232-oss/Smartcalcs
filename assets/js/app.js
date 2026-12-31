@@ -166,6 +166,7 @@
     setOut('fixedCostAllocated', money(r.fixedCostAllocated, 0));
     setOut('factoringFee', money(r.factoringFee, 0));
     setOut('totalCost', money(r.totalCost, 0));
+    setOut('loadPay', money(r.loadPay, 0));
     setOut('operatingCost', money(r.operatingCost, 0));
     setOut('costPerMile', money(r.costPerMile, 2));
     setOut('allInCostPerMile', money(r.allInCostPerMile, 2));

@@ -254,6 +254,7 @@ input[type="range"] { accent-color: var(--emerald); }
 
 .stat-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-bottom: 14px; }
 @media (min-width: 560px) { .stat-grid.cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 559px) { .stat-grid.cols-3 > .stat:nth-child(3):last-child { grid-column: 1 / -1; } }
 .stat {
   background: #f7fafd; border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; min-width: 0;
 }
