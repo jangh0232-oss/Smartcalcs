@@ -22,7 +22,13 @@
  * v9: weather precipitation probability (%) on every hourly card and every daily (today ~ day 7) row from
  *     Open-Meteo hourly.precipitation_probability / daily.precipitation_probability_max — each badge shows an
  *     icon + % (❄️ snow when <= 0°C or a snow WMO code, 🌧️ >=50%, 🌦️ 20-49%, 💧 0-19%; '—' only when the API
- *     returns null). The weather hero also gets a chip with today's max precipitation probability. */
+ *     returns null). The weather hero also gets a chip with today's max precipitation probability.
+ * v10: "오늘의 뉴스" card between weather and fortune on the overview (headline preview 1~2 single-line items
+ *     + "see more ›"), opening the full-screen #view-news list (category chips · refresh · cached/stale badge ·
+ *     headline links to the publisher in a new tab / system browser). Headlines come from today/data/news.json
+ *     (Google News RSS, built by build_news_json.py — no API key, no CORS proxy, 0 cost). The card joins the
+ *     ▲/▼ reorder keys, and the app now speaks 9 languages (ko en es ja zh fr de ru hi) with first-run device
+ *     language auto-detection (saved manual choice in localStorage 'mp_lang' always wins). */
 (function () {
   'use strict';
 
@@ -30,10 +36,24 @@
   var $ = function (s, r) { return (r || document).querySelector(s); };
   var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
 
-  var LANGS = ['ko', 'en', 'es', 'ja', 'zh'];
-  var LOCALE = { ko: 'ko-KR', en: 'en-US', es: 'es-ES', ja: 'ja-JP', zh: 'zh-CN' };
-  var HTML_LANG = { ko: 'ko', en: 'en', es: 'es', ja: 'ja', zh: 'zh-CN' };
-  var DETAIL_ROUTES = ['weather', 'fortune', 'indices'];
+  var LANGS = ['ko', 'en', 'es', 'ja', 'zh', 'fr', 'de', 'ru', 'hi'];
+  var DEFAULT_LANG = 'en'; // 기기 언어가 9개 중 어디에도 없을 때 (외국 사용자 기준)
+  var LOCALE = { ko: 'ko-KR', en: 'en-US', es: 'es-ES', ja: 'ja-JP', zh: 'zh-CN', fr: 'fr-FR', de: 'de-DE', ru: 'ru-RU', hi: 'hi-IN' };
+  var HTML_LANG = { ko: 'ko', en: 'en', es: 'es', ja: 'ja', zh: 'zh-CN', fr: 'fr', de: 'de', ru: 'ru', hi: 'hi' };
+  var DETAIL_ROUTES = ['weather', 'fortune', 'news', 'indices'];
+
+  // v10: 첫 실행(저장된 선택 없음) 때만 기기/브라우저 언어(navigator.languages → navigator.language)를 본다.
+  // 한 번이라도 KO▾ 메뉴에서 직접 고르면 setLang()이 localStorage 'mp_lang'에 저장하고, 그 선택이 계속 우선한다.
+  function detectDeviceLang() {
+    var list = [];
+    try { if (navigator.languages && navigator.languages.length) list = Array.prototype.slice.call(navigator.languages); } catch (e) {}
+    try { if (!list.length && navigator.language) list = [navigator.language]; } catch (e) {}
+    for (var i = 0; i < list.length; i++) {
+      var code = String(list[i] || '').toLowerCase().replace('_', '-').split('-')[0];
+      if (LANGS.indexOf(code) >= 0) return code;
+    }
+    return DEFAULT_LANG;
+  }
   var SD_PERIODS = ['1M', '3M', '6M', '1Y'];
   var SD_MA_DEFS = [{ k: 5, cls: 'ma5', color: '#f2c14e', label: 'MA5' }, { k: 20, cls: 'ma20', color: '#22c58b', label: 'MA20' }, { k: 60, cls: 'ma60', color: '#a78bfa', label: 'MA60' }];
   var SD_UP = '#ef4444', SD_DOWN = '#3b82f6', SD_FLAT = '#8fa5ba';
@@ -45,42 +65,42 @@
   };
 
   var CITIES = [
-    { id: 'goyang',    names: { ko: '고양 일산', en: 'Goyang Ilsan', es: 'Goyang Ilsan', ja: '高陽イルサン', zh: '高阳一山' }, lat: 37.6584, lon: 126.7700 },
-    { id: 'seoul',     names: { ko: '서울', en: 'Seoul', es: 'Seúl', ja: 'ソウル', zh: '首尔' }, lat: 37.5665, lon: 126.9780 },
-    { id: 'busan',     names: { ko: '부산', en: 'Busan', es: 'Busán', ja: '釜山', zh: '釜山' }, lat: 35.1796, lon: 129.0756 },
-    { id: 'incheon',   names: { ko: '인천', en: 'Incheon', es: 'Incheon', ja: '仁川', zh: '仁川' }, lat: 37.4563, lon: 126.7052 },
-    { id: 'daegu',     names: { ko: '대구', en: 'Daegu', es: 'Daegu', ja: '大邱', zh: '大邱' }, lat: 35.8714, lon: 128.6014 },
-    { id: 'daejeon',   names: { ko: '대전', en: 'Daejeon', es: 'Daejeon', ja: '大田', zh: '大田' }, lat: 36.3504, lon: 127.3845 },
-    { id: 'gwangju',   names: { ko: '광주', en: 'Gwangju', es: 'Gwangju', ja: '光州', zh: '光州' }, lat: 35.1595, lon: 126.8526 },
-    { id: 'tokyo',     names: { ko: '도쿄', en: 'Tokyo', es: 'Tokio', ja: '東京', zh: '东京' }, lat: 35.6762, lon: 139.6503 },
-    { id: 'newyork',   names: { ko: '뉴욕', en: 'New York', es: 'Nueva York', ja: 'ニューヨーク', zh: '纽约' }, lat: 40.7128, lon: -74.0060 },
-    { id: 'losangeles', names: { ko: '로스앤젤레스', en: 'Los Angeles', es: 'Los Ángeles', ja: 'ロサンゼルス', zh: '洛杉矶' }, lat: 34.0522, lon: -118.2437 },
-    { id: 'london',    names: { ko: '런던', en: 'London', es: 'Londres', ja: 'ロンドン', zh: '伦敦' }, lat: 51.5072, lon: -0.1276 },
-    { id: 'paris',     names: { ko: '파리', en: 'Paris', es: 'París', ja: 'パリ', zh: '巴黎' }, lat: 48.8566, lon: 2.3522 },
-    { id: 'beijing',   names: { ko: '베이징', en: 'Beijing', es: 'Pekín', ja: '北京', zh: '北京' }, lat: 39.9042, lon: 116.4074 },
-    { id: 'hongkong',  names: { ko: '홍콩', en: 'Hong Kong', es: 'Hong Kong', ja: '香港', zh: '香港' }, lat: 22.3193, lon: 114.1694 },
-    { id: 'singapore', names: { ko: '싱가포르', en: 'Singapore', es: 'Singapur', ja: 'シンガポール', zh: '新加坡' }, lat: 1.3521, lon: 103.8198 },
-    { id: 'sydney',    names: { ko: '시드니', en: 'Sydney', es: 'Sídney', ja: 'シドニー', zh: '悉尼' }, lat: -33.8688, lon: 151.2093 }
+    { id: 'goyang',    names: { ko: '고양 일산', en: 'Goyang Ilsan', es: 'Goyang Ilsan', ja: '高陽イルサン', zh: '高阳一山', fr: 'Goyang Ilsan', de: 'Goyang Ilsan', ru: 'Коян Ильсан', hi: 'गोयांग इल्सान' }, lat: 37.6584, lon: 126.7700 },
+    { id: 'seoul',     names: { ko: '서울', en: 'Seoul', es: 'Seúl', ja: 'ソウル', zh: '首尔', fr: 'Séoul', de: 'Seoul', ru: 'Сеул', hi: 'सियोल' }, lat: 37.5665, lon: 126.9780 },
+    { id: 'busan',     names: { ko: '부산', en: 'Busan', es: 'Busán', ja: '釜山', zh: '釜山', fr: 'Pusan', de: 'Busan', ru: 'Пусан', hi: 'बुसान' }, lat: 35.1796, lon: 129.0756 },
+    { id: 'incheon',   names: { ko: '인천', en: 'Incheon', es: 'Incheon', ja: '仁川', zh: '仁川', fr: 'Incheon', de: 'Incheon', ru: 'Инчхон', hi: 'इंचियोन' }, lat: 37.4563, lon: 126.7052 },
+    { id: 'daegu',     names: { ko: '대구', en: 'Daegu', es: 'Daegu', ja: '大邱', zh: '大邱', fr: 'Daegu', de: 'Daegu', ru: 'Тэгу', hi: 'देगू' }, lat: 35.8714, lon: 128.6014 },
+    { id: 'daejeon',   names: { ko: '대전', en: 'Daejeon', es: 'Daejeon', ja: '大田', zh: '大田', fr: 'Daejeon', de: 'Daejeon', ru: 'Тэджон', hi: 'देजॉन' }, lat: 36.3504, lon: 127.3845 },
+    { id: 'gwangju',   names: { ko: '광주', en: 'Gwangju', es: 'Gwangju', ja: '光州', zh: '光州', fr: 'Gwangju', de: 'Gwangju', ru: 'Кванджу', hi: 'ग्वांगजू' }, lat: 35.1595, lon: 126.8526 },
+    { id: 'tokyo',     names: { ko: '도쿄', en: 'Tokyo', es: 'Tokio', ja: '東京', zh: '东京', fr: 'Tokyo', de: 'Tokio', ru: 'Токио', hi: 'टोक्यो' }, lat: 35.6762, lon: 139.6503 },
+    { id: 'newyork',   names: { ko: '뉴욕', en: 'New York', es: 'Nueva York', ja: 'ニューヨーク', zh: '纽约', fr: 'New York', de: 'New York', ru: 'Нью-Йорк', hi: 'न्यूयॉर्क' }, lat: 40.7128, lon: -74.0060 },
+    { id: 'losangeles', names: { ko: '로스앤젤레스', en: 'Los Angeles', es: 'Los Ángeles', ja: 'ロサンゼルス', zh: '洛杉矶', fr: 'Los Angeles', de: 'Los Angeles', ru: 'Лос-Анджелес', hi: 'लॉस एंजिल्स' }, lat: 34.0522, lon: -118.2437 },
+    { id: 'london',    names: { ko: '런던', en: 'London', es: 'Londres', ja: 'ロンドン', zh: '伦敦', fr: 'Londres', de: 'London', ru: 'Лондон', hi: 'लंदन' }, lat: 51.5072, lon: -0.1276 },
+    { id: 'paris',     names: { ko: '파리', en: 'Paris', es: 'París', ja: 'パリ', zh: '巴黎', fr: 'Paris', de: 'Paris', ru: 'Париж', hi: 'पेरिस' }, lat: 48.8566, lon: 2.3522 },
+    { id: 'beijing',   names: { ko: '베이징', en: 'Beijing', es: 'Pekín', ja: '北京', zh: '北京', fr: 'Pékin', de: 'Peking', ru: 'Пекин', hi: 'बीजिंग' }, lat: 39.9042, lon: 116.4074 },
+    { id: 'hongkong',  names: { ko: '홍콩', en: 'Hong Kong', es: 'Hong Kong', ja: '香港', zh: '香港', fr: 'Hong Kong', de: 'Hongkong', ru: 'Гонконг', hi: 'हांगकांग' }, lat: 22.3193, lon: 114.1694 },
+    { id: 'singapore', names: { ko: '싱가포르', en: 'Singapore', es: 'Singapur', ja: 'シンガポール', zh: '新加坡', fr: 'Singapour', de: 'Singapur', ru: 'Сингапур', hi: 'सिंगापुर' }, lat: 1.3521, lon: 103.8198 },
+    { id: 'sydney',    names: { ko: '시드니', en: 'Sydney', es: 'Sídney', ja: 'シドニー', zh: '悉尼', fr: 'Sydney', de: 'Sydney', ru: 'Сидней', hi: 'सिडनी' }, lat: -33.8688, lon: 151.2093 }
   ];
 
   var CITY_LABEL = {
-    KOSPI: { ko: '서울', en: 'Seoul', es: 'Seúl', ja: 'ソウル', zh: '首尔' },
-    KOSDAQ: { ko: '서울', en: 'Seoul', es: 'Seúl', ja: 'ソウル', zh: '首尔' },
-    SP500: { ko: '뉴욕', en: 'New York', es: 'Nueva York', ja: 'ニューヨーク', zh: '纽约' },
-    NASDAQ: { ko: '뉴욕', en: 'New York', es: 'Nueva York', ja: 'ニューヨーク', zh: '纽约' },
-    NIKKEI: { ko: '도쿄', en: 'Tokyo', es: 'Tokio', ja: '東京', zh: '东京' },
-    HANGSENG: { ko: '홍콩', en: 'Hong Kong', es: 'Hong Kong', ja: '香港', zh: '香港' },
-    DAX: { ko: '프랑크푸르트', en: 'Frankfurt', es: 'Fráncfort', ja: 'フランクフルト', zh: '法兰克福' }
+    KOSPI: { ko: '서울', en: 'Seoul', es: 'Seúl', ja: 'ソウル', zh: '首尔', fr: 'Séoul', de: 'Seoul', ru: 'Сеул', hi: 'सियोल' },
+    KOSDAQ: { ko: '서울', en: 'Seoul', es: 'Seúl', ja: 'ソウル', zh: '首尔', fr: 'Séoul', de: 'Seoul', ru: 'Сеул', hi: 'सियोल' },
+    SP500: { ko: '뉴욕', en: 'New York', es: 'Nueva York', ja: 'ニューヨーク', zh: '纽约', fr: 'New York', de: 'New York', ru: 'Нью-Йорк', hi: 'न्यूयॉर्क' },
+    NASDAQ: { ko: '뉴욕', en: 'New York', es: 'Nueva York', ja: 'ニューヨーク', zh: '纽约', fr: 'New York', de: 'New York', ru: 'Нью-Йорк', hi: 'न्यूयॉर्क' },
+    NIKKEI: { ko: '도쿄', en: 'Tokyo', es: 'Tokio', ja: '東京', zh: '东京', fr: 'Tokyo', de: 'Tokio', ru: 'Токио', hi: 'टोक्यो' },
+    HANGSENG: { ko: '홍콩', en: 'Hong Kong', es: 'Hong Kong', ja: '香港', zh: '香港', fr: 'Hong Kong', de: 'Hongkong', ru: 'Гонконг', hi: 'हांगकांग' },
+    DAX: { ko: '프랑크푸르트', en: 'Frankfurt', es: 'Fráncfort', ja: 'フランクフルト', zh: '法兰克福', fr: 'Francfort', de: 'Frankfurt', ru: 'Франкфурт', hi: 'फ़्रैंकफ़र्ट' }
   };
 
   var INDEX_NAME = {
-    KOSPI: { ko: '코스피', en: 'KOSPI', es: 'KOSPI', ja: 'KOSPI', zh: 'KOSPI' },
-    KOSDAQ: { ko: '코스닥', en: 'KOSDAQ', es: 'KOSDAQ', ja: 'KOSDAQ', zh: 'KOSDAQ' },
-    SP500: { ko: 'S&P 500', en: 'S&P 500', es: 'S&P 500', ja: 'S&P 500', zh: '标普500' },
-    NASDAQ: { ko: '나스닥', en: 'NASDAQ', es: 'NASDAQ', ja: 'ナスダック', zh: '纳斯达克' },
-    NIKKEI: { ko: '닛케이 225', en: 'Nikkei 225', es: 'Nikkei 225', ja: '日経225', zh: '日经225' },
-    HANGSENG: { ko: '항셍', en: 'Hang Seng', es: 'Hang Seng', ja: 'ハンセン', zh: '恒生指数' },
-    DAX: { ko: 'DAX', en: 'DAX', es: 'DAX', ja: 'DAX', zh: 'DAX' }
+    KOSPI: { ko: '코스피', en: 'KOSPI', es: 'KOSPI', ja: 'KOSPI', zh: 'KOSPI', fr: 'KOSPI', de: 'KOSPI', ru: 'KOSPI', hi: 'KOSPI' },
+    KOSDAQ: { ko: '코스닥', en: 'KOSDAQ', es: 'KOSDAQ', ja: 'KOSDAQ', zh: 'KOSDAQ', fr: 'KOSDAQ', de: 'KOSDAQ', ru: 'KOSDAQ', hi: 'KOSDAQ' },
+    SP500: { ko: 'S&P 500', en: 'S&P 500', es: 'S&P 500', ja: 'S&P 500', zh: '标普500', fr: 'S&P 500', de: 'S&P 500', ru: 'S&P 500', hi: 'S&P 500' },
+    NASDAQ: { ko: '나스닥', en: 'NASDAQ', es: 'NASDAQ', ja: 'ナスダック', zh: '纳斯达克', fr: 'NASDAQ', de: 'NASDAQ', ru: 'NASDAQ', hi: 'NASDAQ' },
+    NIKKEI: { ko: '닛케이 225', en: 'Nikkei 225', es: 'Nikkei 225', ja: '日経225', zh: '日经225', fr: 'Nikkei 225', de: 'Nikkei 225', ru: 'Nikkei 225', hi: 'निक्केई 225' },
+    HANGSENG: { ko: '항셍', en: 'Hang Seng', es: 'Hang Seng', ja: 'ハンセン', zh: '恒生指数', fr: 'Hang Seng', de: 'Hang Seng', ru: 'Hang Seng', hi: 'हैंग सेंग' },
+    DAX: { ko: 'DAX', en: 'DAX', es: 'DAX', ja: 'DAX', zh: 'DAX', fr: 'DAX', de: 'DAX', ru: 'DAX', hi: 'DAX' }
   };
 
   // Overview card shows these four headline indices (in this order).
@@ -109,9 +129,9 @@
     try { if (v) localStorage.setItem(BD_KEY, v); else localStorage.removeItem(BD_KEY); } catch (e) {}
   }
 
-  var storedLang = LS.get('mp_lang', 'ko');
+  var storedLang = LS.get('mp_lang', null);
   var S = {
-    lang: LANGS.indexOf(storedLang) >= 0 ? storedLang : 'ko',
+    lang: (typeof storedLang === 'string' && LANGS.indexOf(storedLang) >= 0) ? storedLang : detectDeviceLang(),
     route: 'overview',
     cityId: LS.get('mp_city', 'goyang'),
     customLoc: LS.get('mp_geo', null),
@@ -129,7 +149,9 @@
     // v8: 종목 상세(#stock/<id>) · 일봉 히스토리 lazy-load · 차트 설정 · 메인 3번째 카드 모드('indices'|'watch')
     stockId: null, sdDetailId: null, sdPeriod: '1M', sdChartMode: 'candle', sdShowMA: true, sdLayout: null, sdHover: 0,
     stockHist: {}, stockHistErr: {}, stockHistBusy: {},
-    homeMode: LS.get(HOME_MODE_KEY, 'indices') === 'watch' ? 'watch' : 'indices'
+    homeMode: LS.get(HOME_MODE_KEY, 'indices') === 'watch' ? 'watch' : 'indices',
+    // v10: 오늘의 뉴스 — data/news.json(9개 언어) · 분야 필터 · 캐시/오래됨 표시
+    news: null, newsAt: 0, newsErr: false, newsFromCache: false, newsBusy: false, newsCat: 'all'
   };
   if (!S.stockLiveDone) S.stockLiveDone = {};
   if (!S.fid || typeof S.fid !== 'object') S.fid = { zodiac: 'capricorn', animal: 'dog' };
@@ -153,12 +175,12 @@
     S.kind = 'zodiac';
   }
 
-  // ───────────────────────── overview card order (v3) ─────────────────────────
-  var CARD_KEYS = ['weather', 'fortune', 'indices'];
-  var CARD_IDS = { weather: 'ovCardWeather', fortune: 'ovCardFortune', indices: 'ovCardIndices' };
-  var CARD_CONTENT_IDS = { weather: 'ovWeather', fortune: 'ovFortune', indices: 'ovIndices' };
-  var CARD_OPEN_IDS = { weather: 'ovOpenWeather', fortune: 'ovOpenFortune', indices: 'ovOpenIndices' };
-  var CARD_TITLE_KEYS = { weather: 'ovWeatherLabel', fortune: 'fortuneTitle', indices: 'ovIndicesLabel' };
+  // ───────────────────────── overview card order (v3 · v10: news added) ─────────────────────────
+  var CARD_KEYS = ['weather', 'news', 'fortune', 'indices'];
+  var CARD_IDS = { weather: 'ovCardWeather', news: 'ovCardNews', fortune: 'ovCardFortune', indices: 'ovCardIndices' };
+  var CARD_CONTENT_IDS = { weather: 'ovWeather', news: 'ovNews', fortune: 'ovFortune', indices: 'ovIndices' };
+  var CARD_OPEN_IDS = { weather: 'ovOpenWeather', news: 'ovOpenNews', fortune: 'ovOpenFortune', indices: 'ovOpenIndices' };
+  var CARD_TITLE_KEYS = { weather: 'ovWeatherLabel', news: 'ovNewsLabel', fortune: 'fortuneTitle', indices: 'ovIndicesLabel' };
   var CARD_ORDER_KEY = 'morning_pulse_card_order';
 
   function normalizeOrder(o) {
@@ -269,7 +291,7 @@
     S.route = route;
     if (route === 'stock') S.stockId = stockId;
     $$('.view').forEach(function (v) { v.classList.toggle('active', v.id === 'view-' + route); });
-    var tabRoute = route === 'stock' ? 'indices' : route;
+    var tabRoute = route === 'stock' ? 'indices' : (route === 'news' ? 'overview' : route);
     $$('.tab-btn').forEach(function (b) {
       var on = b.getAttribute('data-tab') === tabRoute;
       b.classList.toggle('active', on);
@@ -289,6 +311,10 @@
       renderStockDetail(stockId);
       var sdst = findStockLoose(stockId);
       if (sdst) loadStockHistory(sdst.id);
+    }
+    if (route === 'news') {
+      renderNews();
+      if (!S.news && !S.newsBusy && !S.newsErr) loadNews();
     }
     if (changed) {
       window.scrollTo(0, 0);
@@ -338,7 +364,7 @@
   // ───────────────────────── weather ─────────────────────────
   function currentCity() {
     if (S.customLoc && typeof S.customLoc.lat === 'number') {
-      return { id: 'geo', names: { ko: t('myLocation'), en: t('myLocation'), es: t('myLocation'), ja: t('myLocation'), zh: t('myLocation') }, lat: S.customLoc.lat, lon: S.customLoc.lon };
+      return { id: 'geo', names: { ko: t('myLocation'), en: t('myLocation'), es: t('myLocation'), ja: t('myLocation'), zh: t('myLocation'), fr: t('myLocation'), de: t('myLocation'), ru: t('myLocation'), hi: t('myLocation') }, lat: S.customLoc.lat, lon: S.customLoc.lon };
     }
     for (var i = 0; i < CITIES.length; i++) if (CITIES[i].id === S.cityId) return CITIES[i];
     return CITIES[0];
@@ -1508,7 +1534,8 @@
   function sdFmtVol(v) {
     v = Number(v) || 0;
     var a = Math.abs(v);
-    if (S.lang === 'en' || S.lang === 'es') {
+    // v10: en/es + 새 4개 언어(fr/de/ru/hi)는 B/M/K 표기, ko/ja/zh는 억·만·亿·万 표기
+    if (S.lang === 'en' || S.lang === 'es' || S.lang === 'fr' || S.lang === 'de' || S.lang === 'ru' || S.lang === 'hi') {
       if (a >= 1e9) return sdTrimNum((v / 1e9).toFixed(1)) + 'B';
       if (a >= 1e6) return sdTrimNum((v / 1e6).toFixed(1)) + 'M';
       if (a >= 1e3) return sdTrimNum((v / 1e3).toFixed(1)) + 'K';
@@ -2201,6 +2228,234 @@
     fitOvCards();
   }
 
+  // ───────────────────────── v10: 오늘의 뉴스 (data/news.json) ─────────────────────────
+  // 정적 JSON(같은 출처)만 받는다 — API 키·CORS 프록시·요금 없음(0원).
+  //  · 웹 PWA: data/news.json (상대경로, SW가 네트워크 우선 후 캐시)
+  //  · Android 앱(WebView, appassets.androidplatform.net): 앱에 묶인 자산은 빌드 시점이라 낡으므로
+  //    GitHub Pages의 최신 news.json(CORS 허용)을 먼저 받고, 실패하면 번들 자산 → localStorage 캐시 순으로 내려간다.
+  var NEWS_REMOTE = 'https://jangh0232-oss.github.io/Smartcalcs/today/data/news.json';
+  var NEWS_CACHE_KEY = 'mp_news_cache';
+  var NEWS_SECTIONS = ['nation', 'business', 'world', 'tech', 'sports', 'ent'];
+  var NEWS_STALE_MS = 6 * 60 * 60 * 1000;   // 6시간 넘게 갱신이 없으면 '오래된 뉴스'로 솔직 표기
+  var NEWS_REFRESH_MS = 30 * 60 * 1000;     // 화면을 보는 동안 30분마다 다시 받아 본다
+  var NEWS_CAT_KEYS = { all: 'newsCatAll', top: 'newsCatTop', nation: 'newsCatNation', business: 'newsCatBusiness', world: 'newsCatWorld', tech: 'newsCatTech', sports: 'newsCatSports', ent: 'newsCatEnt' };
+
+  function newsSourceUrls() {
+    var out = [];
+    var host = '';
+    try { host = location.hostname || ''; } catch (e) {}
+    if (host === 'appassets.androidplatform.net' || (typeof window.AndroidBridge !== 'undefined' && window.AndroidBridge)) out.push(NEWS_REMOTE);
+    out.push('data/news.json');
+    if (out.indexOf(NEWS_REMOTE) < 0) out.push(NEWS_REMOTE); // 상대경로가 안 되는 환경(file:// 등)의 마지막 보루
+    return out;
+  }
+
+  function newsSectionIds(d) {
+    var secs = (d && Array.isArray(d.sections) && d.sections.length) ? d.sections : ['top'].concat(NEWS_SECTIONS);
+    return secs;
+  }
+
+  function newsCountOf(secMap) {
+    var n = 0;
+    if (!secMap) return 0;
+    Object.keys(secMap).forEach(function (k) { if (Array.isArray(secMap[k])) n += secMap[k].length; });
+    return n;
+  }
+
+  // 지금 앱 언어의 뉴스. 그 언어 데이터가 없으면 영어 → 한국어 → 있는 아무 언어 순으로 대체한다.
+  function newsLangData() {
+    var d = S.news;
+    if (!d || !d.items) return null;
+    var have = Object.keys(d.items).filter(function (l) { return newsCountOf(d.items[l]) > 0; });
+    if (!have.length) return null;
+    var lang = S.lang, fb = false;
+    if (have.indexOf(lang) < 0) {
+      var alt = ['en', 'ko'].filter(function (l) { return have.indexOf(l) >= 0; });
+      lang = alt.length ? alt[0] : have[0];
+      fb = true;
+    }
+    return { lang: lang, fb: fb, bySec: d.items[lang] || {}, total: newsCountOf(d.items[lang]) };
+  }
+
+  function newsAllItems(d) {
+    var out = [], seen = {};
+    newsSectionIds(S.news).forEach(function (sec) {
+      (d.bySec[sec] || []).forEach(function (it) {
+        if (!it || !it.t || !/^https?:\/\//i.test(String(it.u || ''))) return;
+        var k = String(it.t).toLowerCase();
+        if (seen[k]) return;
+        seen[k] = 1; out.push(it);
+      });
+    });
+    out.sort(function (a, b) { return (Date.parse(b.p) || 0) - (Date.parse(a.p) || 0); });
+    return out;
+  }
+
+  function newsItemsFor(cat, d) {
+    if (cat === 'all') return newsAllItems(d);
+    return (d.bySec[cat] || []).filter(function (it) { return it && it.t && /^https?:\/\//i.test(String(it.u || '')); });
+  }
+
+  function newsGeneratedAt() {
+    var d = S.news;
+    var t0 = (d && d.generatedAt) ? Date.parse(d.generatedAt) : 0;
+    return isNaN(t0) ? 0 : t0;
+  }
+  function newsIsOld() {
+    var g = newsGeneratedAt();
+    return !g || (Date.now() - g > NEWS_STALE_MS);
+  }
+
+  function newsCatLabel(id) { return t(NEWS_CAT_KEYS[id] || 'newsTitle'); }
+
+  // 상대 시각: 1분 미만=방금, 60분 미만=N분 전, 24시간 미만=N시간 전, 그 밖은 날짜(현지 로케일)
+  function newsRelTime(iso) {
+    var t0 = Date.parse(iso || '');
+    if (isNaN(t0) || !t0) return '';
+    var diff = Date.now() - t0;
+    if (diff < 0) diff = 0;
+    var m = Math.floor(diff / 60000);
+    if (m < 1) return t('newsJustNow');
+    if (m < 60) return t('newsMinAgo', { n: m });
+    var h = Math.floor(m / 60);
+    if (h < 24) return t('newsHourAgo', { n: h });
+    var dd = new Date(t0);
+    try {
+      var loc = LOCALE[S.lang] || 'en-US';
+      if (h < 48) return t('newsYesterday') + ' ' + new Intl.DateTimeFormat(loc, { hour: '2-digit', minute: '2-digit', hour12: false }).format(dd);
+      return new Intl.DateTimeFormat(loc, { month: 'short', day: 'numeric' }).format(dd);
+    } catch (e) { return dd.getMonth() + 1 + '/' + dd.getDate(); }
+  }
+
+  async function loadNews(manual) {
+    if (S.newsBusy) return;
+    S.newsBusy = true;
+    if (manual) { var pp = $('#newsPill'); if (pp) pp.textContent = t('loading'); var rb = $('#refreshNews'); if (rb) rb.disabled = true; }
+    var urls = newsSourceUrls(), data = null, gotFrom = '';
+    for (var i = 0; i < urls.length && !data; i++) {
+      try {
+        var res = await fetch(urls[i], { cache: 'no-store' });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        var j = await res.json();
+        if (!j || !j.items || typeof j.items !== 'object' || !Object.keys(j.items).length) throw new Error('bad payload');
+        data = j; gotFrom = urls[i];
+      } catch (e) { /* next source */ }
+    }
+    if (data) {
+      S.news = data; S.newsAt = Date.now(); S.newsErr = false; S.newsFromCache = false;
+      LS.set(NEWS_CACHE_KEY, { at: S.newsAt, data: data });
+    } else {
+      var cache = LS.get(NEWS_CACHE_KEY, null);
+      if (cache && cache.data && cache.data.items) {
+        S.news = cache.data; S.newsAt = cache.at || 0; S.newsErr = false; S.newsFromCache = true;
+      } else {
+        S.news = null; S.newsAt = 0; S.newsErr = true; S.newsFromCache = false;
+      }
+    }
+    S.newsBusy = false;
+    var rb2 = $('#refreshNews'); if (rb2) rb2.disabled = false;
+    renderOvNews();
+    if (S.route === 'news') renderNews();
+  }
+
+  function newsPillState() {
+    if (S.newsBusy) return { cls: 'pill', text: t('loading') };
+    if (S.newsFromCache) return { cls: 'pill muted', text: t('newsCached') };
+    if (newsIsOld()) return { cls: 'pill muted', text: t('newsOld') };
+    return { cls: 'pill', text: t('updated') + ' ' + hhmm(newsGeneratedAt() || S.newsAt) };
+  }
+
+  function newsNoteText(d) {
+    var s = t('newsNote');
+    if (d && d.fb) {
+      var nameKey = { ko: 'langNameKo', en: 'langNameEn', es: 'langNameEs', ja: 'langNameJa', zh: 'langNameZh', fr: 'langNameFr', de: 'langNameDe', ru: 'langNameRu', hi: 'langNameHi' }[d.lang] || '';
+      s += ' ' + t('newsFallbackNote', { lang: nameKey ? t(nameKey) : d.lang });
+    }
+    return s;
+  }
+
+  // 한눈에 카드: 헤드라인 1~2개를 한 줄씩(넘치면 말줄임)만 — 전체 목록은 눌러서 여는 #view-news 가 맡는다.
+  function renderOvNews() {
+    var el = $('#ovNews'); if (!el) return;
+    var btn = document.getElementById(CARD_OPEN_IDS.news);
+    var head = ovHead('📰', t('ovNewsLabel'), 'news');
+    var d = newsLangData();
+    if (!d) {
+      var msg = S.newsErr ? t('newsFailShort') : t('loading');
+      el.innerHTML = head + '<span class="ovc-empty">' + esc(msg) + '</span>';
+      if (btn) btn.setAttribute('aria-label', t('ovNewsLabel') + ' — ' + t('detailSee'));
+      fitOvCards();
+      return;
+    }
+    var all = newsAllItems(d);
+    var tops = (d.bySec.top && d.bySec.top.length) ? d.bySec.top : all;
+    var lines = tops.slice(0, 2).map(function (it) {
+      return '<span class="ovc-news-item"><span class="ovc-news-dot" aria-hidden="true"></span><span class="ovc-news-t">' + esc(it.t) + '</span></span>';
+    }).join('');
+    var ps = newsPillState();
+    var pill = (S.newsFromCache || newsIsOld()) ? '<span class="' + ps.cls + '">' + esc(ps.text) + '</span>' : '';
+    el.innerHTML = head +
+      '<span class="ov-body"><span class="ovc-news">' + lines + '</span></span>' +
+      '<span class="ovc-foot">' + pill + '<span class="ovc-foot-r"><span class="ovc-seeall">' + esc(t('newsSeeAll')) + ' <span aria-hidden="true">›</span></span></span>';
+    if (btn) btn.setAttribute('aria-label', t('ovNewsLabel') + ': ' + (tops[0] ? tops[0].t : '') + ' — ' + t('detailSee'));
+    fitOvCards();
+  }
+
+  function newsItemHtml(it, showCat) {
+    var rel = newsRelTime(it.p);
+    var cat = showCat && it.c ? newsCatLabel(it.c) : '';
+    var meta = [it.s, cat, rel].filter(function (x) { return !!x; }).join(' · ');
+    return '<a class="news-item" href="' + esc(it.u) + '" target="_blank" rel="noopener noreferrer" aria-label="' + esc(it.t + (meta ? ' — ' + meta : '')) + '">' +
+      '<span class="news-item-t">' + esc(it.t) + '</span>' +
+      '<span class="news-item-m">' +
+        (it.s ? '<span class="news-item-src">' + esc(it.s) + '</span>' : '') +
+        (cat ? '<span class="news-item-cat">' + esc(cat) + '</span>' : '') +
+        (rel ? '<span class="news-item-time">' + esc(rel) + '</span>' : '') +
+        '<span class="news-item-ext" aria-hidden="true">↗</span>' +
+      '</span></a>';
+  }
+
+  function renderNews() {
+    var body = $('#newsBody'); if (!body) return;
+    var catsEl = $('#newsCats'), pillEl = $('#newsPill'), staleEl = $('#newsStale'), noteEl = $('#newsNote');
+    var rb = $('#refreshNews'); if (rb) rb.disabled = !!S.newsBusy;
+    if (pillEl) { var ps0 = newsPillState(); pillEl.className = ps0.cls; pillEl.textContent = ps0.text; }
+    var d = newsLangData();
+    if (noteEl) noteEl.textContent = newsNoteText(d);
+    if (!d) {
+      if (catsEl) catsEl.innerHTML = '';
+      if (staleEl) { staleEl.hidden = true; staleEl.textContent = ''; }
+      if (S.newsErr) {
+        body.innerHTML = '<div class="error-box">' + esc(t('newsError')) +
+          '<br><button class="btn small" type="button" data-action="retry-news">' + esc(t('retry')) + '</button></div>';
+      } else {
+        body.innerHTML = '<div class="skeleton">' + esc(t('loading')) + '</div>';
+      }
+      return;
+    }
+    var cats = ['all'].concat(NEWS_SECTIONS);
+    if (S.newsCat !== 'all' && cats.indexOf(S.newsCat) < 0) S.newsCat = 'all';
+    if (catsEl) {
+      catsEl.innerHTML = cats.map(function (cid) {
+        var on = cid === S.newsCat;
+        return '<button class="news-cat' + (on ? ' active' : '') + '" type="button" role="tab" aria-selected="' + (on ? 'true' : 'false') + '" data-news-cat="' + cid + '">' + esc(newsCatLabel(cid)) + '</button>';
+      }).join('');
+    }
+    var items = newsItemsFor(S.newsCat, d);
+    var gms = newsGeneratedAt() || S.newsAt;
+    if (staleEl) {
+      if (S.newsFromCache || newsIsOld()) {
+        staleEl.hidden = false;
+        staleEl.textContent = t(S.newsFromCache ? 'newsCacheNote' : 'newsStaleNote', { time: gms ? hhmm(gms) : '—' });
+      } else { staleEl.hidden = true; staleEl.textContent = ''; }
+    }
+    if (!items.length) {
+      body.innerHTML = '<div class="skeleton">' + esc(t('newsEmpty')) + '</div>';
+      return;
+    }
+    body.innerHTML = items.map(function (it) { return newsItemHtml(it, S.newsCat === 'all'); }).join('');
+  }
+
   // ───────────────────────── language menu ─────────────────────────
   function closeLangMenu() {
     var m = $('#langMenu'); var b = $('#langBtn');
@@ -2219,6 +2474,7 @@
     renderIndices();
     renderStockResults(); renderWatch();
     renderStockBar(); renderAllStocks();
+    renderOvNews(); renderNews();
     if (S.route === 'stock') renderStockDetail(S.stockId);
     measureChrome();
     closeLangMenu();
@@ -2271,6 +2527,12 @@
 
       var tabBtn = e.target.closest('.tab-btn');
       if (tabBtn) { go(tabBtn.getAttribute('data-tab')); return; }
+
+      // v10: 뉴스 분야 필터 · 다시 시도
+      var newsCatBtn = e.target.closest('[data-news-cat]');
+      if (newsCatBtn) { S.newsCat = newsCatBtn.getAttribute('data-news-cat') || 'all'; renderNews(); return; }
+      var newsRetry = e.target.closest('[data-action="retry-news"]');
+      if (newsRetry) { loadNews(true); return; }
 
       // v5: 운세 3단 서브탭 (오늘 · 올해 · 평생)
       var spanTab = e.target.closest('.span-tab');
@@ -2410,6 +2672,8 @@
     });
 
     $('#refreshWeather').addEventListener('click', function () { loadWeather(); });
+    var newsRefreshBtn = $('#refreshNews');
+    if (newsRefreshBtn) newsRefreshBtn.addEventListener('click', function () { loadNews(true); });
 
     // v5: 생년월일 날짜 선택 즉시 기기에 저장(localStorage) + 운세 갱신
     var bdInputEl = $('#bdInput');
@@ -2476,6 +2740,7 @@
     renderFortuneChips();
     renderFortune();
     renderOvWeather();
+    renderOvNews();
     renderOvIndices();
     syncNativeCity();
     measureChrome();
@@ -2497,6 +2762,7 @@
     }
     applyRoute(start.route, true, start.id);
 
+    loadNews(); // v10: 첫 화면을 막지 않도록 기다리지 않고 바로 시작 (도착하면 카드·상세가 갱신됨)
     await loadWeather();
     await loadSnapshot();
     await loadStocks();
@@ -2505,9 +2771,15 @@
       if (S.watch.length && stockIndex) await fetchStockLive();
       fetchLive();
     }
-    setInterval(function () { if (document.visibilityState === 'visible') loadWeather(); }, 10 * 60 * 1000);
+    setInterval(function () {
+      if (document.visibilityState !== 'visible') return;
+      loadWeather();
+      if (Date.now() - S.newsAt > NEWS_REFRESH_MS) loadNews();
+    }, 10 * 60 * 1000);
     document.addEventListener('visibilitychange', function () {
-      if (document.visibilityState === 'visible' && Date.now() - S.weatherAt > 10 * 60 * 1000) loadWeather();
+      if (document.visibilityState !== 'visible') return;
+      if (Date.now() - S.weatherAt > 10 * 60 * 1000) loadWeather();
+      if (Date.now() - S.newsAt > NEWS_REFRESH_MS) loadNews();
     });
     registerSW();
   }

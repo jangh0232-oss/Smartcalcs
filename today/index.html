@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>오늘한눈 — 날씨·운세·세계지수</title>
-  <meta name="description" content="오늘한눈( DaySnap / HoyEnUno / 今日ひとめ / 今日一览 ) — 날씨, 생년월일로 보는 오늘의 나의 운세(하루·올해·평생), 세계 종합주가지수(KOSPI·KOSDAQ·S&P 500·NASDAQ·Nikkei 225·Hang Seng·DAX), 그리고 단일 종목 검색(삼성전자·애플·엔비디아·파가야 등 47종목)과 내 관심종목 저장을 한눈에 보는 5개 언어 모바일 대시보드.">
+  <title>오늘한눈 — 날씨·뉴스·운세·세계지수</title>
+  <meta name="description" content="오늘한눈( DaySnap / HoyEnUno / 今日ひとめ / 今日一览 ) — 날씨, 오늘의 뉴스 헤드라인(국내·경제·세계·기술·스포츠·연예), 생년월일로 보는 오늘의 나의 운세(하루·올해·평생), 세계 종합주가지수(KOSPI·KOSDAQ·S&P 500·NASDAQ·Nikkei 225·Hang Seng·DAX), 그리고 단일 종목 검색(삼성전자·애플·엔비디아·파가야 등 47종목)과 내 관심종목 저장을 한눈에 보는 9개 언어 모바일 대시보드.">
   <meta name="theme-color" content="#0a1725">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -41,7 +41,7 @@
         </div>
         <div class="brand-text">
           <h1 id="appName">오늘한눈</h1>
-          <p class="tagline" id="tagline">날씨·운세·세계지수</p>
+          <p class="tagline" id="tagline">날씨·뉴스·운세·세계지수</p>
         </div>
       </div>
       <div class="top-right">
@@ -54,6 +54,10 @@
             <button type="button" role="option" data-lang="es">Español</button>
             <button type="button" role="option" data-lang="ja">日本語</button>
             <button type="button" role="option" data-lang="zh">中文</button>
+            <button type="button" role="option" data-lang="fr">Français</button>
+            <button type="button" role="option" data-lang="de">Deutsch</button>
+            <button type="button" role="option" data-lang="ru">Русский</button>
+            <button type="button" role="option" data-lang="hi">हिन्दी</button>
           </div>
         </div>
       </div>
@@ -66,8 +70,9 @@
     </div>
 
     <main id="main">
-      <!-- 0) 한눈에 (Overview) — 날씨·운세·지수 요약 카드 3장 (동일 높이 1:1:1). 카드를 누르면 전체 화면 상세로 열립니다.
-           v3: 큰 글씨 + 카드 순서 변경 버튼(▲/▼, localStorage 저장). -->
+      <!-- 0) 한눈에 (Overview) — 날씨·뉴스·운세·지수 요약 카드 4장 (동일 높이). 카드를 누르면 전체 화면 상세로 열립니다.
+           v3: 큰 글씨 + 카드 순서 변경 버튼(▲/▼, localStorage 저장).
+           v10: 날씨와 운세 사이에 '오늘의 뉴스' 카드(ovCardNews) — 헤드라인 1~2줄 미리보기, 누르면 #view-news 전체 화면. -->
       <section class="view overview active" id="view-overview" data-view="overview" aria-label="Overview">
         <div class="ov-cards" id="ovCards">
           <article class="ov-card ov-weather" id="ovCardWeather" data-card="weather">
@@ -77,6 +82,15 @@
             <div class="ovc-move" role="group" data-i18n-aria="reorderCards">
               <button class="ov-move ov-move-up" type="button" data-move="up" data-card="weather" data-i18n-title="moveUp"><span aria-hidden="true">▲</span></button>
               <button class="ov-move ov-move-down" type="button" data-move="down" data-card="weather" data-i18n-title="moveDown"><span aria-hidden="true">▼</span></button>
+            </div>
+          </article>
+          <article class="ov-card ov-news" id="ovCardNews" data-card="news">
+            <button class="ov-open" type="button" id="ovOpenNews" data-open="news">
+              <span class="ov-in" id="ovNews"></span>
+            </button>
+            <div class="ovc-move" role="group" data-i18n-aria="reorderCards">
+              <button class="ov-move ov-move-up" type="button" data-move="up" data-card="news" data-i18n-title="moveUp"><span aria-hidden="true">▲</span></button>
+              <button class="ov-move ov-move-down" type="button" data-move="down" data-card="news" data-i18n-title="moveDown"><span aria-hidden="true">▼</span></button>
             </div>
           </article>
           <article class="ov-card ov-fortune" id="ovCardFortune" data-card="fortune">
@@ -155,6 +169,24 @@
         </div>
         <div id="fortuneBody" class="stack"></div>
         <p class="src-note" data-i18n="fortuneNote"></p>
+      </section>
+
+      <!-- 2-b) v10: 오늘의 뉴스 전체 화면 (한눈에 '오늘의 뉴스' 카드 → 이 화면, 해시 #news) -->
+      <section class="view detail" id="view-news" data-view="news" aria-labelledby="h-news">
+        <div class="detail-top">
+          <button class="back-btn" type="button" data-action="home" data-i18n-aria="backToOverview">
+            <span class="back-arrow" aria-hidden="true">‹</span><span data-i18n="tabOverview">한눈에</span>
+          </button>
+          <h2 id="h-news"><span class="p-ico" aria-hidden="true">📰</span><span data-i18n="newsTitle">오늘의 뉴스</span></h2>
+          <span class="pill" id="newsPill"></span>
+        </div>
+        <div class="news-bar">
+          <div class="news-cats" id="newsCats" role="tablist" aria-label="뉴스 분야" data-i18n-aria="newsCatsLabel"></div>
+          <button class="btn ghost small icon-btn" id="refreshNews" type="button" aria-label="새로고침" title="새로고침" data-i18n-aria="newsRefresh" data-i18n-title="newsRefresh"><span aria-hidden="true">⟳</span></button>
+        </div>
+        <p class="news-stale" id="newsStale" hidden></p>
+        <div id="newsBody" class="news-list" aria-live="polite"></div>
+        <p class="src-note" id="newsNote" data-i18n="newsNote"></p>
       </section>
 
       <!-- 3) 세계 종합주가지수 전체 화면 -->
