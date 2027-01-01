@@ -302,6 +302,19 @@ body[data-route="overview"] main { flex: 1 1 auto; }
 .wx-unit { font-size: 17px; font-weight: 700; color: var(--muted); }
 .wx-desc { font-size: 13px; color: var(--text); margin-top: 4px; opacity: .92; }
 .wx-feels { font-size: 12px; color: var(--muted); margin-top: 1px; }
+/* v9: 히어로 오늘 최대 강수 확률 칩 */
+.wx-rain-chip {
+  display: inline-flex; align-items: center; gap: 5px; margin-top: 7px; padding: 3px 9px 3px 7px;
+  border-radius: 999px; background: rgba(77, 163, 255, .12); border: 1px solid rgba(77, 163, 255, .28);
+  color: #8fcaff; font-size: 11.5px; font-weight: 700; line-height: 1.25; max-width: 100%;
+}
+.wx-rain-chip .pi { font-size: 12px; line-height: 1; flex: none; }
+.wx-rain-chip .wx-rain-k { color: var(--muted); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.wx-rain-chip .wx-rain-v { font-weight: 800; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.wx-rain-chip.mid { background: rgba(77, 163, 255, .18); color: #a8d6ff; }
+.wx-rain-chip.hi { background: rgba(77, 163, 255, .28); border-color: rgba(77, 163, 255, .45); color: #d6ecff; }
+.wx-rain-chip.snow { background: rgba(190, 225, 255, .14); border-color: rgba(190, 225, 255, .32); color: #d9ecff; }
+.wx-rain-chip.none { background: rgba(255, 255, 255, .05); border-color: var(--line); color: var(--faint); }
 .wx-emoji { font-size: 56px; line-height: 1; filter: drop-shadow(0 8px 16px rgba(0, 0, 0, .4)); flex: none; }
 
 .stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
@@ -323,17 +336,38 @@ body[data-route="overview"] main { flex: 1 1 auto; }
 .hour-item .h { font-size: 10.5px; color: var(--muted); }
 .hour-item .e { font-size: 18px; margin: 3px 0 1px; }
 .hour-item .t { font-size: 13px; font-weight: 800; }
-.hour-item .p { font-size: 10px; color: #7cc8ff; margin-top: 1px; min-height: 13px; }
+/* v9: 시간별 카드 기온 아래 아이콘 + 강수 확률(%) */
+.hour-item .p {
+  display: flex; align-items: center; justify-content: center; gap: 2px; margin-top: 2px; min-height: 13px;
+  font-size: 10px; line-height: 1.2; color: #7cc8ff; font-variant-numeric: tabular-nums; white-space: nowrap;
+}
+.hour-item .p .pi { font-size: 9.5px; line-height: 1; }
+.hour-item .p.lo { color: #7cc8ff; }
+.hour-item .p.mid { color: #8fcaff; font-weight: 700; }
+.hour-item .p.hi { color: #d6ecff; font-weight: 800; }
+.hour-item .p.snow { color: #cfe4ff; font-weight: 700; }
+.hour-item .p.none { color: var(--faint); }
 
 .daily { display: flex; flex-direction: column; gap: 6px; }
 .day-row {
-  display: grid; grid-template-columns: 44px 24px 40px 1fr 86px; align-items: center; gap: 8px;
+  display: grid; grid-template-columns: 44px 24px 50px 1fr 86px; align-items: center; gap: 8px;
   padding: 7px 8px; border-radius: 12px; background: rgba(7, 18, 30, .45); border: 1px solid var(--line);
   font-size: 12.5px;
 }
 .day-row .d { color: var(--muted); font-weight: 700; }
 .day-row .e { font-size: 16px; text-align: center; }
-.day-row .p { color: #7cc8ff; font-size: 11px; text-align: right; }
+/* v9: 주간 행 강수 확률 배지 (💧 0% / 🌦️ 25% / 🌧️ 70% / ❄️ 60%) */
+.day-row .p {
+  justify-self: end; display: inline-flex; align-items: center; gap: 2px; padding: 2px 6px; border-radius: 8px;
+  background: rgba(77, 163, 255, .12); color: #7cc8ff; font-size: 11px; font-weight: 700; line-height: 1.25;
+  white-space: nowrap; font-variant-numeric: tabular-nums;
+}
+.day-row .p .pi { font-size: 10.5px; line-height: 1; }
+.day-row .p.lo { background: rgba(77, 163, 255, .12); color: #7cc8ff; }
+.day-row .p.mid { background: rgba(77, 163, 255, .2); color: #9fd3ff; }
+.day-row .p.hi { background: rgba(77, 163, 255, .32); color: #e2f1ff; }
+.day-row .p.snow { background: rgba(190, 225, 255, .16); color: #d9ecff; }
+.day-row .p.none { padding: 0; background: transparent; color: var(--faint); }
 .day-row .t { text-align: right; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .day-row .lo { color: var(--muted); font-weight: 600; }
 .day-row.today { border-color: rgba(242, 193, 78, .45); }
@@ -650,7 +684,10 @@ body[data-route="overview"] main { flex: 1 1 auto; }
 @media (max-width: 370px) {
   .wx-temp { font-size: 40px; }
   .wx-emoji { font-size: 46px; }
-  .day-row { grid-template-columns: 38px 22px 34px 1fr 74px; gap: 6px; }
+  .day-row { grid-template-columns: 36px 20px 48px 1fr 68px; gap: 5px; padding: 7px 6px; }
+  .day-row .p { font-size: 10.5px; padding: 2px 5px; gap: 1px; }
+  .day-row .p .pi { font-size: 10px; }
+  .wx-rain-chip { font-size: 11px; padding: 3px 8px 3px 6px; gap: 4px; }
   .ovc-label { font-size: 17.5px; }
   .ovc-ico { font-size: 18px; }
   .ovc-head { padding-right: 72px; gap: 5px; }

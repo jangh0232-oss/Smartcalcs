@@ -18,7 +18,11 @@
  *     with max tick, touch/mouse crosshair readout (date · O · H · L · C · volume), 1M/3M/6M/1Y periods,
  *     6 key stats, honest daily-history source note + 3 live links. Entry from ticker chips, search results,
  *     watchlist rows and the all-stocks list. The 3rd home card gets a [Indices | My stocks] toggle that shows
- *     up to 4 watchlist stocks in the 2x2 grid (localStorage['morning_pulse_home_market_mode']). */
+ *     up to 4 watchlist stocks in the 2x2 grid (localStorage['morning_pulse_home_market_mode']).
+ * v9: weather precipitation probability (%) on every hourly card and every daily (today ~ day 7) row from
+ *     Open-Meteo hourly.precipitation_probability / daily.precipitation_probability_max — each badge shows an
+ *     icon + % (❄️ snow when <= 0°C or a snow WMO code, 🌧️ >=50%, 🌦️ 20-49%, 💧 0-19%; '—' only when the API
+ *     returns null). The weather hero also gets a chip with today's max precipitation probability. */
 (function () {
   'use strict';
 
@@ -370,6 +374,33 @@
     return m[code] !== undefined ? m[code] : (T.ko.wmo[code] !== undefined ? T.ko.wmo[code] : '—');
   }
 
+  // v9: 강수 확률(%) 배지 — 실제 Open-Meteo precipitation_probability 값만 표시하고, null 일 때만 '—'
+  //   ❄️ 영하(<= 0°C) 또는 눈 WMO 코드(71~77·85~86) · 🌧️ 50%↑ · 🌦️ 20~49% · 💧 0~19%
+  function snowWmo(code) { return (code >= 71 && code <= 77) || code === 85 || code === 86; }
+  function precipIcon(pop, temp, code) {
+    if (pop === null || pop === undefined) return '';
+    if (snowWmo(code) || (typeof temp === 'number' && temp <= 0)) return '❄️';
+    if (pop >= 50) return '🌧️';
+    if (pop >= 20) return '🌦️';
+    return '💧';
+  }
+  function precipLevel(pop, temp, code) {
+    if (pop === null || pop === undefined) return 'none';
+    if (snowWmo(code) || (typeof temp === 'number' && temp <= 0)) return 'snow';
+    if (pop >= 50) return 'hi';
+    if (pop >= 20) return 'mid';
+    return 'lo';
+  }
+  function precipBadge(pop, temp, code, extra) {
+    var cls = 'p' + (extra ? ' ' + extra : '');
+    if (pop === null || pop === undefined) {
+      return '<span class="' + cls + ' none" aria-label="' + esc(t('rain')) + ' —">—</span>';
+    }
+    var v = Math.round(pop);
+    return '<span class="' + cls + ' ' + precipLevel(v, temp, code) + '" aria-label="' + esc(t('rain')) + ' ' + v + '%">' +
+      '<span class="pi" aria-hidden="true">' + precipIcon(v, temp, code) + '</span><span class="pv">' + v + '%</span></span>';
+  }
+
   async function loadWeather() {
     var c = currentCity();
     S.weatherKey = c.id + '|' + c.lat + '|' + c.lon;
@@ -429,12 +460,12 @@
     for (var h = startIdx; h < Math.min(startIdx + 12, hTimes.length); h++) {
       var hh = hTimes[h].slice(11, 13);
       var lbl = h === startIdx ? t('now') : (hs ? hh + hs : hh + ':00');
-      var pv = (hPop[h] !== undefined && hPop[h] !== null) ? Math.round(hPop[h]) : 0;
+      var pv = (hPop[h] !== undefined && hPop[h] !== null) ? Math.round(hPop[h]) : null;
       hourlyHtml += '<div class="hour-item' + (h === startIdx ? ' now' : '') + '">' +
         '<div class="h">' + esc(lbl) + '</div>' +
         '<div class="e">' + wmoEmoji(hCodes[h], h !== startIdx ? true : isDay) + '</div>' +
         '<div class="t">' + Math.round(hTemps[h]) + '°</div>' +
-        '<div class="p">' + (pv >= 10 ? pv + '%' : '') + '</div></div>';
+        precipBadge(pv, hTemps[h], hCodes[h]) + '</div>';
     }
 
     var dTimes = d.daily.time || [], dCodes = d.daily.weather_code || [], dMax = d.daily.temperature_2m_max || [], dMin = d.daily.temperature_2m_min || [], dPop = d.daily.precipitation_probability_max || [];
@@ -452,10 +483,18 @@
       dailyHtml += '<div class="day-row' + (k === 0 ? ' today' : '') + '">' +
         '<span class="d">' + esc(dlbl) + '</span>' +
         '<span class="e">' + wmoEmoji(dCodes[k], true) + '</span>' +
-        '<span class="p">' + (dp !== null && dp >= 10 ? dp + '%' : '') + '</span>' +
+        precipBadge(dp, dMax[k], dCodes[k], 'd-precip') +
         '<span class="range-bar"><i style="left:' + left.toFixed(1) + '%;width:' + width.toFixed(1) + '%"></i></span>' +
         '<span class="t">' + Math.round(dMax[k]) + '° <span class="lo">' + Math.round(dMin[k]) + '°</span></span></div>';
     }
+
+    // v9: 히어로 — 오늘 최대 강수 확률 칩 (daily.precipitation_probability_max[0])
+    var todayPop = (dPop[0] !== null && dPop[0] !== undefined) ? Math.round(dPop[0]) : null;
+    var todayLv = precipLevel(todayPop, dMax[0], dCodes[0]);
+    var todayChip = '<div class="wx-rain-chip ' + todayLv + '">' +
+      (todayPop === null ? '' : '<span class="pi" aria-hidden="true">' + precipIcon(todayPop, dMax[0], dCodes[0]) + '</span>') +
+      '<span class="wx-rain-k">' + esc(t('rainTodayMax')) + '</span>' +
+      '<span class="wx-rain-v">' + (todayPop === null ? '—' : todayPop + '%') + '</span></div>';
 
     var place = nm(c.names);
     var heroHtml =
@@ -465,6 +504,7 @@
           '<div class="wx-temp-row"><span class="wx-temp">' + Math.round(cur.temperature_2m) + '°</span><span class="wx-unit">C</span></div>' +
           '<div class="wx-desc">' + esc(wmoText(code)) + '</div>' +
           '<div class="wx-feels">' + esc(t('feels')) + ' ' + Math.round(cur.apparent_temperature) + '°</div>' +
+          todayChip +
         '</div>' +
         '<div class="wx-emoji" aria-hidden="true">' + wmoEmoji(code, isDay) + '</div>' +
       '</div>';
