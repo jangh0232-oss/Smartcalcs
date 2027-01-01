@@ -2360,6 +2360,7 @@
 
   function newsPillState() {
     if (S.newsBusy) return { cls: 'pill', text: t('loading') };
+    if (!S.news) return { cls: 'pill muted', text: '' }; // 오류로 아무 뉴스도 없을 때는 배지를 비운다
     if (S.newsFromCache) return { cls: 'pill muted', text: t('newsCached') };
     if (newsIsOld()) return { cls: 'pill muted', text: t('newsOld') };
     return { cls: 'pill', text: t('updated') + ' ' + hhmm(newsGeneratedAt() || S.newsAt) };
