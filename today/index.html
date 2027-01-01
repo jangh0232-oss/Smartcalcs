@@ -18,7 +18,7 @@
   <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5508814616565309" crossorigin="anonymous"></script>
   -->
 </head>
-<body>
+<body data-route="overview">
   <div class="app">
     <header class="topbar">
       <div class="brand">
@@ -66,10 +66,28 @@
     </div>
 
     <main id="main">
-      <!-- 1) 날씨 -->
-      <section class="panel active" id="panel-weather" data-panel="weather" aria-labelledby="h-weather">
-        <div class="panel-head">
-          <h2 id="h-weather"><span class="p-ico">☀</span><span data-i18n="weatherTitle">지금 날씨</span></h2>
+      <!-- 0) 한눈에 (Overview) — 날씨·운세·지수 요약 카드 3장. 카드를 누르면 전체 화면 상세로 열립니다. -->
+      <section class="view overview active" id="view-overview" data-view="overview" aria-label="Overview">
+        <div class="ov-cards" id="ovCards">
+          <button class="ov-card ov-weather" type="button" id="ovCardWeather" data-open="weather">
+            <span class="ov-in" id="ovWeather"></span>
+          </button>
+          <button class="ov-card ov-fortune" type="button" id="ovCardFortune" data-open="fortune">
+            <span class="ov-in" id="ovFortune"></span>
+          </button>
+          <button class="ov-card ov-indices" type="button" id="ovCardIndices" data-open="indices">
+            <span class="ov-in" id="ovIndices"></span>
+          </button>
+        </div>
+      </section>
+
+      <!-- 1) 날씨 전체 화면 -->
+      <section class="view detail" id="view-weather" data-view="weather" aria-labelledby="h-weather">
+        <div class="detail-top">
+          <button class="back-btn" type="button" data-action="home" data-i18n-aria="backToOverview">
+            <span class="back-arrow" aria-hidden="true">‹</span><span data-i18n="tabOverview">한눈에</span>
+          </button>
+          <h2 id="h-weather"><span class="p-ico" aria-hidden="true">☀</span><span data-i18n="weatherTitle">지금 날씨</span></h2>
           <span class="pill" id="weatherUpdated"></span>
         </div>
         <div class="city-row">
@@ -82,10 +100,13 @@
         <p class="src-note" data-i18n="weatherSrc">날씨: Open-Meteo 무료 API</p>
       </section>
 
-      <!-- 2) 오늘의 운세 -->
-      <section class="panel" id="panel-fortune" data-panel="fortune" aria-labelledby="h-fortune">
-        <div class="panel-head">
-          <h2 id="h-fortune"><span class="p-ico">✦</span><span data-i18n="fortuneTitle">오늘의 운세</span></h2>
+      <!-- 2) 오늘의 운세 전체 화면 -->
+      <section class="view detail" id="view-fortune" data-view="fortune" aria-labelledby="h-fortune">
+        <div class="detail-top">
+          <button class="back-btn" type="button" data-action="home" data-i18n-aria="backToOverview">
+            <span class="back-arrow" aria-hidden="true">‹</span><span data-i18n="tabOverview">한눈에</span>
+          </button>
+          <h2 id="h-fortune"><span class="p-ico gold" aria-hidden="true">✦</span><span data-i18n="fortuneTitle">오늘의 운세</span></h2>
           <span class="pill gold" id="fortuneDatePill"></span>
         </div>
         <div class="seg" id="fortuneKindSeg" role="tablist">
@@ -97,10 +118,13 @@
         <p class="src-note" data-i18n="fortuneNote"></p>
       </section>
 
-      <!-- 3) 세계 종합주가지수 -->
-      <section class="panel" id="panel-indices" data-panel="indices" aria-labelledby="h-indices">
-        <div class="panel-head">
-          <h2 id="h-indices"><span class="p-ico">📈</span><span data-i18n="indicesTitle">세계 종합주가지수</span></h2>
+      <!-- 3) 세계 종합주가지수 전체 화면 -->
+      <section class="view detail" id="view-indices" data-view="indices" aria-labelledby="h-indices">
+        <div class="detail-top">
+          <button class="back-btn" type="button" data-action="home" data-i18n-aria="backToOverview">
+            <span class="back-arrow" aria-hidden="true">‹</span><span data-i18n="tabOverview">한눈에</span>
+          </button>
+          <h2 id="h-indices"><span class="p-ico" aria-hidden="true">📈</span><span data-i18n="indicesTitle">세계 종합주가지수</span></h2>
           <span class="pill" id="indicesBadge"></span>
         </div>
         <div id="indicesBody" class="stack"></div>
@@ -136,7 +160,11 @@
     </footer>
 
     <nav class="tabbar" aria-label="Sections">
-      <button class="tab-btn active" type="button" data-tab="weather">
+      <button class="tab-btn active" type="button" data-tab="overview" aria-current="page">
+        <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M3.4 11.4 12 4l8.6 7.4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M5.9 10.1V19a1.2 1.2 0 0 0 1.2 1.2h3.1v-5.1h3.6v5.1H17a1.2 1.2 0 0 0 1.1-1.2v-8.9" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span data-i18n="tabOverview">한눈에</span>
+      </button>
+      <button class="tab-btn" type="button" data-tab="weather">
         <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="12" cy="12" r="4.2" fill="currentColor"/><g stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2.5v2.6M12 18.9v2.6M2.5 12h2.6M18.9 12h2.6M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M18.7 5.3l-1.8 1.8M7.1 16.9l-1.8 1.8"/></g></svg>
         <span data-i18n="tabWeather">날씨</span>
       </button>

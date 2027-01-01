@@ -1,5 +1,5 @@
-/* 오늘의 한눈 / MorningPulse — service worker (offline app shell) */
-var CACHE = 'morning-pulse-v1';
+/* 오늘한눈 / DaySnap — service worker (offline app shell) */
+var CACHE = 'morning-pulse-v2';
 var SHELL = [
   './', './index.html', './privacy.html', './manifest.json',
   './css/style.css', './js/fortune.js', './js/i18n.js', './js/app.js',
@@ -8,7 +8,10 @@ var SHELL = [
 ];
 
 self.addEventListener('install', function (e) {
-  e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(SHELL); }).then(function () { return self.skipWaiting(); }));
+  e.waitUntil(caches.open(CACHE).then(function (c) {
+    // cache:'reload' bypasses the HTTP cache so a new version never installs stale files
+    return c.addAll(SHELL.map(function (u) { return new Request(u, { cache: 'reload' }); }));
+  }).then(function () { return self.skipWaiting(); }));
 });
 
 self.addEventListener('activate', function (e) {

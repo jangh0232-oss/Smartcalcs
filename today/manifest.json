@@ -18,8 +18,8 @@
     { "src": "./icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
   ],
   "shortcuts": [
-    { "name": "날씨", "short_name": "날씨", "url": "./?tab=weather", "icons": [{ "src": "./icons/icon-192.png", "sizes": "192x192" }] },
-    { "name": "오늘의 운세", "short_name": "운세", "url": "./?tab=fortune", "icons": [{ "src": "./icons/icon-192.png", "sizes": "192x192" }] },
-    { "name": "세계 지수", "short_name": "지수", "url": "./?tab=indices", "icons": [{ "src": "./icons/icon-192.png", "sizes": "192x192" }] }
+    { "name": "날씨", "short_name": "날씨", "url": "./#weather", "icons": [{ "src": "./icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "오늘의 운세", "short_name": "운세", "url": "./#fortune", "icons": [{ "src": "./icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "세계 지수", "short_name": "지수", "url": "./#indices", "icons": [{ "src": "./icons/icon-192.png", "sizes": "192x192" }] }
   ]
 }

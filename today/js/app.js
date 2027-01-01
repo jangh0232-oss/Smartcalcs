@@ -1,4 +1,6 @@
-/* 오늘한눈 / DaySnap / HoyEnUno / 今日ひとめ / 今日一览 — app logic (vanilla JS, no external deps) */
+/* 오늘한눈 / DaySnap / HoyEnUno / 今日ひとめ / 今日一览 — app logic (vanilla JS, no external deps)
+ * v2: "한눈에(Overview)" 3-card home + full-screen detail views (weather / fortune / indices)
+ *     with hash routing (#weather, #fortune, #indices) so the browser back button works. */
 (function () {
   'use strict';
 
@@ -9,6 +11,7 @@
   var LANGS = ['ko', 'en', 'es', 'ja', 'zh'];
   var LOCALE = { ko: 'ko-KR', en: 'en-US', es: 'es-ES', ja: 'ja-JP', zh: 'zh-CN' };
   var HTML_LANG = { ko: 'ko', en: 'en', es: 'es', ja: 'ja', zh: 'zh-CN' };
+  var DETAIL_ROUTES = ['weather', 'fortune', 'indices'];
 
   var LS = {
     get: function (k, d) { try { var v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
@@ -54,6 +57,9 @@
     DAX: { ko: 'DAX', en: 'DAX', es: 'DAX', ja: 'DAX', zh: 'DAX' }
   };
 
+  // Overview card shows these four headline indices (in this order).
+  var OV_INDEX_KEYS = ['KOSPI', 'SP500', 'NASDAQ', 'NIKKEI'];
+
   var LIVE_SYMBOLS = {
     twelvedata: {
       KOSPI: ['KS11', 'KOSPI'], KOSDAQ: ['KQ11', 'KOSDAQ'], SP500: ['SPX', 'GSPC'],
@@ -68,16 +74,17 @@
   var storedLang = LS.get('mp_lang', 'ko');
   var S = {
     lang: LANGS.indexOf(storedLang) >= 0 ? storedLang : 'ko',
-    tab: 'weather',
+    route: 'overview',
     cityId: LS.get('mp_city', 'goyang'),
     customLoc: LS.get('mp_geo', null),
     kind: LS.get('mp_fkind', 'zodiac') === 'animal' ? 'animal' : 'zodiac',
     fid: LS.get('mp_fid', { zodiac: 'capricorn', animal: 'dog' }),
-    weather: null, weatherAt: 0, fromCache: false, weatherKey: '',
-    snapshot: null,
+    weather: null, weatherAt: 0, fromCache: false, weatherKey: '', weatherErr: false,
+    snapshot: null, snapshotErr: false,
     live: [], liveMode: 'snapshot', liveCfg: LS.get('mp_live', { provider: 'twelvedata', key: '' }) || { provider: 'twelvedata', key: '' },
     liveStatus: '', liveStatusErr: false, liveAt: 0
   };
+  if (!S.fid || typeof S.fid !== 'object') S.fid = { zodiac: 'capricorn', animal: 'dog' };
 
   // ───────────────────────── i18n helpers ─────────────────────────
   function t(k, vars) {
@@ -96,6 +103,10 @@
       var v = T[S.lang][el.getAttribute('data-i18n')];
       if (typeof v === 'string') el.textContent = v;
     });
+    $$('[data-i18n-aria]').forEach(function (el) {
+      var v = T[S.lang][el.getAttribute('data-i18n-aria')];
+      if (typeof v === 'string') el.setAttribute('aria-label', v);
+    });
     $('#appName').textContent = t('appName');
     $('#tagline').textContent = t('tagline');
     $('#adSlotText').textContent = t('adSlot');
@@ -105,6 +116,7 @@
       b.classList.toggle('active', on);
       b.setAttribute('aria-selected', on ? 'true' : 'false');
     });
+    $('#view-overview').setAttribute('aria-label', t('tabOverview'));
     renderHeaderDate();
     buildCitySelect();
   }
@@ -121,14 +133,53 @@
     $('#todayLabel').textContent = text;
   }
 
-  // ───────────────────────── tabs ─────────────────────────
-  function setTab(tab) {
-    S.tab = tab;
-    $$('.tab-btn').forEach(function (b) { b.classList.toggle('active', b.getAttribute('data-tab') === tab); });
-    $$('.panel').forEach(function (p) { p.classList.toggle('active', p.getAttribute('data-panel') === tab); });
-    if (tab === 'fortune') requestAnimationFrame(centerActiveChip);
-    try { if (window.AndroidBridge && AndroidBridge.onTabChanged) AndroidBridge.onTabChanged(tab); } catch (e) {}
-    if (window.matchMedia && window.matchMedia('(max-width: 1023px)').matches) window.scrollTo({ top: 0, behavior: 'smooth' });
+  // ───────────────────────── routing (hash: #weather / #fortune / #indices) ─────────────────────────
+  function cleanRoute(r) {
+    r = String(r || '').replace(/^#\/?/, '').split('?')[0].toLowerCase();
+    return DETAIL_ROUTES.indexOf(r) >= 0 ? r : 'overview';
+  }
+  function hashFor(route) { return route === 'overview' ? '' : '#' + route; }
+
+  function applyRoute(route, silent) {
+    route = cleanRoute(route);
+    var prev = S.route;
+    var changed = prev !== route;
+    S.route = route;
+    $$('.view').forEach(function (v) { v.classList.toggle('active', v.id === 'view-' + route); });
+    $$('.tab-btn').forEach(function (b) {
+      var on = b.getAttribute('data-tab') === route;
+      b.classList.toggle('active', on);
+      if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
+    });
+    document.body.setAttribute('data-route', route);
+    if (route === 'fortune') requestAnimationFrame(centerActiveChip);
+    if (changed) {
+      window.scrollTo(0, 0);
+      if (!silent) {
+        // Native ad hook (Android): a section (detail) was opened from the overview.
+        if (route !== 'overview') {
+          try { if (window.AndroidBridge && AndroidBridge.onTabChanged) AndroidBridge.onTabChanged(route); } catch (e) {}
+        }
+        if (route === 'weather' && S.weather && Date.now() - S.weatherAt > 10 * 60 * 1000) loadWeather();
+      }
+    }
+  }
+
+  function go(route) {
+    route = cleanRoute(route);
+    if (S.route === route) { window.scrollTo({ top: 0, behavior: 'smooth' }); return; }
+    var url = location.pathname + location.search + hashFor(route);
+    try { history.pushState({ route: route }, '', url); } catch (e) { location.hash = hashFor(route); }
+    applyRoute(route, false);
+  }
+
+  function initialRoute() {
+    var h = cleanRoute(location.hash);
+    if (h !== 'overview') return h;
+    var qt = '';
+    try { qt = (new URLSearchParams(location.search).get('tab') || '').toLowerCase(); } catch (e) {}
+    if (DETAIL_ROUTES.indexOf(qt) >= 0) return qt; // legacy ./?tab=weather links (old PWA shortcuts)
+    return 'overview';
   }
 
   // ───────────────────────── weather ─────────────────────────
@@ -173,7 +224,10 @@
   async function loadWeather() {
     var c = currentCity();
     S.weatherKey = c.id + '|' + c.lat + '|' + c.lon;
-    if (!S.weather) $('#weatherBody').innerHTML = '<div class="skeleton">' + esc(t('loading')) + '</div>';
+    if (!S.weather) {
+      $('#weatherBody').innerHTML = '<div class="skeleton">' + esc(t('loading')) + '</div>';
+      renderOvWeather();
+    }
     var url = 'https://api.open-meteo.com/v1/forecast?latitude=' + c.lat + '&longitude=' + c.lon +
       '&current=temperature_2m,apparent_temperature,relative_humidity_2m,weather_code,wind_speed_10m,is_day' +
       '&hourly=temperature_2m,weather_code,precipitation_probability' +
@@ -185,15 +239,15 @@
       if (!res.ok) throw new Error('HTTP ' + res.status);
       var data = await res.json();
       if (!data.current || !data.daily || !data.hourly) throw new Error('bad payload');
-      S.weather = data; S.weatherAt = Date.now(); S.fromCache = false;
+      S.weather = data; S.weatherAt = Date.now(); S.fromCache = false; S.weatherErr = false;
       LS.set('mp_wx_cache', { key: S.weatherKey, at: S.weatherAt, data: data });
       renderWeather();
     } catch (e) {
       var cache = LS.get('mp_wx_cache', null);
       if (cache && cache.key === S.weatherKey && cache.data) {
-        S.weather = cache.data; S.weatherAt = cache.at; S.fromCache = true; renderWeather();
+        S.weather = cache.data; S.weatherAt = cache.at; S.fromCache = true; S.weatherErr = false; renderWeather();
       } else {
-        S.weather = null; S.weatherAt = 0; renderWeatherError();
+        S.weather = null; S.weatherAt = 0; S.weatherErr = true; renderWeatherError();
       }
     }
     $('#refreshWeather').disabled = false;
@@ -203,6 +257,7 @@
     $('#weatherUpdated').textContent = '';
     $('#weatherBody').innerHTML = '<div class="error-box">' + esc(t('weatherError')) +
       '<br><button class="btn small" type="button" data-action="retry-weather">' + esc(t('retry')) + '</button></div>';
+    renderOvWeather();
   }
 
   function hhmm(ms) {
@@ -254,7 +309,7 @@
     }
 
     var place = nm(c.names);
-    var html =
+    var heroHtml =
       '<div class="wx-hero">' +
         '<div>' +
           '<div class="wx-place">' + esc(place) + '</div>' +
@@ -263,20 +318,26 @@
           '<div class="wx-feels">' + esc(t('feels')) + ' ' + Math.round(cur.apparent_temperature) + '°</div>' +
         '</div>' +
         '<div class="wx-emoji" aria-hidden="true">' + wmoEmoji(code, isDay) + '</div>' +
-      '</div>' +
+      '</div>';
+    var statsHtml =
       '<div class="stats">' +
         '<div class="stat"><div class="k">' + esc(t('rainNow')) + '</div><div class="v">' + (popNow === null ? '—' : popNow + '%') + '</div></div>' +
         '<div class="stat"><div class="k">' + esc(t('humidity')) + '</div><div class="v">' + Math.round(cur.relative_humidity_2m) + '%</div></div>' +
         '<div class="stat"><div class="k">' + esc(t('wind')) + '</div><div class="v">' + (Math.round(cur.wind_speed_10m * 10) / 10) + ' m/s</div></div>' +
-      '</div>' +
-      '<div class="sub-title">' + esc(t('hourly')) + '</div>' +
-      '<div class="hourly">' + hourlyHtml + '</div>' +
-      '<div class="sub-title">' + esc(t('daily')) + '</div>' +
-      '<div class="daily">' + dailyHtml + '</div>' +
+      '</div>';
+    var hourlyBlock = '<div class="sub-title">' + esc(t('hourly')) + '</div><div class="hourly">' + hourlyHtml + '</div>';
+    var dailyBlock = '<div class="sub-title">' + esc(t('daily')) + '</div><div class="daily">' + dailyHtml + '</div>' +
       (S.fromCache ? '<p class="cached-note">' + esc(t('cachedNote', { time: hhmm(S.weatherAt) })) + '</p>' : '');
+
+    var html =
+      '<div class="detail-cols">' +
+        '<div class="dcol stack">' + heroHtml + statsHtml + '</div>' +
+        '<div class="dcol stack">' + hourlyBlock + dailyBlock + '</div>' +
+      '</div>';
 
     $('#weatherBody').innerHTML = html;
     $('#weatherUpdated').textContent = t('updated') + ' ' + hhmm(S.weatherAt);
+    renderOvWeather();
   }
 
   // ───────────────────────── fortune ─────────────────────────
@@ -290,6 +351,7 @@
   function centerActiveChip() {
     var box = $('#fortuneChips');
     if (!box || !box.clientWidth) return;
+    if (box.scrollWidth <= box.clientWidth + 1) return;
     var act = box.querySelector('.chip.active');
     if (act) box.scrollLeft = Math.max(0, act.offsetLeft - box.clientWidth / 2 + act.clientWidth / 2);
   }
@@ -326,7 +388,7 @@
 
     var sub = nm(item.name) + (trait ? ' · ' + t('keyword') + ' ' + nm(trait) : '') + ' · ' + dateKey;
 
-    var html =
+    var fxCardHtml =
       '<div class="fx-card">' +
         '<div class="ring-wrap">' +
           '<svg width="100" height="100" viewBox="0 0 100 100" aria-hidden="true">' +
@@ -341,17 +403,26 @@
           '<div class="fx-headline">' + esc(nm(info)) + '</div>' +
           '<div class="fx-sub">' + esc(sub) + '</div>' +
         '</div>' +
-      '</div>' +
-      '<div class="scores">' + rows + '</div>' +
+      '</div>';
+
+    var luckyHtml =
       '<div class="lucky">' +
         '<div class="lucky-item"><span class="lucky-swatch" style="background:' + r.luckyColor.hex + '"></span><div><div class="lk">' + esc(t('luckyColor')) + '</div><div class="lv">' + esc(nm(r.luckyColor.name)) + '</div></div></div>' +
         '<div class="lucky-item"><span class="lucky-num">' + r.luckyNumber + '</span><div><div class="lk">' + esc(t('luckyNumber')) + '</div><div class="lv">' + r.luckyNumber + '</div></div></div>' +
-      '</div>' +
-      '<div class="advice"><div class="ak">' + esc(t('advice')) + '</div><div class="av">' + esc(nm(r.advice)) + '</div></div>';
+      '</div>';
+
+    var adviceHtml = '<div class="advice"><div class="ak">' + esc(t('advice')) + '</div><div class="av">' + esc(nm(r.advice)) + '</div></div>';
+
+    var html =
+      '<div class="detail-cols">' +
+        '<div class="dcol stack">' + fxCardHtml + '<div class="scores">' + rows + '</div></div>' +
+        '<div class="dcol stack">' + luckyHtml + adviceHtml + '</div>' +
+      '</div>';
 
     $('#fortuneBody').innerHTML = html;
     var pillFmt = new Intl.DateTimeFormat(LOCALE[S.lang], { month: 'short', day: 'numeric' });
     $('#fortuneDatePill').textContent = pillFmt.format(new Date());
+    renderOvFortune();
     syncNativeFortune();
   }
 
@@ -401,8 +472,9 @@
       var res = await fetch('data/indices.json', { cache: 'no-store' });
       if (!res.ok) throw new Error('HTTP ' + res.status);
       S.snapshot = await res.json();
+      S.snapshotErr = false;
     } catch (e) {
-      S.snapshot = S.snapshot || null;
+      S.snapshotErr = !S.snapshot;
     }
     renderIndices();
   }
@@ -432,19 +504,30 @@
     });
   }
 
+  function indicesStatus(items) {
+    var liveCount = items.filter(function (x) { return x.live; }).length;
+    if (liveCount === 0) return { cls: 'pill muted', text: t('delayedBadge'), mode: 'snapshot' };
+    if (liveCount === items.length) return { cls: 'pill', text: t('liveBadge'), mode: 'live' };
+    return { cls: 'pill gold', text: t('partialBadge'), mode: 'partial' };
+  }
+
   function renderIndices() {
     var items = mergedIndices();
     var badge = $('#indicesBadge');
     var note = $('#indicesNote');
     var body = $('#indicesBody');
     if (!items.length) {
-      body.innerHTML = '<div class="error-box">' + esc(S.lang === 'ko' ? '지수 데이터를 불러오지 못했어요.' : (S.lang === 'ja' ? '指数データを読み込めませんでした。' : (S.lang === 'zh' ? '无法加载指数数据。' : (S.lang === 'es' ? 'No se pudieron cargar los índices.' : 'Could not load index data.')))) + '</div>';
+      badge.textContent = ''; badge.style.display = 'none';
+      note.textContent = '';
+      body.innerHTML = '<div class="skeleton">' + esc(S.snapshotErr ? t('indicesFailShort') : t('loading')) + '</div>';
+      renderOvIndices();
       return;
     }
-    var liveCount = items.filter(function (x) { return x.live; }).length;
-    if (liveCount === 0) { badge.textContent = t('delayedBadge'); badge.className = 'pill muted'; note.textContent = t('snapshotNote'); }
-    else if (liveCount === items.length) { badge.textContent = t('liveBadge'); badge.className = 'pill'; note.textContent = t('liveNote', { provider: S.liveCfg.provider === 'finnhub' ? 'Finnhub' : 'Twelve Data', time: hhmm(S.liveAt) }); }
-    else { badge.textContent = t('partialBadge'); badge.className = 'pill gold'; note.textContent = t('liveNote', { provider: S.liveCfg.provider === 'finnhub' ? 'Finnhub' : 'Twelve Data', time: hhmm(S.liveAt) }); }
+    badge.style.display = '';
+    var st = indicesStatus(items);
+    badge.textContent = st.text; badge.className = st.cls;
+    if (st.mode === 'snapshot') note.textContent = t('snapshotNote');
+    else note.textContent = t('liveNote', { provider: S.liveCfg.provider === 'finnhub' ? 'Finnhub' : 'Twelve Data', time: hhmm(S.liveAt) });
 
     var html = '<div class="idx-list">';
     items.forEach(function (it) {
@@ -456,7 +539,7 @@
       var nameObj = INDEX_NAME[it.key] || { ko: it.name, en: it.name };
       var cityObj = CITY_LABEL[it.key] || { ko: '', en: '' };
       var city = nm(cityObj);
-      html += '<div class="idx-card">' +
+      html += '<div class="idx-card" data-key="' + esc(it.key) + '">' +
         '<div><div class="idx-name"><span class="fl cc">' + esc(it.cc || '') + '</span><span class="nm">' + esc(nm(nameObj)) + '</span>' +
           (it.live ? '' : '<span class="idx-src-tag">' + esc(t('refTag')) + '</span>') + '</div>' +
           '<div class="idx-city">' + esc(city) + (city ? ' · ' : '') + esc(it.symbol) + '</div></div>' +
@@ -469,10 +552,11 @@
     html += '</div>';
     body.innerHTML = html;
 
-    var st = $('#liveStatus');
-    if (st) { st.textContent = S.liveStatus || ''; st.className = 'live-status' + (S.liveStatusErr ? ' err' : ''); }
+    var stEl = $('#liveStatus');
+    if (stEl) { stEl.textContent = S.liveStatus || ''; stEl.className = 'live-status' + (S.liveStatusErr ? ' err' : ''); }
     var prov = $('#liveProvider'); if (prov) prov.value = S.liveCfg.provider || 'twelvedata';
     var keyEl = $('#liveKey'); if (keyEl && document.activeElement !== keyEl) keyEl.value = S.liveCfg.key || '';
+    renderOvIndices();
   }
 
   async function fetchLiveOne(provider, key, symbol) {
@@ -524,6 +608,111 @@
     renderIndices();
   }
 
+  // ───────────────────────── overview cards (한눈에) ─────────────────────────
+  function ovHead(icon, label, more, iconCls) {
+    return '<span class="ovc-head"><span class="ovc-ico' + (iconCls ? ' ' + iconCls : '') + '" aria-hidden="true">' + icon + '</span>' +
+      '<span class="ovc-label">' + esc(label) + '</span>' +
+      (more ? '<span class="ovc-more">' + esc(more) + ' <span aria-hidden="true">›</span></span>' : '') + '</span>';
+  }
+
+  function renderOvWeather() {
+    var el = $('#ovWeather'); if (!el) return;
+    var head = ovHead('☀', t('weatherTitle'), t('detailSee'));
+    if (!S.weather) {
+      var msg = S.weatherErr ? t('weatherFailShort') : t('loading');
+      el.innerHTML = head + '<span class="ovc-empty">' + esc(msg) + '</span>';
+      $('#ovCardWeather').setAttribute('aria-label', t('weatherTitle') + ' — ' + t('detailSee'));
+      return;
+    }
+    var d = S.weather, cur = d.current;
+    var code = cur.weather_code, isDay = cur.is_day !== 0;
+    var place = nm(currentCity().names);
+    var hi = d.daily && d.daily.temperature_2m_max ? Math.round(d.daily.temperature_2m_max[0]) : null;
+    var lo = d.daily && d.daily.temperature_2m_min ? Math.round(d.daily.temperature_2m_min[0]) : null;
+    var temp = Math.round(cur.temperature_2m);
+    var feels = Math.round(cur.apparent_temperature);
+    var desc = wmoText(code);
+    el.innerHTML = head +
+      '<span class="ovc-wx">' +
+        '<span class="ovc-wx-main">' +
+          '<span class="ovc-wx-place">' + esc(place) + '</span>' +
+          '<span class="ovc-wx-temp">' + temp + '<span class="deg">°</span></span>' +
+          '<span class="ovc-wx-desc">' + esc(desc) + ' · ' + esc(t('feels')) + ' ' + feels + '°</span>' +
+        '</span>' +
+        '<span class="ovc-wx-side">' +
+          '<span class="ovc-wx-emoji" aria-hidden="true">' + wmoEmoji(code, isDay) + '</span>' +
+          '<span class="ovc-wx-hl">' +
+            (hi !== null ? '<span class="hi">' + esc(t('high')) + ' ' + hi + '°</span>' : '') +
+            (lo !== null ? '<span class="lo">' + esc(t('low')) + ' ' + lo + '°</span>' : '') +
+          '</span>' +
+        '</span>' +
+      '</span>';
+    $('#ovCardWeather').setAttribute('aria-label', t('weatherTitle') + ': ' + place + ' ' + temp + '°, ' + desc + ' — ' + t('detailSee'));
+  }
+
+  function renderOvFortune() {
+    var el = $('#ovFortune'); if (!el) return;
+    var item = fortuneItem();
+    var dateKey = F.dateKeyOf(new Date());
+    var r = F.compute(dateKey, S.kind, item.id);
+    var g = F.grade(r.total);
+    var info = S.kind === 'zodiac' ? F.ZODIAC_INFO[item.id] : F.ANIMAL_INFO[item.id];
+    var R = 26, C = 2 * Math.PI * R;
+    var off = C * (1 - r.total / 100);
+    var ring = '<svg viewBox="0 0 64 64" width="64" height="64" aria-hidden="true">' +
+      '<defs><linearGradient id="ovFxGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#22c58b"/><stop offset="1" stop-color="#f2c14e"/></linearGradient></defs>' +
+      '<circle cx="32" cy="32" r="' + R + '" fill="none" stroke="rgba(255,255,255,.10)" stroke-width="6"/>' +
+      '<circle cx="32" cy="32" r="' + R + '" fill="none" stroke="url(#ovFxGrad)" stroke-width="6" stroke-linecap="round" stroke-dasharray="' + C.toFixed(1) + '" stroke-dashoffset="' + off.toFixed(1) + '"/>' +
+      '</svg>';
+    el.innerHTML = ovHead('✦', t('fortuneTitle'), t('detailSee'), 'gold') +
+      '<span class="ovc-fx">' +
+        '<span class="ov-ring" role="img" aria-label="' + esc(t('total') + ' ' + r.total) + '">' + ring + '<span class="ov-ring-num">' + r.total + '</span></span>' +
+        '<span class="ovc-fx-main">' +
+          '<span class="ovc-fx-sign">' + item.emoji + ' ' + esc(nm(item.name)) + '<span class="ovc-grade">' + esc(nm(g.label)) + '</span></span>' +
+          '<span class="ovc-fx-line">' + esc(nm(info)) + '</span>' +
+          '<span class="ovc-fx-meta">' + esc(t('money')) + ' ' + r.money + ' · ' + esc(t('love')) + ' ' + r.love + ' · ' + esc(t('health')) + ' ' + r.health + '</span>' +
+        '</span>' +
+      '</span>';
+    $('#ovCardFortune').setAttribute('aria-label', t('fortuneTitle') + ': ' + nm(item.name) + ' ' + r.total + ' — ' + t('detailSee'));
+  }
+
+  function renderOvIndices() {
+    var el = $('#ovIndices'); if (!el) return;
+    var headBase = '<span class="ovc-head"><span class="ovc-ico" aria-hidden="true">📈</span><span class="ovc-label">' + esc(t('ovIndicesLabel')) + '</span>';
+    var items = mergedIndices();
+    if (!items.length) {
+      var msg = S.snapshotErr ? t('indicesFailShort') : t('loading');
+      el.innerHTML = headBase + '<span class="ovc-more">' + esc(t('detailSee')) + ' <span aria-hidden="true">›</span></span></span>' +
+        '<span class="ovc-empty">' + esc(msg) + '</span>';
+      $('#ovCardIndices').setAttribute('aria-label', t('ovIndicesLabel') + ' — ' + t('detailSee'));
+      return;
+    }
+    var st = indicesStatus(items);
+    var picked = [];
+    OV_INDEX_KEYS.forEach(function (k) {
+      for (var i = 0; i < items.length; i++) if (items[i].key === k) { picked.push(items[i]); break; }
+    });
+    items.forEach(function (it) { if (picked.length < 4 && picked.indexOf(it) < 0) picked.push(it); });
+    picked = picked.slice(0, 4);
+    var cells = picked.map(function (it) {
+      var pct = it.changePct;
+      var dir = pct > 0.0001 ? 1 : (pct < -0.0001 ? -1 : 0);
+      var cls = dir > 0 ? 'up' : (dir < 0 ? 'down' : 'flat');
+      var arrow = dir > 0 ? '▲' : (dir < 0 ? '▼' : '–');
+      var sign = dir > 0 ? '+' : '';
+      var nameObj = INDEX_NAME[it.key] || { ko: it.name, en: it.name };
+      return '<span class="ovc-idx">' +
+        '<span class="ovc-idx-name"><span class="cc">' + esc(it.cc || '') + '</span>' + esc(nm(nameObj)) + '</span>' +
+        '<span class="ovc-idx-row"><span class="ovc-idx-val">' + fmtNum(it.price) + '</span>' +
+          '<span class="chg ' + cls + '">' + arrow + ' ' + sign + Math.abs(pct).toFixed(2) + '%</span></span>' +
+      '</span>';
+    }).join('');
+    el.innerHTML = headBase + '<span class="ovc-more">' + esc(t('seeAll', { n: items.length })) + ' <span aria-hidden="true">›</span></span></span>' +
+      '<span class="ovc-idx-grid">' + cells + '</span>' +
+      '<span class="ovc-foot"><span class="' + st.cls + '">' + esc(st.text) + '</span></span>';
+    $('#ovCardIndices').setAttribute('aria-label', t('ovIndicesLabel') + ' — ' + t('seeAll', { n: items.length }));
+  }
+
   // ───────────────────────── language menu ─────────────────────────
   function closeLangMenu() {
     var m = $('#langMenu'); var b = $('#langBtn');
@@ -536,16 +725,25 @@
     LS.set('mp_lang', lang);
     applyI18n();
     renderFortuneChips(); renderFortune();
-    if (S.weather) renderWeather(); else if (S.weatherAt === 0 && $('#weatherBody').querySelector('.error-box')) renderWeatherError();
+    if (S.weather) renderWeather();
+    else if (S.weatherErr) renderWeatherError();
+    else renderOvWeather();
     renderIndices();
     closeLangMenu();
+    requestAnimationFrame(centerActiveChip);
   }
 
   // ───────────────────────── events ─────────────────────────
   function bindEvents() {
     document.addEventListener('click', function (e) {
       var tabBtn = e.target.closest('.tab-btn');
-      if (tabBtn) { setTab(tabBtn.getAttribute('data-tab')); return; }
+      if (tabBtn) { go(tabBtn.getAttribute('data-tab')); return; }
+
+      var openCard = e.target.closest('[data-open]');
+      if (openCard) { go(openCard.getAttribute('data-open')); return; }
+
+      var homeBtn = e.target.closest('[data-action="home"]');
+      if (homeBtn) { go('overview'); return; }
 
       var langOpt = e.target.closest('#langMenu [data-lang]');
       if (langOpt) { setLang(langOpt.getAttribute('data-lang')); return; }
@@ -561,7 +759,7 @@
       if (!e.target.closest('.lang-wrap')) closeLangMenu();
 
       var act = e.target.closest('[data-action]');
-      if (act && act.getAttribute('data-action') === 'retry-weather') { S.weather = null; loadWeather(); return; }
+      if (act && act.getAttribute('data-action') === 'retry-weather') { S.weather = null; S.weatherErr = false; loadWeather(); return; }
 
       var chip = e.target.closest('.chip');
       if (chip) {
@@ -583,14 +781,22 @@
       }
     });
 
-    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeLangMenu(); });
+    document.addEventListener('keydown', function (e) {
+      if (e.key !== 'Escape') return;
+      var m = $('#langMenu');
+      if (m && !m.hidden) { closeLangMenu(); return; }
+      if (S.route !== 'overview') go('overview');
+    });
+
+    window.addEventListener('popstate', function () { applyRoute(cleanRoute(location.hash), false); });
+    window.addEventListener('hashchange', function () { applyRoute(cleanRoute(location.hash), false); });
 
     $('#citySelect').addEventListener('change', function (e) {
       var v = e.target.value;
-      if (v === 'geo') { if (S.customLoc) { S.weather = null; loadWeather(); syncNativeCity(); } return; }
+      if (v === 'geo') { if (S.customLoc) { S.weather = null; S.weatherErr = false; loadWeather(); syncNativeCity(); } return; }
       S.customLoc = null; LS.set('mp_geo', null);
       S.cityId = v; LS.set('mp_city', v);
-      S.weather = null; loadWeather(); syncNativeCity();
+      S.weather = null; S.weatherErr = false; loadWeather(); syncNativeCity();
     });
 
     $('#geoBtn').addEventListener('click', function () {
@@ -600,7 +806,7 @@
         S.customLoc = { lat: +p.coords.latitude.toFixed(4), lon: +p.coords.longitude.toFixed(4) };
         LS.set('mp_geo', S.customLoc);
         buildCitySelect();
-        S.weather = null; loadWeather(); syncNativeCity();
+        S.weather = null; S.weatherErr = false; loadWeather(); syncNativeCity();
       }, function () {
         pill.textContent = t('locDenied');
       }, { enableHighAccuracy: false, timeout: 8000, maximumAge: 600000 });
@@ -638,10 +844,19 @@
     bindEvents();
     renderFortuneChips();
     renderFortune();
+    renderOvWeather();
+    renderOvIndices();
     syncNativeCity();
-    var qt = '';
-    try { qt = new URLSearchParams(location.search).get('tab') || ''; } catch (e) {}
-    setTabInitial(qt === 'fortune' || qt === 'indices' ? qt : 'weather');
+
+    var startRoute = initialRoute();
+    // Normalize legacy ./?tab=weather links (old shortcuts) to ./#weather
+    var hasTabParam = false;
+    try { hasTabParam = new URLSearchParams(location.search).has('tab'); } catch (e) {}
+    if (hasTabParam || (location.hash && location.hash !== hashFor(startRoute))) {
+      try { history.replaceState({ route: startRoute }, '', location.pathname + hashFor(startRoute)); } catch (e) {}
+    }
+    applyRoute(startRoute, true);
+
     await loadWeather();
     await loadSnapshot();
     if (S.liveCfg && S.liveCfg.key) fetchLive();
@@ -650,12 +865,6 @@
       if (document.visibilityState === 'visible' && Date.now() - S.weatherAt > 10 * 60 * 1000) loadWeather();
     });
     registerSW();
-  }
-
-  function setTabInitial(tab) {
-    S.tab = tab;
-    $$('.tab-btn').forEach(function (b) { b.classList.toggle('active', b.getAttribute('data-tab') === tab); });
-    $$('.panel').forEach(function (p) { p.classList.toggle('active', p.getAttribute('data-panel') === tab); });
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
