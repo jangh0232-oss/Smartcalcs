@@ -3,7 +3,7 @@
  * v7: 세로 여백 균등 배분 — 상단 여백·카드 간격·안내문 위 여백을 같게 나누고, 안내문·평가 위젯은 화면 맨 밑까지
  * v8: 쇼핑 입력줄을 밝은 하늘색 2px 테두리 상자(.shop-box) 하나로 묶고 → 버튼을 그 안 오른쪽 끝에 넣음 + 인기 검색어를 ../data/shop_keywords.json(매일 05:30 갱신)에서 읽어 kr 칩에 반영
  * 뉴스·지수 JSON 은 ../today/data/ 의 공용 데이터를 그대로 읽는다(네트워크 우선 → 실패 시 캐시). */
-var CACHE = 'today-portal-v8';
+var CACHE = 'today-portal-v9';
 var SHELL = [
   './', './index.html', './manifest.json',
   './css/portal.css',

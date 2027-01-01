@@ -4,7 +4,8 @@
  *  - 검색·쇼핑은 결과를 앱에 싣지 않고, 검색어만 지역별 검색·쇼핑 페이지로 넘긴다(저작권 걱정 없음).
  *  - 뉴스 제목·원문 링크만 표시(본문 없음). 데이터는 ../today/data/news.json · indices.json 재사용.
  *  - 기기 언어·지역(나라)을 자동 감지하고, 상단 지역/언어 버튼으로 직접 바꿀 수 있다.
- *    10개 지역(한국·미국·영국·일본·인도·독일·프랑스·스페인·중국·러시아) × 9개 언어(ko en es ja zh fr de ru hi).
+ *    16개 지역(한국·미국·영국·일본·인도·독일·프랑스·스페인·중국·러시아 + 인도네시아·말레이시아·태국·베트남·미얀마·필리핀) × 15개 언어(ko en es ja zh fr de ru hi id ms th vi my fil).
+ *    v9: 기기 지역·시간대 자동 감지, 지역별 현지 쇼핑몰(Shopee·Tokopedia·Lazada·Daraz) 연결.
  *  - 쇼핑은 나라별로 가장 유명한 한 곳(한국 쿠팡 · 미국 Amazon.com · 일본 Amazon.co.jp · 인도 Amazon.in
  *    · 독일 Amazon.de · 프랑스 Amazon.fr · 영국 Amazon.co.uk · 스페인 Amazon.es · 중국 타오바오 · 러시아 Ozon)이
  *    기본이고, 보조 선택지로 Google 쇼핑을 둔다. 제휴(어필리에이트) 코드는 아래 AFFILIATE 상수 한 곳에만 채우면 된다.
@@ -18,13 +19,14 @@
   var $ = function (s, r) { return (r || document).querySelector(s); };
   var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
 
-  var LANGS = ['ko', 'en', 'es', 'ja', 'zh', 'fr', 'de', 'ru', 'hi'];
-  var LOCALE = { ko: 'ko-KR', en: 'en-US', es: 'es-ES', ja: 'ja-JP', zh: 'zh-CN', fr: 'fr-FR', de: 'de-DE', ru: 'ru-RU', hi: 'hi-IN' };
-  var HTML_LANG = { ko: 'ko', en: 'en', es: 'es', ja: 'ja', zh: 'zh-CN', fr: 'fr', de: 'de', ru: 'ru', hi: 'hi' };
-  var LANG_NAME = { ko: '한국어', en: 'English', es: 'Español', ja: '日本語', zh: '中文', fr: 'Français', de: 'Deutsch', ru: 'Русский', hi: 'हिन्दी' };
+  var LANGS = ['ko', 'en', 'es', 'ja', 'zh', 'fr', 'de', 'ru', 'hi', 'id', 'ms', 'th', 'vi', 'my', 'fil'];
+  var LOCALE = { ko: 'ko-KR', en: 'en-US', es: 'es-ES', ja: 'ja-JP', zh: 'zh-CN', fr: 'fr-FR', de: 'de-DE', ru: 'ru-RU', hi: 'hi-IN', id: 'id-ID', ms: 'ms-MY', th: 'th-TH', vi: 'vi-VN', my: 'my-MM', fil: 'fil-PH' };
+  var HTML_LANG = { ko: 'ko', en: 'en', es: 'es', ja: 'ja', zh: 'zh-CN', fr: 'fr', de: 'de', ru: 'ru', hi: 'hi', id: 'id', ms: 'ms', th: 'th', vi: 'vi', my: 'my', fil: 'fil' };
+  var LANG_NAME = { ko: '한국어', en: 'English', es: 'Español', ja: '日本語', zh: '中文', fr: 'Français', de: 'Deutsch', ru: 'Русский', hi: 'हिन्दी', id: 'Bahasa Indonesia', ms: 'Bahasa Melayu', th: 'ไทย', vi: 'Tiếng Việt', my: 'မြန်မာ', fil: 'Filipino' };
+  var LEGACY_LANG = { 'in': 'id', tl: 'fil', bur: 'my' };
 
   /* ───────────────────────── 💰 제휴(어필리에이트) 자리 ─────────────────────────
-   * 한국 쿠팡파트너스(AF48049811)와 미국 아마존 어소시에이트(daysnap0c-20) 코드가 들어 있습니다.
+   * 한국 쿠팡파트너스(AF8049811)와 미국 아마존 어소시에이트(daysnap0c-20) 코드가 들어 있습니다.
    * 아래 값만 바꾸면 모든 쇼핑 링크에 자동으로 붙습니다.
    *  - coupangPartnersCode: 쿠팡파트너스 추적 코드 (예: 'AF1234567') → 쿠팡 링크에 &lptag=<코드>
    *  - amazonAssociateTag: 아마존 어소시에이트 태그 (예: 'todaylook-20') → amazonTagHosts 에 적은 도메인 링크에만 &tag=<태그>
@@ -33,7 +35,7 @@
    * Google 쇼핑은 제휴 프로그램이 따로 없어 일반 링크로 둔다.
    */
   var AFFILIATE = {
-    coupangPartnersCode: 'AF48049811',
+    coupangPartnersCode: 'AF8049811',
     amazonAssociateTag: 'daysnap0c-20',
     amazonTagHosts: ['www.amazon.com']
   };
@@ -61,7 +63,22 @@
     amazonES:      { name: { ko: 'Amazon.es', en: 'Amazon.es' }, badge: '🛒', cls: 'b-amazon', url: function (q) { return 'https://www.amazon.es/s?k=' + u(q) + affAmazon('www.amazon.es'); } },
     amazonUK:      { name: { ko: 'Amazon.co.uk', en: 'Amazon.co.uk' }, badge: '🛒', cls: 'b-amazon', url: function (q) { return 'https://www.amazon.co.uk/s?k=' + u(q) + affAmazon('www.amazon.co.uk'); } },
     taobao:        { name: { ko: '타오바오', en: 'Taobao', ja: 'タオバオ', zh: '淘宝', ru: 'Taobao' }, badge: '🛒', cls: 'b-taobao', url: function (q) { return 'https://s.taobao.com/search?q=' + u(q); } },
-    ozon:          { name: { ko: 'Ozon', en: 'Ozon' }, badge: '🛒', cls: 'b-ozon', url: function (q) { return 'https://www.ozon.ru/search/?text=' + u(q); } }
+    ozon:          { name: { ko: 'Ozon', en: 'Ozon' }, badge: '🛒', cls: 'b-ozon', url: function (q) { return 'https://www.ozon.ru/search/?text=' + u(q); } },
+    // ── v9: 동남아·필리핀 현지 대표 쇼핑몰 (제휴 코드 없음 → 일반 링크) ──
+    shopeeID:      { name: { ko: 'Shopee Indonesia', en: 'Shopee Indonesia' }, badge: '🛒', cls: 'b-shopee', url: function (q) { return 'https://shopee.co.id/search?keyword=' + u(q); } },
+    tokopedia:     { name: { ko: 'Tokopedia', en: 'Tokopedia' }, badge: '🛒', cls: 'b-tokopedia', url: function (q) { return 'https://www.tokopedia.com/search?q=' + u(q); } },
+    lazadaID:      { name: { ko: 'Lazada Indonesia', en: 'Lazada Indonesia' }, badge: '🛒', cls: 'b-lazada', url: function (q) { return 'https://www.lazada.co.id/catalog/?q=' + u(q); } },
+    shopeeMY:      { name: { ko: 'Shopee Malaysia', en: 'Shopee Malaysia' }, badge: '🛒', cls: 'b-shopee', url: function (q) { return 'https://shopee.com.my/search?keyword=' + u(q); } },
+    lazadaMY:      { name: { ko: 'Lazada Malaysia', en: 'Lazada Malaysia' }, badge: '🛒', cls: 'b-lazada', url: function (q) { return 'https://www.lazada.com.my/catalog/?q=' + u(q); } },
+    shopeeTH:      { name: { ko: 'Shopee Thailand', en: 'Shopee Thailand' }, badge: '🛒', cls: 'b-shopee', url: function (q) { return 'https://shopee.co.th/search?keyword=' + u(q); } },
+    lazadaTH:      { name: { ko: 'Lazada Thailand', en: 'Lazada Thailand' }, badge: '🛒', cls: 'b-lazada', url: function (q) { return 'https://www.lazada.co.th/catalog/?q=' + u(q); } },
+    shopeeVN:      { name: { ko: 'Shopee Việt Nam', en: 'Shopee Vietnam' }, badge: '🛒', cls: 'b-shopee', url: function (q) { return 'https://shopee.vn/search?keyword=' + u(q); } },
+    lazadaVN:      { name: { ko: 'Lazada Việt Nam', en: 'Lazada Vietnam' }, badge: '🛒', cls: 'b-lazada', url: function (q) { return 'https://www.lazada.vn/catalog/?q=' + u(q); } },
+    tikiVN:        { name: { ko: 'Tiki', en: 'Tiki' }, badge: '🛒', cls: 'b-tiki', url: function (q) { return 'https://tiki.vn/search?q=' + u(q); } },
+    shopeeMM:      { name: { ko: 'Shopee Myanmar', en: 'Shopee Myanmar' }, badge: '🛒', cls: 'b-shopee', url: function (q) { return 'https://shopee.com.mm/search?keyword=' + u(q); } },
+    darazMM:       { name: { ko: 'Daraz Myanmar', en: 'Daraz Myanmar' }, badge: '🛒', cls: 'b-daraz', url: function (q) { return 'https://www.daraz.com.mm/catalog/?q=' + u(q); } },
+    shopeePH:      { name: { ko: 'Shopee Philippines', en: 'Shopee Philippines' }, badge: '🛒', cls: 'b-shopee', url: function (q) { return 'https://shopee.ph/search?keyword=' + u(q); } },
+    lazadaPH:      { name: { ko: 'Lazada Philippines', en: 'Lazada Philippines' }, badge: '🛒', cls: 'b-lazada', url: function (q) { return 'https://www.lazada.com.ph/catalog/?q=' + u(q); } }
   };
   function destName(key) {
     var d = DEST[key];
@@ -101,12 +118,31 @@
           keywords: ['auriculares inalámbricos', 'freidora de aire', 'batería externa', 'esterilla de yoga'] },
     ru: { flag: '🇷🇺', native: 'Россия', cc: 'RU', langs: ['ru', 'en'], lang: 'ru', city: 'moscow',
           indices: ['STOXX50E', 'DAX', 'FTSE', 'SP500'], engines: ['yandex', 'google'], shop: 'ozon', shopAlt: 'googleShopping',
-          keywords: ['беспроводные наушники', 'аэрогриль', 'пауэрбанк', 'коврик для йоги'] }
+          keywords: ['беспроводные наушники', 'аэрогриль', 'пауэрбанк', 'коврик для йоги'] },
+    // ── v9: 동남아 6개 지역 ──
+    id: { flag: '🇮🇩', native: 'Indonesia', cc: 'ID', langs: ['id', 'en'], lang: 'id', city: 'jakarta',
+          indices: ['IDX', 'SP500', 'NIKKEI', 'HANGSENG'], engines: ['google'], shop: 'shopeeID', shopAlt: 'tokopedia',
+          keywords: ['earphone bluetooth', 'rice cooker', 'power bank', 'sepatu lari'] },
+    my: { flag: '🇲🇾', native: 'Malaysia', cc: 'MY', langs: ['ms', 'en'], lang: 'ms', city: 'kualalumpur',
+          indices: ['KLCI', 'SP500', 'NIKKEI', 'HANGSENG'], engines: ['google'], shop: 'shopeeMY', shopAlt: 'lazadaMY',
+          keywords: ['fon telinga', 'periuk elektrik', 'power bank', 'kasut sukan'] },
+    th: { flag: '🇹🇭', native: 'ประเทศไทย', cc: 'TH', langs: ['th', 'en'], lang: 'th', city: 'bangkok',
+          indices: ['SET', 'SP500', 'NIKKEI', 'HANGSENG'], engines: ['google'], shop: 'shopeeTH', shopAlt: 'lazadaTH',
+          keywords: ['หูฟังบลูทูธ', 'หม้อทอดไร้น้ำมัน', 'พาวเวอร์แบงก์', 'รองเท้าวิ่ง'] },
+    vi: { flag: '🇻🇳', native: 'Việt Nam', cc: 'VN', langs: ['vi', 'en'], lang: 'vi', city: 'hanoi',
+          indices: ['VNINDEX', 'SP500', 'NIKKEI', 'HANGSENG'], engines: ['google'], shop: 'shopeeVN', shopAlt: 'lazadaVN',
+          keywords: ['tai nghe bluetooth', 'nồi chiên không dầu', 'sạc dự phòng', 'giày chạy bộ'] },
+    mm: { flag: '🇲🇲', native: 'မြန်မာ', cc: 'MM', langs: ['my', 'en'], lang: 'my', city: 'yangon',
+          indices: ['NIKKEI', 'SET', 'SP500', 'HANGSENG'], engines: ['google'], shop: 'shopeeMM', shopAlt: 'darazMM',
+          keywords: ['နားကြပ်', 'ပါဝါဘန့်', 'ဖုန်းအာမခံ', 'အဝတ်အစား'] },
+    ph: { flag: '🇵🇭', native: 'Pilipinas', cc: 'PH', langs: ['fil', 'en'], lang: 'fil', city: 'manila',
+          indices: ['PSEI', 'SP500', 'NIKKEI', 'HANGSENG'], engines: ['google'], shop: 'shopeePH', shopAlt: 'lazadaPH',
+          keywords: ['wireless earbuds', 'air fryer', 'power bank', 'yoga mat'] }
   };
-  var REGION_ORDER = ['kr', 'us', 'jp', 'cn', 'in', 'uk', 'de', 'fr', 'es', 'ru'];
-  var LANG_REGION = { ko: 'kr', en: 'us', es: 'es', ja: 'jp', zh: 'cn', fr: 'fr', de: 'de', ru: 'ru', hi: 'in' };
+  var REGION_ORDER = ['kr', 'us', 'jp', 'cn', 'in', 'uk', 'de', 'fr', 'es', 'ru', 'id', 'my', 'th', 'vi', 'mm', 'ph'];
+  var LANG_REGION = { ko: 'kr', en: 'us', es: 'es', ja: 'jp', zh: 'cn', fr: 'fr', de: 'de', ru: 'ru', hi: 'in', id: 'id', ms: 'my', th: 'th', vi: 'vi', my: 'mm', fil: 'ph' };
   var SUBREGION = {
-    en: { us: 'us', gb: 'uk', uk: 'uk', in: 'in', au: 'us', ca: 'us', nz: 'us', ie: 'uk', za: 'uk', sg: 'us' },
+    en: { us: 'us', gb: 'uk', uk: 'uk', in: 'in', au: 'us', ca: 'us', nz: 'us', ie: 'uk', za: 'uk', sg: 'us', ph: 'ph', my: 'my' },
     ko: { kr: 'kr' },
     ja: { jp: 'jp' },
     zh: { cn: 'cn', tw: 'cn', hk: 'cn', sg: 'cn' },
@@ -114,23 +150,35 @@
     de: { de: 'de', at: 'de', ch: 'de' },
     fr: { fr: 'fr', be: 'fr', ca: 'fr', ch: 'fr' },
     es: { es: 'es', mx: 'es', ar: 'es', co: 'es', cl: 'es', pe: 'es', us: 'us' },
-    ru: { ru: 'ru', by: 'ru', kz: 'ru' }
+    ru: { ru: 'ru', by: 'ru', kz: 'ru' },
+    id: { id: 'id' },
+    ms: { ms: 'my', bn: 'my' },
+    th: { th: 'th' },
+    vi: { vi: 'vi' },
+    my: { mm: 'mm' },
+    fil: { ph: 'ph' }
   };
 
-  function c(id, lat, lon, n) { return { id: id, lat: lat, lon: lon, names: { ko: n[0], en: n[1], es: n[2], ja: n[3], zh: n[4], fr: n[5], de: n[6], ru: n[7], hi: n[8] } }; }
+  function c(id, lat, lon, n) { var o = {}; var L = ["ko", "en", "es", "ja", "zh", "fr", "de", "ru", "hi", "id", "ms", "th", "vi", "my", "fil"]; for (var i = 0; i < L.length; i++) if (n[i] !== undefined) o[L[i]] = n[i]; return { id: id, lat: lat, lon: lon, names: o }; }
   var CITIES = [
-    c('goyang', 37.6584, 126.7700, ['고양 일산', 'Goyang Ilsan', 'Goyang Ilsan', '高陽イルサン', '高阳一山', 'Goyang Ilsan', 'Goyang Ilsan', 'Коян Ильсан', 'गोयांग इल्सान']),
-    c('seoul', 37.5665, 126.9780, ['서울', 'Seoul', 'Seúl', 'ソウル', '首尔', 'Séoul', 'Seoul', 'Сеул', 'सियोल']),
-    c('busan', 35.1796, 129.0756, ['부산', 'Busan', 'Busán', '釜山', '釜山', 'Pusan', 'Busan', 'Пусан', 'बुसान']),
-    c('tokyo', 35.6762, 139.6503, ['도쿄', 'Tokyo', 'Tokio', '東京', '东京', 'Tokyo', 'Tokio', 'Токио', 'टोक्यो']),
-    c('newyork', 40.7128, -74.0060, ['뉴욕', 'New York', 'Nueva York', 'ニューヨーク', '纽约', 'New York', 'New York', 'Нью-Йорк', 'न्यूयॉर्क']),
-    c('london', 51.5072, -0.1276, ['런던', 'London', 'Londres', 'ロンドン', '伦敦', 'Londres', 'London', 'Лондон', 'लंदन']),
-    c('paris', 48.8566, 2.3522, ['파리', 'Paris', 'París', 'パリ', '巴黎', 'Paris', 'Paris', 'Париж', 'पेरिस']),
-    c('beijing', 39.9042, 116.4074, ['베이징', 'Beijing', 'Pekín', '北京', '北京', 'Pékin', 'Peking', 'Пекин', 'बीजिंग']),
-    c('newdelhi', 28.6139, 77.2090, ['뉴델리', 'New Delhi', 'Nueva Delhi', 'ニューデリー', '新德里', 'New Delhi', 'Neu-Delhi', 'Нью-Дели', 'नई दिल्ली']),
-    c('berlin', 52.5200, 13.4050, ['베를린', 'Berlin', 'Berlín', 'ベルリン', '柏林', 'Berlin', 'Berlin', 'Берлин', 'बर्लिन']),
-    c('madrid', 40.4168, -3.7038, ['마드리드', 'Madrid', 'Madrid', 'マドリード', '马德里', 'Madrid', 'Madrid', 'Мадрид', 'मैड्रिड']),
-    c('moscow', 55.7558, 37.6173, ['모스크바', 'Moscow', 'Moscú', 'モスクワ', '莫斯科', 'Moscou', 'Moskau', 'Москва', 'मॉस्को'])
+    c('goyang', 37.6584, 126.7700, ["고양 일산", "Goyang Ilsan", "Goyang Ilsan", "高陽イルサン", "高阳一山", "Goyang Ilsan", "Goyang Ilsan", "Коян Ильсан", "गोयांग इल्सान", "Goyang Ilsan", "Goyang Ilsan", "โกยาง อิลซาน", "Goyang Ilsan", "ဂိုယန်း အီလ်ဆန်", "Goyang Ilsan"]),
+    c('seoul', 37.5665, 126.9780, ["서울", "Seoul", "Seúl", "ソウル", "首尔", "Séoul", "Seoul", "Сеул", "सियोल", "Seoul", "Seoul", "โซล", "Seoul", "ဆိုးလ်", "Seoul"]),
+    c('busan', 35.1796, 129.0756, ["부산", "Busan", "Busán", "釜山", "釜山", "Pusan", "Busan", "Пусан", "बुसान", "Busan", "Busan", "ปูซาน", "Busan", "ဘူဆန်း", "Busan"]),
+    c('tokyo', 35.6762, 139.6503, ["도쿄", "Tokyo", "Tokio", "東京", "东京", "Tokyo", "Tokio", "Токио", "टोक्यो", "Tokyo", "Tokyo", "โตเกียว", "Tokyo", "တိုကျို", "Tokyo"]),
+    c('newyork', 40.7128, -74.0060, ["뉴욕", "New York", "Nueva York", "ニューヨーク", "纽约", "New York", "New York", "Нью-Йорк", "न्यूयॉर्क", "New York", "New York", "นิวยอร์ก", "New York", "နယူးယောက်", "New York"]),
+    c('london', 51.5072, -0.1276, ["런던", "London", "Londres", "ロンドン", "伦敦", "Londres", "London", "Лондон", "लंदन", "London", "London", "ลอนดอน", "London", "လန်ဒန်", "London"]),
+    c('paris', 48.8566, 2.3522, ["파리", "Paris", "París", "パリ", "巴黎", "Paris", "Paris", "Париж", "पेरिस", "Paris", "Paris", "ปารีส", "Paris", "ပါရီ", "Paris"]),
+    c('beijing', 39.9042, 116.4074, ["베이징", "Beijing", "Pekín", "北京", "北京", "Pékin", "Peking", "Пекин", "बीजिंग", "Beijing", "Beijing", "ปักกิ่ง", "Bắc Kinh", "ပေကျင်း", "Beijing"]),
+    c('newdelhi', 28.6139, 77.2090, ["뉴델리", "New Delhi", "Nueva Delhi", "ニューデリー", "新德里", "New Delhi", "Neu-Delhi", "Нью-Дели", "नई दिल्ली", "New Delhi", "New Delhi", "นิวเดลี", "New Delhi", "နယူးဒေလီ", "New Delhi"]),
+    c('berlin', 52.5200, 13.4050, ["베를린", "Berlin", "Berlín", "ベルリン", "柏林", "Berlin", "Berlin", "Берлин", "बर्लिन", "Berlin", "Berlin", "เบอร์ลิน", "Berlin", "ဘာလင်", "Berlin"]),
+    c('madrid', 40.4168, -3.7038, ["마드리드", "Madrid", "Madrid", "マドリード", "马德里", "Madrid", "Madrid", "Мадрид", "मैड्रिड", "Madrid", "Madrid", "มาดริด", "Madrid", "မက်ဒရစ်", "Madrid"]),
+    c('moscow', 55.7558, 37.6173, ["모스크바", "Moscow", "Moscú", "モスクワ", "莫斯科", "Moscou", "Moskau", "Москва", "मॉस्को", "Moskow", "Moscow", "มอสโก", "Moskva", "မော်စကို", "Moscow"]),
+    c('jakarta', -6.2088, 106.8456, ["자카르타", "Jakarta", "Yakarta", "ジャカルタ", "雅加达", "Jakarta", "Jakarta", "Джакарта", "जकार्ता", "Jakarta", "Jakarta", "จาการ์ตา", "Jakarta", "ဂျကာတာ", "Jakarta"]),
+    c('kualalumpur', 3.139, 101.6869, ["쿠알라룸푸르", "Kuala Lumpur", "Kuala Lumpur", "クアラルンプール", "吉隆坡", "Kuala Lumpur", "Kuala Lumpur", "Куала-Лумпур", "कुआलालंपुर", "Kuala Lumpur", "Kuala Lumpur", "กัวลาลัมเปอร์", "Kuala Lumpur", "ကွာလာလမ်ပူ", "Kuala Lumpur"]),
+    c('bangkok', 13.7563, 100.5018, ["방콕", "Bangkok", "Bangkok", "バンコク", "曼谷", "Bangkok", "Bangkok", "Бангкок", "बैंकॉक", "Bangkok", "Bangkok", "กรุงเทพฯ", "Bangkok", "ဘန်ကောက်", "Bangkok"]),
+    c('hanoi', 21.0278, 105.8342, ["하노이", "Hanoi", "Hanói", "ハノイ", "河内", "Hanoï", "Hanoi", "Ханой", "हनोई", "Hanoi", "Hanoi", "ฮานอย", "Hà Nội", "ဟနွိုင်း", "Hanoi"]),
+    c('yangon', 16.8409, 96.1735, ["양곤", "Yangon", "Yangón", "ヤンゴン", "仰光", "Rangoun", "Yangon", "Янгон", "यांगून", "Yangon", "Yangon", "ย่างกุ้ง", "Yangon", "ရန်ကုန်", "Yangon"]),
+    c('manila', 14.5995, 120.9842, ["마닐라", "Manila", "Manila", "マニラ", "马尼拉", "Manille", "Manila", "Манила", "मनीला", "Manila", "Manila", "มะนิลา", "Manila", "မနီလာ", "Maynila"])
   ];
 
   var INDEX_NAME = {
@@ -148,7 +196,12 @@
     CAC: { ko: 'CAC 40', en: 'CAC 40', zh: '法国CAC40' },
     IBEX: { ko: 'IBEX 35', en: 'IBEX 35' },
     STOXX50E: { ko: '유로스톡스 50', en: 'Euro Stoxx 50', ja: 'ユーロ・ストックス50', zh: '欧洲斯托克50', hi: 'यूरो स्टॉक्स 50' },
-    SHANGHAI: { ko: '상하이종합', en: 'Shanghai Composite', ja: '上海総合', zh: '上证指数' }
+    SHANGHAI: { ko: '상하이종합', en: 'Shanghai Composite', ja: '上海総合', zh: '上证指数' },
+    IDX: { ko: '인도네시아 IDX 종합', en: 'IDX Composite', id: 'IHSG', ja: 'IDX総合', zh: '印尼IDX综合', hi: 'IDX कंपोज़िट', th: 'IDX คอมโพสิต' },
+    KLCI: { ko: '말레이시아 KLCI', en: 'FTSE Bursa Malaysia KLCI', ms: 'FTSE Bursa Malaysia KLCI', zh: '马来西亚KLCI' },
+    SET: { ko: '태국 SET', en: 'SET Index', th: 'ดัชนี SET', vi: 'Chỉ số SET', zh: '泰国SET' },
+    VNINDEX: { ko: '베트남 VN-Index', en: 'VN-Index', vi: 'VN-Index', zh: '越南VN指数' },
+    PSEI: { ko: '필리핀 PSEi', en: 'PSEi', fil: 'PSEi', zh: '菲律宾PSEi' }
   };
 
   var LS = {
@@ -163,12 +216,19 @@
     for (var i = 0; i < list.length; i++) {
       var parts = String(list[i] || '').toLowerCase().replace('_', '-').split('-');
       var lang = parts[0];
+      lang = LEGACY_LANG[lang] || lang;
       if (LANGS.indexOf(lang) < 0) continue;
       var sub = parts[1] || '';
       var reg = (SUBREGION[lang] && SUBREGION[lang][sub]) || LANG_REGION[lang] || 'us';
       if (!REGIONS[reg]) reg = 'us';
       return { lang: lang, region: reg };
     }
+    // 기기 시간대(Intl)로 지역 추정 — 예: 아랍어를 못 읽는 기기라도 Asia/Jakarta 시간대면 인도네시아 판.
+    try {
+      var tzMap = { 'Asia/Jakarta': 'id', 'Asia/Makassar': 'id', 'Asia/Jayapura': 'id', 'Asia/Kuala_Lumpur': 'my', 'Asia/Kuching': 'my', 'Asia/Bangkok': 'th', 'Asia/Ho_Chi_Minh': 'vi', 'Asia/Saigon': 'vi', 'Asia/Yangon': 'mm', 'Asia/Rangoon': 'mm', 'Asia/Manila': 'ph' };
+      var tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
+      if (tz && tzMap[tz] && REGIONS[tzMap[tz]]) return { lang: REGIONS[tzMap[tz]].lang, region: tzMap[tz] };
+    } catch (e) {}
     return { lang: 'en', region: 'us' };
   }
 
@@ -211,7 +271,7 @@
     if (vars) s = String(s).replace(/\{(\w+)\}/g, function (m, x) { return vars[x] !== undefined ? vars[x] : m; });
     return s;
   }
-  function nm(obj) { return obj ? (obj[S.lang] || obj.ko || obj.en || '') : ''; }
+  function nm(obj) { return obj ? (obj[S.lang] || obj.en || obj.ko || '') : ''; }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (ch) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch]; }); }
   function flagOf(cc) {
     if (cc === 'EU') return '🇪🇺';
@@ -238,6 +298,7 @@
   /* ───────────────────────── i18n 정적 적용 ───────────────────────── */
   function applyI18n() {
     document.documentElement.lang = HTML_LANG[S.lang] || S.lang;
+    document.documentElement.dir = (S.lang === 'ar') ? 'rtl' : 'ltr';
     document.title = t('pTitle');
     var an = $('#appName'); if (an) an.textContent = (T[S.lang] && T[S.lang].appName) || '오늘한눈';
     $$('[data-i18n]').forEach(function (el) { el.textContent = t(el.getAttribute('data-i18n')); });
@@ -502,7 +563,7 @@
     function cnt(secMap) { var n = 0; if (!secMap) return 0; Object.keys(secMap).forEach(function (k) { if (Array.isArray(secMap[k])) n += secMap[k].length; }); return n; }
     var have = Object.keys(d.items).filter(function (l) { return cnt(d.items[l]) > 0; });
     if (!have.length) return null;
-    var lang = S.lang, fb = false;
+    var lang = (S.region === 'ph' && S.lang === 'en') ? 'en-ph' : S.lang, fb = false;
     if (have.indexOf(lang) < 0) { var alt = ['en', 'ko'].filter(function (l) { return have.indexOf(l) >= 0; }); lang = alt.length ? alt[0] : have[0]; fb = true; }
     return { lang: lang, fb: fb, bySec: d.items[lang] || {} };
   }

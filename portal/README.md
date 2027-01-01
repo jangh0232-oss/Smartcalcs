@@ -53,13 +53,13 @@
 
 ```js
 var AFFILIATE = {
-  coupangPartnersCode: 'AF48049811',          // 쿠팡파트너스 추적 코드 → 쿠팡 링크에 &lptag=<코드>
+  coupangPartnersCode: 'AF8049811',          // 쿠팡파트너스 추적 코드 → 쿠팡 링크에 &lptag=<코드>
   amazonAssociateTag: 'daysnap0c-20',         // 미국 아마존 어소시에이트 태그 → amazonTagHosts 도메인에만 &tag=<태그>
   amazonTagHosts: ['www.amazon.com']          // 태그가 유효한 도메인. 나라별 아마존은 계정도 따로라 다른 도메인엔 붙이지 않는다
 };
 ```
 
-한국(`kr`) 쿠팡 링크에는 `&lptag=AF48049811`이, 미국(`us`) Amazon.com 링크에만 `&tag=daysnap0c-20`이 붙고, 일본·독일·영국·인도 등 다른 나라 아마존 링크에는 붙지 않습니다.
+한국(`kr`) 쿠팡 링크에는 `&lptag=AF8049811`이, 미국(`us`) Amazon.com 링크에만 `&tag=daysnap0c-20`이 붙고, 일본·독일·영국·인도 등 다른 나라 아마존 링크에는 붙지 않습니다.
 
 참고 요율: 쿠팡파트너스 기본 3%(삼성·애플 스마트폰 1%, 기프트카드 0원), 미국 아마존 어소시에이트 카테고리별 3~4.5%(책 4.5%).
 

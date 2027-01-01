@@ -1,4 +1,5 @@
-/* 오늘한눈 / DaySnap / HoyEnUno / 今日ひとめ / 今日一览 — app logic (vanilla JS, no external deps)
+/* 오늘한눈 / DaySnap / HoyEnUno / 今日ひとめ / 今日一览 / Sekilas Hari Ini / วันนี้ในพริบตา / Hôm Nay Trong Nháy Mắt / ဒီနေ့ တစ်ချက်ကြည့် / Sulyap Ngayon — app logic (vanilla JS, no external deps)
+ * v15: 15 languages (id ms th vi my fil added) + device-region auto detection (timezone · currency · headline indices · default city · country news edition).
  * v2: "한눈에(Overview)" 3-card home + full-screen detail views (weather / fortune / indices)
  *     with hash routing (#weather, #fortune, #indices) so the browser back button works.
  * v3: larger type on the overview cards, equal-height 1:1:1 cards filling the first screen,
@@ -36,10 +37,11 @@
   var $ = function (s, r) { return (r || document).querySelector(s); };
   var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
 
-  var LANGS = ['ko', 'en', 'es', 'ja', 'zh', 'fr', 'de', 'ru', 'hi'];
-  var DEFAULT_LANG = 'en'; // 기기 언어가 9개 중 어디에도 없을 때 (외국 사용자 기준)
-  var LOCALE = { ko: 'ko-KR', en: 'en-US', es: 'es-ES', ja: 'ja-JP', zh: 'zh-CN', fr: 'fr-FR', de: 'de-DE', ru: 'ru-RU', hi: 'hi-IN' };
-  var HTML_LANG = { ko: 'ko', en: 'en', es: 'es', ja: 'ja', zh: 'zh-CN', fr: 'fr', de: 'de', ru: 'ru', hi: 'hi' };
+  var LANGS = ['ko', 'en', 'es', 'ja', 'zh', 'fr', 'de', 'ru', 'hi', 'id', 'ms', 'th', 'vi', 'my', 'fil'];
+  var DEFAULT_LANG = 'en'; // 기기 언어가 15개 중 어디에도 없을 때 (외국 사용자 기준)
+  var LOCALE = { ko: 'ko-KR', en: 'en-US', es: 'es-ES', ja: 'ja-JP', zh: 'zh-CN', fr: 'fr-FR', de: 'de-DE', ru: 'ru-RU', hi: 'hi-IN', id: 'id-ID', ms: 'ms-MY', th: 'th-TH', vi: 'vi-VN', my: 'my-MM', fil: 'fil-PH' };
+  var HTML_LANG = { ko: 'ko', en: 'en', es: 'es', ja: 'ja', zh: 'zh-CN', fr: 'fr', de: 'de', ru: 'ru', hi: 'hi', id: 'id', ms: 'ms', th: 'th', vi: 'vi', my: 'my', fil: 'fil' };
+  var LEGACY_LANG = { 'in': 'id', tl: 'fil', bur: 'my' }; // 옛 코드(in=인도네시아어, tl=필리핀어)
   var DETAIL_ROUTES = ['weather', 'fortune', 'news', 'indices'];
 
   // v10: 첫 실행(저장된 선택 없음) 때만 기기/브라우저 언어(navigator.languages → navigator.language)를 본다.
@@ -50,9 +52,66 @@
     try { if (!list.length && navigator.language) list = [navigator.language]; } catch (e) {}
     for (var i = 0; i < list.length; i++) {
       var code = String(list[i] || '').toLowerCase().replace('_', '-').split('-')[0];
+      code = LEGACY_LANG[code] || code;
       if (LANGS.indexOf(code) >= 0) return code;
     }
     return DEFAULT_LANG;
+  }
+
+  // v15: 기기 지역(국가) 자동 감지 → 나라별 시간대·통화·대표 지수·기본 도시·뉴스 에디션.
+  //   navigator.languages 의 지역 코드(en-PH, id-ID, th-TH …)를 먼저 보고, 없으면 기기 시간대(Intl)로 찾는다.
+  //   둘 다 없으면 언어의 대표 국가(LANG_HOME)를 쓴다.
+  var REGIONS = {
+    KR: { tz: 'Asia/Seoul', cur: 'KRW', city: 'goyang', top: ['KOSPI', 'SP500', 'NASDAQ', 'NIKKEI'] },
+    US: { tz: 'America/New_York', cur: 'USD', city: 'newyork', top: ['SP500', 'NASDAQ', 'DOW', 'NIKKEI'] },
+    JP: { tz: 'Asia/Tokyo', cur: 'JPY', city: 'tokyo', top: ['NIKKEI', 'SP500', 'NASDAQ', 'HANGSENG'] },
+    CN: { tz: 'Asia/Shanghai', cur: 'CNY', city: 'beijing', top: ['HANGSENG', 'SHANGHAI', 'SP500', 'NIKKEI'] },
+    IN: { tz: 'Asia/Kolkata', cur: 'INR', city: 'newdelhi', top: ['SENSEX', 'NIFTY', 'SP500', 'NIKKEI'] },
+    GB: { tz: 'Europe/London', cur: 'GBP', city: 'london', top: ['FTSE', 'SP500', 'DAX', 'NIKKEI'] },
+    DE: { tz: 'Europe/Berlin', cur: 'EUR', city: 'berlin', top: ['DAX', 'STOXX50E', 'SP500', 'NIKKEI'] },
+    FR: { tz: 'Europe/Paris', cur: 'EUR', city: 'paris', top: ['CAC', 'DAX', 'STOXX50E', 'SP500'] },
+    ES: { tz: 'Europe/Madrid', cur: 'EUR', city: 'madrid', top: ['IBEX', 'STOXX50E', 'DAX', 'SP500'] },
+    RU: { tz: 'Europe/Moscow', cur: 'RUB', city: 'moscow', top: ['STOXX50E', 'DAX', 'SP500', 'NIKKEI'] },
+    ID: { tz: 'Asia/Jakarta', cur: 'IDR', city: 'jakarta', top: ['IDX', 'SP500', 'NIKKEI', 'HANGSENG'] },
+    MY: { tz: 'Asia/Kuala_Lumpur', cur: 'MYR', city: 'kualalumpur', top: ['KLCI', 'SP500', 'NIKKEI', 'HANGSENG'] },
+    TH: { tz: 'Asia/Bangkok', cur: 'THB', city: 'bangkok', top: ['SET', 'SP500', 'NIKKEI', 'HANGSENG'] },
+    VN: { tz: 'Asia/Ho_Chi_Minh', cur: 'VND', city: 'hanoi', top: ['VNINDEX', 'SP500', 'NIKKEI', 'HANGSENG'] },
+    MM: { tz: 'Asia/Yangon', cur: 'MMK', city: 'yangon', top: ['NIKKEI', 'SET', 'SP500', 'HANGSENG'] },
+    PH: { tz: 'Asia/Manila', cur: 'PHP', city: 'manila', top: ['PSEI', 'SP500', 'NIKKEI', 'HANGSENG'], news: { en: 'en-ph' } }
+  };
+  var LANG_HOME = { ko: 'KR', en: 'US', es: 'ES', ja: 'JP', zh: 'CN', fr: 'FR', de: 'DE', ru: 'RU', hi: 'IN', id: 'ID', ms: 'MY', th: 'TH', vi: 'VN', my: 'MM', fil: 'PH' };
+  var TZ2REGION = {
+    'Asia/Seoul': 'KR', 'Asia/Tokyo': 'JP', 'Asia/Shanghai': 'CN', 'Asia/Hong_Kong': 'CN', 'Asia/Taipei': 'CN',
+    'Asia/Kolkata': 'IN', 'Asia/Calcutta': 'IN', 'Asia/Jakarta': 'ID', 'Asia/Makassar': 'ID', 'Asia/Jayapura': 'ID',
+    'Asia/Kuala_Lumpur': 'MY', 'Asia/Kuching': 'MY', 'Asia/Bangkok': 'TH', 'Asia/Ho_Chi_Minh': 'VN', 'Asia/Saigon': 'VN',
+    'Asia/Yangon': 'MM', 'Asia/Rangoon': 'MM', 'Asia/Manila': 'PH', 'Europe/London': 'GB', 'Europe/Berlin': 'DE',
+    'Europe/Paris': 'FR', 'Europe/Madrid': 'ES', 'Europe/Moscow': 'RU', 'America/New_York': 'US', 'America/Chicago': 'US',
+    'America/Denver': 'US', 'America/Los_Angeles': 'US', 'America/Phoenix': 'US', 'America/Anchorage': 'US', 'Pacific/Honolulu': 'US'
+  };
+  function detectDeviceRegion() {
+    var list = [];
+    try { if (navigator.languages && navigator.languages.length) list = Array.prototype.slice.call(navigator.languages); } catch (e) {}
+    try { if (!list.length && navigator.language) list = [navigator.language]; } catch (e) {}
+    for (var i = 0; i < list.length; i++) {
+      var parts = String(list[i] || '').toLowerCase().replace('_', '-').split('-');
+      for (var j = 1; j < parts.length; j++) {
+        if (parts[j].length === 2) {
+          var reg = parts[j].toUpperCase();
+          if (REGIONS[reg]) return reg;
+          break;
+        }
+      }
+    }
+    try {
+      var tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
+      if (tz && TZ2REGION[tz] && REGIONS[TZ2REGION[tz]]) return TZ2REGION[tz];
+    } catch (e) {}
+    return null;
+  }
+  var deviceRegion = detectDeviceRegion();
+  function resolveRegion(lang) {
+    if (deviceRegion && REGIONS[deviceRegion]) return deviceRegion;
+    return LANG_HOME[lang] || 'US';
   }
   var SD_PERIODS = ['1M', '3M', '6M', '1Y'];
   var SD_MA_DEFS = [{ k: 5, cls: 'ma5', color: '#fbbf24', label: 'MA5' }, { k: 20, cls: 'ma20', color: '#34d399', label: 'MA20' }, { k: 60, cls: 'ma60', color: '#a78bfa', label: 'MA60' }];
@@ -65,42 +124,78 @@
   };
 
   var CITIES = [
-    { id: 'goyang',    names: { ko: '고양 일산', en: 'Goyang Ilsan', es: 'Goyang Ilsan', ja: '高陽イルサン', zh: '高阳一山', fr: 'Goyang Ilsan', de: 'Goyang Ilsan', ru: 'Коян Ильсан', hi: 'गोयांग इल्सान' }, lat: 37.6584, lon: 126.7700 },
-    { id: 'seoul',     names: { ko: '서울', en: 'Seoul', es: 'Seúl', ja: 'ソウル', zh: '首尔', fr: 'Séoul', de: 'Seoul', ru: 'Сеул', hi: 'सियोल' }, lat: 37.5665, lon: 126.9780 },
-    { id: 'busan',     names: { ko: '부산', en: 'Busan', es: 'Busán', ja: '釜山', zh: '釜山', fr: 'Pusan', de: 'Busan', ru: 'Пусан', hi: 'बुसान' }, lat: 35.1796, lon: 129.0756 },
-    { id: 'incheon',   names: { ko: '인천', en: 'Incheon', es: 'Incheon', ja: '仁川', zh: '仁川', fr: 'Incheon', de: 'Incheon', ru: 'Инчхон', hi: 'इंचियोन' }, lat: 37.4563, lon: 126.7052 },
-    { id: 'daegu',     names: { ko: '대구', en: 'Daegu', es: 'Daegu', ja: '大邱', zh: '大邱', fr: 'Daegu', de: 'Daegu', ru: 'Тэгу', hi: 'देगू' }, lat: 35.8714, lon: 128.6014 },
-    { id: 'daejeon',   names: { ko: '대전', en: 'Daejeon', es: 'Daejeon', ja: '大田', zh: '大田', fr: 'Daejeon', de: 'Daejeon', ru: 'Тэджон', hi: 'देजॉन' }, lat: 36.3504, lon: 127.3845 },
-    { id: 'gwangju',   names: { ko: '광주', en: 'Gwangju', es: 'Gwangju', ja: '光州', zh: '光州', fr: 'Gwangju', de: 'Gwangju', ru: 'Кванджу', hi: 'ग्वांगजू' }, lat: 35.1595, lon: 126.8526 },
-    { id: 'tokyo',     names: { ko: '도쿄', en: 'Tokyo', es: 'Tokio', ja: '東京', zh: '东京', fr: 'Tokyo', de: 'Tokio', ru: 'Токио', hi: 'टोक्यो' }, lat: 35.6762, lon: 139.6503 },
-    { id: 'newyork',   names: { ko: '뉴욕', en: 'New York', es: 'Nueva York', ja: 'ニューヨーク', zh: '纽约', fr: 'New York', de: 'New York', ru: 'Нью-Йорк', hi: 'न्यूयॉर्क' }, lat: 40.7128, lon: -74.0060 },
-    { id: 'losangeles', names: { ko: '로스앤젤레스', en: 'Los Angeles', es: 'Los Ángeles', ja: 'ロサンゼルス', zh: '洛杉矶', fr: 'Los Angeles', de: 'Los Angeles', ru: 'Лос-Анджелес', hi: 'लॉस एंजिल्स' }, lat: 34.0522, lon: -118.2437 },
-    { id: 'london',    names: { ko: '런던', en: 'London', es: 'Londres', ja: 'ロンドン', zh: '伦敦', fr: 'Londres', de: 'London', ru: 'Лондон', hi: 'लंदन' }, lat: 51.5072, lon: -0.1276 },
-    { id: 'paris',     names: { ko: '파리', en: 'Paris', es: 'París', ja: 'パリ', zh: '巴黎', fr: 'Paris', de: 'Paris', ru: 'Париж', hi: 'पेरिस' }, lat: 48.8566, lon: 2.3522 },
-    { id: 'beijing',   names: { ko: '베이징', en: 'Beijing', es: 'Pekín', ja: '北京', zh: '北京', fr: 'Pékin', de: 'Peking', ru: 'Пекин', hi: 'बीजिंग' }, lat: 39.9042, lon: 116.4074 },
-    { id: 'hongkong',  names: { ko: '홍콩', en: 'Hong Kong', es: 'Hong Kong', ja: '香港', zh: '香港', fr: 'Hong Kong', de: 'Hongkong', ru: 'Гонконг', hi: 'हांगकांग' }, lat: 22.3193, lon: 114.1694 },
-    { id: 'singapore', names: { ko: '싱가포르', en: 'Singapore', es: 'Singapur', ja: 'シンガポール', zh: '新加坡', fr: 'Singapour', de: 'Singapur', ru: 'Сингапур', hi: 'सिंगापुर' }, lat: 1.3521, lon: 103.8198 },
-    { id: 'sydney',    names: { ko: '시드니', en: 'Sydney', es: 'Sídney', ja: 'シドニー', zh: '悉尼', fr: 'Sydney', de: 'Sydney', ru: 'Сидней', hi: 'सिडनी' }, lat: -33.8688, lon: 151.2093 }
+    { id: "goyang", names: { ko: "고양 일산", en: "Goyang Ilsan", es: "Goyang Ilsan", ja: "高陽イルサン", zh: "高阳一山", fr: "Goyang Ilsan", de: "Goyang Ilsan", ru: "Коян Ильсан", hi: "गोयांग इल्सान", id: "Goyang Ilsan", ms: "Goyang Ilsan", th: "โกยาง อิลซาน", vi: "Goyang Ilsan", my: "ဂိုယန်း အီလ်ဆန်", fil: "Goyang Ilsan" }, lat: 37.6584, lon: 126.7700 },
+    { id: "seoul", names: { ko: "서울", en: "Seoul", es: "Seúl", ja: "ソウル", zh: "首尔", fr: "Séoul", de: "Seoul", ru: "Сеул", hi: "सियोल", id: "Seoul", ms: "Seoul", th: "โซล", vi: "Seoul", my: "ဆိုးလ်", fil: "Seoul" }, lat: 37.5665, lon: 126.9780 },
+    { id: "busan", names: { ko: "부산", en: "Busan", es: "Busán", ja: "釜山", zh: "釜山", fr: "Pusan", de: "Busan", ru: "Пусан", hi: "बुसान", id: "Busan", ms: "Busan", th: "ปูซาน", vi: "Busan", my: "ဘူဆန်း", fil: "Busan" }, lat: 35.1796, lon: 129.0756 },
+    { id: "incheon", names: { ko: "인천", en: "Incheon", es: "Incheon", ja: "仁川", zh: "仁川", fr: "Incheon", de: "Incheon", ru: "Инчхон", hi: "इंचियोन", id: "Incheon", ms: "Incheon", th: "อินชอน", vi: "Incheon", my: "အင်ချွန်း", fil: "Incheon" }, lat: 37.4563, lon: 126.7052 },
+    { id: "daegu", names: { ko: "대구", en: "Daegu", es: "Daegu", ja: "大邱", zh: "大邱", fr: "Daegu", de: "Daegu", ru: "Тэгу", hi: "देगू", id: "Daegu", ms: "Daegu", th: "แทกู", vi: "Daegu", my: "တယ်ဂူ", fil: "Daegu" }, lat: 35.8714, lon: 128.6014 },
+    { id: "daejeon", names: { ko: "대전", en: "Daejeon", es: "Daejeon", ja: "大田", zh: "大田", fr: "Daejeon", de: "Daejeon", ru: "Тэджон", hi: "देजॉन", id: "Daejeon", ms: "Daejeon", th: "แทจอน", vi: "Daejeon", my: "တယ်ဂျွန်း", fil: "Daejeon" }, lat: 36.3504, lon: 127.3845 },
+    { id: "gwangju", names: { ko: "광주", en: "Gwangju", es: "Gwangju", ja: "光州", zh: "光州", fr: "Gwangju", de: "Gwangju", ru: "Кванджу", hi: "ग्वांगजू", id: "Gwangju", ms: "Gwangju", th: "กวางจู", vi: "Gwangju", my: "ဂွမ်းဂျူး", fil: "Gwangju" }, lat: 35.1595, lon: 126.8526 },
+    { id: "tokyo", names: { ko: "도쿄", en: "Tokyo", es: "Tokio", ja: "東京", zh: "东京", fr: "Tokyo", de: "Tokio", ru: "Токио", hi: "टोक्यो", id: "Tokyo", ms: "Tokyo", th: "โตเกียว", vi: "Tokyo", my: "တိုကျို", fil: "Tokyo" }, lat: 35.6762, lon: 139.6503 },
+    { id: "newyork", names: { ko: "뉴욕", en: "New York", es: "Nueva York", ja: "ニューヨーク", zh: "纽约", fr: "New York", de: "New York", ru: "Нью-Йорк", hi: "न्यूयॉर्क", id: "New York", ms: "New York", th: "นิวยอร์ก", vi: "New York", my: "နယူးယောက်", fil: "New York" }, lat: 40.7128, lon: -74.0060 },
+    { id: "losangeles", names: { ko: "로스앤젤레스", en: "Los Angeles", es: "Los Ángeles", ja: "ロサンゼルス", zh: "洛杉矶", fr: "Los Angeles", de: "Los Angeles", ru: "Лос-Анджелес", hi: "लॉस एंजिल्स", id: "Los Angeles", ms: "Los Angeles", th: "ลอสแอนเจลิส", vi: "Los Angeles", my: "လော့စ်အိန်ဂျလိစ်", fil: "Los Angeles" }, lat: 34.0522, lon: -118.2437 },
+    { id: "london", names: { ko: "런던", en: "London", es: "Londres", ja: "ロンドン", zh: "伦敦", fr: "Londres", de: "London", ru: "Лондон", hi: "लंदन", id: "London", ms: "London", th: "ลอนดอน", vi: "London", my: "လန်ဒန်", fil: "London" }, lat: 51.5072, lon: -0.1276 },
+    { id: "paris", names: { ko: "파리", en: "Paris", es: "París", ja: "パリ", zh: "巴黎", fr: "Paris", de: "Paris", ru: "Париж", hi: "पेरिस", id: "Paris", ms: "Paris", th: "ปารีส", vi: "Paris", my: "ပါရီ", fil: "Paris" }, lat: 48.8566, lon: 2.3522 },
+    { id: "beijing", names: { ko: "베이징", en: "Beijing", es: "Pekín", ja: "北京", zh: "北京", fr: "Pékin", de: "Peking", ru: "Пекин", hi: "बीजिंग", id: "Beijing", ms: "Beijing", th: "ปักกิ่ง", vi: "Bắc Kinh", my: "ပေကျင်း", fil: "Beijing" }, lat: 39.9042, lon: 116.4074 },
+    { id: "hongkong", names: { ko: "홍콩", en: "Hong Kong", es: "Hong Kong", ja: "香港", zh: "香港", fr: "Hong Kong", de: "Hongkong", ru: "Гонконг", hi: "हांगकांग", id: "Hong Kong", ms: "Hong Kong", th: "ฮ่องกง", vi: "Hồng Kông", my: "ဟောင်ကောင်", fil: "Hong Kong" }, lat: 22.3193, lon: 114.1694 },
+    { id: "singapore", names: { ko: "싱가포르", en: "Singapore", es: "Singapur", ja: "シンガポール", zh: "新加坡", fr: "Singapour", de: "Singapur", ru: "Сингапур", hi: "सिंगापुर", id: "Singapura", ms: "Singapura", th: "สิงคโปร์", vi: "Singapore", my: "စင်္ကာပူ", fil: "Singapore" }, lat: 1.3521, lon: 103.8198 },
+    { id: "sydney", names: { ko: "시드니", en: "Sydney", es: "Sídney", ja: "シドニー", zh: "悉尼", fr: "Sydney", de: "Sydney", ru: "Сидней", hi: "सिडनी", id: "Sydney", ms: "Sydney", th: "ซิดนีย์", vi: "Sydney", my: "ဆစ်ဒနီ", fil: "Sydney" }, lat: -33.8688, lon: 151.2093 },
+    { id: "newdelhi", names: { ko: "뉴델리", en: "New Delhi", es: "Nueva Delhi", ja: "ニューデリー", zh: "新德里", fr: "New Delhi", de: "Neu-Delhi", ru: "Нью-Дели", hi: "नई दिल्ली", id: "New Delhi", ms: "New Delhi", th: "นิวเดลี", vi: "New Delhi", my: "နယူးဒေလီ", fil: "New Delhi" }, lat: 28.6139, lon: 77.209 },
+    { id: "berlin", names: { ko: "베를린", en: "Berlin", es: "Berlín", ja: "ベルリン", zh: "柏林", fr: "Berlin", de: "Berlin", ru: "Берлин", hi: "बर्लिन", id: "Berlin", ms: "Berlin", th: "เบอร์ลิน", vi: "Berlin", my: "ဘာလင်", fil: "Berlin" }, lat: 52.52, lon: 13.405 },
+    { id: "madrid", names: { ko: "마드리드", en: "Madrid", es: "Madrid", ja: "マドリード", zh: "马德里", fr: "Madrid", de: "Madrid", ru: "Мадрид", hi: "मैड्रिड", id: "Madrid", ms: "Madrid", th: "มาดริด", vi: "Madrid", my: "မက်ဒရစ်", fil: "Madrid" }, lat: 40.4168, lon: -3.7038 },
+    { id: "moscow", names: { ko: "모스크바", en: "Moscow", es: "Moscú", ja: "モスクワ", zh: "莫斯科", fr: "Moscou", de: "Moskau", ru: "Москва", hi: "मॉस्को", id: "Moskow", ms: "Moscow", th: "มอสโก", vi: "Moskva", my: "မော်စကို", fil: "Moscow" }, lat: 55.7558, lon: 37.6173 },
+    { id: "jakarta", names: { ko: "자카르타", en: "Jakarta", es: "Yakarta", ja: "ジャカルタ", zh: "雅加达", fr: "Jakarta", de: "Jakarta", ru: "Джакарта", hi: "जकार्ता", id: "Jakarta", ms: "Jakarta", th: "จาการ์ตา", vi: "Jakarta", my: "ဂျကာတာ", fil: "Jakarta" }, lat: -6.2088, lon: 106.8456 },
+    { id: "kualalumpur", names: { ko: "쿠알라룸푸르", en: "Kuala Lumpur", es: "Kuala Lumpur", ja: "クアラルンプール", zh: "吉隆坡", fr: "Kuala Lumpur", de: "Kuala Lumpur", ru: "Куала-Лумпур", hi: "कुआलालंपुर", id: "Kuala Lumpur", ms: "Kuala Lumpur", th: "กัวลาลัมเปอร์", vi: "Kuala Lumpur", my: "ကွာလာလမ်ပူ", fil: "Kuala Lumpur" }, lat: 3.139, lon: 101.6869 },
+    { id: "bangkok", names: { ko: "방콕", en: "Bangkok", es: "Bangkok", ja: "バンコク", zh: "曼谷", fr: "Bangkok", de: "Bangkok", ru: "Бангкок", hi: "बैंकॉक", id: "Bangkok", ms: "Bangkok", th: "กรุงเทพฯ", vi: "Bangkok", my: "ဘန်ကောက်", fil: "Bangkok" }, lat: 13.7563, lon: 100.5018 },
+    { id: "hanoi", names: { ko: "하노이", en: "Hanoi", es: "Hanói", ja: "ハノイ", zh: "河内", fr: "Hanoï", de: "Hanoi", ru: "Ханой", hi: "हनोई", id: "Hanoi", ms: "Hanoi", th: "ฮานอย", vi: "Hà Nội", my: "ဟနွိုင်း", fil: "Hanoi" }, lat: 21.0278, lon: 105.8342 },
+    { id: "yangon", names: { ko: "양곤", en: "Yangon", es: "Yangón", ja: "ヤンゴン", zh: "仰光", fr: "Rangoun", de: "Yangon", ru: "Янгон", hi: "यांगून", id: "Yangon", ms: "Yangon", th: "ย่างกุ้ง", vi: "Yangon", my: "ရန်ကုန်", fil: "Yangon" }, lat: 16.8409, lon: 96.1735 },
+    { id: "manila", names: { ko: "마닐라", en: "Manila", es: "Manila", ja: "マニラ", zh: "马尼拉", fr: "Manille", de: "Manila", ru: "Манила", hi: "मनीला", id: "Manila", ms: "Manila", th: "มะนิลา", vi: "Manila", my: "မနီလာ", fil: "Maynila" }, lat: 14.5995, lon: 120.9842 }
   ];
 
   var CITY_LABEL = {
-    KOSPI: { ko: '서울', en: 'Seoul', es: 'Seúl', ja: 'ソウル', zh: '首尔', fr: 'Séoul', de: 'Seoul', ru: 'Сеул', hi: 'सियोल' },
-    KOSDAQ: { ko: '서울', en: 'Seoul', es: 'Seúl', ja: 'ソウル', zh: '首尔', fr: 'Séoul', de: 'Seoul', ru: 'Сеул', hi: 'सियोल' },
-    SP500: { ko: '뉴욕', en: 'New York', es: 'Nueva York', ja: 'ニューヨーク', zh: '纽约', fr: 'New York', de: 'New York', ru: 'Нью-Йорк', hi: 'न्यूयॉर्क' },
-    NASDAQ: { ko: '뉴욕', en: 'New York', es: 'Nueva York', ja: 'ニューヨーク', zh: '纽约', fr: 'New York', de: 'New York', ru: 'Нью-Йорк', hi: 'न्यूयॉर्क' },
-    NIKKEI: { ko: '도쿄', en: 'Tokyo', es: 'Tokio', ja: '東京', zh: '东京', fr: 'Tokyo', de: 'Tokio', ru: 'Токио', hi: 'टोक्यो' },
-    HANGSENG: { ko: '홍콩', en: 'Hong Kong', es: 'Hong Kong', ja: '香港', zh: '香港', fr: 'Hong Kong', de: 'Hongkong', ru: 'Гонконг', hi: 'हांगकांग' },
-    DAX: { ko: '프랑크푸르트', en: 'Frankfurt', es: 'Fráncfort', ja: 'フランクフルト', zh: '法兰克福', fr: 'Francfort', de: 'Frankfurt', ru: 'Франкфурт', hi: 'फ़्रैंकफ़र्ट' }
+    KOSPI: { ko: '서울', en: 'Seoul', es: 'Seúl', ja: 'ソウル', zh: '首尔', fr: 'Séoul', de: 'Seoul', ru: 'Сеул', hi: 'सियोल', id: "Seoul", ms: "Seoul", th: "โซล", vi: "Seoul", my: "ဆိုးလ်", fil: "Seoul" },
+    KOSDAQ: { ko: '서울', en: 'Seoul', es: 'Seúl', ja: 'ソウル', zh: '首尔', fr: 'Séoul', de: 'Seoul', ru: 'Сеул', hi: 'सियोल', id: "Seoul", ms: "Seoul", th: "โซล", vi: "Seoul", my: "ဆိုးလ်", fil: "Seoul" },
+    SP500: { ko: '뉴욕', en: 'New York', es: 'Nueva York', ja: 'ニューヨーク', zh: '纽约', fr: 'New York', de: 'New York', ru: 'Нью-Йорк', hi: 'न्यूयॉर्क', id: "New York", ms: "New York", th: "นิวยอร์ก", vi: "New York", my: "နယူးယောက်", fil: "New York" },
+    NASDAQ: { ko: '뉴욕', en: 'New York', es: 'Nueva York', ja: 'ニューヨーク', zh: '纽约', fr: 'New York', de: 'New York', ru: 'Нью-Йорк', hi: 'न्यूयॉर्क', id: "New York", ms: "New York", th: "นิวยอร์ก", vi: "New York", my: "နယူးယောက်", fil: "New York" },
+    NIKKEI: { ko: '도쿄', en: 'Tokyo', es: 'Tokio', ja: '東京', zh: '东京', fr: 'Tokyo', de: 'Tokio', ru: 'Токио', hi: 'टोक्यो', id: "Tokyo", ms: "Tokyo", th: "โตเกียว", vi: "Tokyo", my: "တိုကျို", fil: "Tokyo" },
+    HANGSENG: { ko: '홍콩', en: 'Hong Kong', es: 'Hong Kong', ja: '香港', zh: '香港', fr: 'Hong Kong', de: 'Hongkong', ru: 'Гонконг', hi: 'हांगकांग', id: "Hong Kong", ms: "Hong Kong", th: "ฮ่องกง", vi: "Hồng Kông", my: "ဟောင်ကောင်", fil: "Hong Kong" },
+    DAX: { ko: '프랑크푸르트', en: 'Frankfurt', es: 'Fráncfort', ja: 'フランクフルト', zh: '法兰克福', fr: 'Francfort', de: 'Frankfurt', ru: 'Франкфурт', hi: 'फ़्रैंकफ़र्ट', id: "Frankfurt", ms: "Frankfurt", th: "แฟรงก์เฟิร์ต", vi: "Frankfurt", my: "ဖရန့်ဖါ့တ်", fil: "Frankfurt" },
+    DOW: { ko: "뉴욕", en: "New York", es: "Nueva York", ja: "ニューヨーク", zh: "纽约", fr: "New York", de: "New York", ru: "Нью-Йорк", hi: "न्यूयॉर्क", id: "New York", ms: "New York", th: "นิวยอร์ก", vi: "New York", my: "နယူးယောက်", fil: "New York" },
+    SENSEX: { ko: "뭄바이", en: "Mumbai", es: "Bombay", ja: "ムンバイ", zh: "孟买", fr: "Bombay", de: "Mumbai", ru: "Мумбаи", hi: "मुंबई", id: "Mumbai", ms: "Mumbai", th: "มุมไบ", vi: "Mumbai", my: "မမ်ဘိုင်း", fil: "Mumbai" },
+    NIFTY: { ko: "뭄바이", en: "Mumbai", es: "Bombay", ja: "ムンバイ", zh: "孟买", fr: "Bombay", de: "Mumbai", ru: "Мумбаи", hi: "मुंबई", id: "Mumbai", ms: "Mumbai", th: "มุมไบ", vi: "Mumbai", my: "မမ်ဘိုင်း", fil: "Mumbai" },
+    SHANGHAI: { ko: "상하이", en: "Shanghai", es: "Shanghái", ja: "上海", zh: "上海", fr: "Shanghai", de: "Shanghai", ru: "Шанхай", hi: "शंघाई", id: "Shanghai", ms: "Shanghai", th: "เซี่ยงไฮ้", vi: "Thượng Hải", my: "ရှန်ဟိုင်း", fil: "Shanghai" },
+    FTSE: { ko: "런던", en: "London", es: "Londres", ja: "ロンドン", zh: "伦敦", fr: "Londres", de: "London", ru: "Лондон", hi: "लंदन", id: "London", ms: "London", th: "ลอนดอน", vi: "London", my: "လန်ဒန်", fil: "London" },
+    CAC: { ko: "파리", en: "Paris", es: "París", ja: "パリ", zh: "巴黎", fr: "Paris", de: "Paris", ru: "Париж", hi: "पेरिस", id: "Paris", ms: "Paris", th: "ปารีส", vi: "Paris", my: "ပါရီ", fil: "Paris" },
+    IBEX: { ko: "마드리드", en: "Madrid", es: "Madrid", ja: "マドリード", zh: "马德里", fr: "Madrid", de: "Madrid", ru: "Мадрид", hi: "मैड्रिड", id: "Madrid", ms: "Madrid", th: "มาดริด", vi: "Madrid", my: "မက်ဒရစ်", fil: "Madrid" },
+    STOXX50E: { ko: "유럽", en: "Europe", es: "Europa", ja: "ヨーロッパ", zh: "欧洲", fr: "Europe", de: "Europa", ru: "Европа", hi: "यूरोप", id: "Eropa", ms: "Eropah", th: "ยุโรป", vi: "Châu Âu", my: "ဥရောပ", fil: "Europe" },
+    IDX: { ko: "자카르타", en: "Jakarta", es: "Yakarta", ja: "ジャカルタ", zh: "雅加达", fr: "Jakarta", de: "Jakarta", ru: "Джакарта", hi: "जकार्ता", id: "Jakarta", ms: "Jakarta", th: "จาการ์ตา", vi: "Jakarta", my: "ဂျကာတာ", fil: "Jakarta" },
+    KLCI: { ko: "쿠알라룸푸르", en: "Kuala Lumpur", es: "Kuala Lumpur", ja: "クアラルンプール", zh: "吉隆坡", fr: "Kuala Lumpur", de: "Kuala Lumpur", ru: "Куала-Лумпур", hi: "कुआलालंपुर", id: "Kuala Lumpur", ms: "Kuala Lumpur", th: "กัวลาลัมเปอร์", vi: "Kuala Lumpur", my: "ကွာလာလမ်ပူ", fil: "Kuala Lumpur" },
+    SET: { ko: "방콕", en: "Bangkok", es: "Bangkok", ja: "バンコク", zh: "曼谷", fr: "Bangkok", de: "Bangkok", ru: "Бангкок", hi: "बैंकॉक", id: "Bangkok", ms: "Bangkok", th: "กรุงเทพฯ", vi: "Bangkok", my: "ဘန်ကောက်", fil: "Bangkok" },
+    VNINDEX: { ko: "호찌민", en: "Ho Chi Minh City", es: "Ciudad Ho Chi Minh", ja: "ホーチミン", zh: "胡志明市", fr: "Hô Chi Minh-Ville", de: "Ho-Chi-Minh-Stadt", ru: "Хошимин", hi: "हो ची मिन्ह", id: "Ho Chi Minh", ms: "Ho Chi Minh", th: "โฮจิมินห์", vi: "TP. Hồ Chí Minh", my: "ဟိုချီမင်း", fil: "Ho Chi Minh" },
+    PSEI: { ko: "마닐라", en: "Manila", es: "Manila", ja: "マニラ", zh: "马尼拉", fr: "Manille", de: "Manila", ru: "Манила", hi: "मनीला", id: "Manila", ms: "Manila", th: "มะนิลา", vi: "Manila", my: "မနီလာ", fil: "Maynila" }
   };
 
   var INDEX_NAME = {
-    KOSPI: { ko: '코스피', en: 'KOSPI', es: 'KOSPI', ja: 'KOSPI', zh: 'KOSPI', fr: 'KOSPI', de: 'KOSPI', ru: 'KOSPI', hi: 'KOSPI' },
-    KOSDAQ: { ko: '코스닥', en: 'KOSDAQ', es: 'KOSDAQ', ja: 'KOSDAQ', zh: 'KOSDAQ', fr: 'KOSDAQ', de: 'KOSDAQ', ru: 'KOSDAQ', hi: 'KOSDAQ' },
-    SP500: { ko: 'S&P 500', en: 'S&P 500', es: 'S&P 500', ja: 'S&P 500', zh: '标普500', fr: 'S&P 500', de: 'S&P 500', ru: 'S&P 500', hi: 'S&P 500' },
-    NASDAQ: { ko: '나스닥', en: 'NASDAQ', es: 'NASDAQ', ja: 'ナスダック', zh: '纳斯达克', fr: 'NASDAQ', de: 'NASDAQ', ru: 'NASDAQ', hi: 'NASDAQ' },
-    NIKKEI: { ko: '닛케이 225', en: 'Nikkei 225', es: 'Nikkei 225', ja: '日経225', zh: '日经225', fr: 'Nikkei 225', de: 'Nikkei 225', ru: 'Nikkei 225', hi: 'निक्केई 225' },
-    HANGSENG: { ko: '항셍', en: 'Hang Seng', es: 'Hang Seng', ja: 'ハンセン', zh: '恒生指数', fr: 'Hang Seng', de: 'Hang Seng', ru: 'Hang Seng', hi: 'हैंग सेंग' },
-    DAX: { ko: 'DAX', en: 'DAX', es: 'DAX', ja: 'DAX', zh: 'DAX', fr: 'DAX', de: 'DAX', ru: 'DAX', hi: 'DAX' }
+    KOSPI: { ko: '코스피', en: 'KOSPI', es: 'KOSPI', ja: 'KOSPI', zh: 'KOSPI', fr: 'KOSPI', de: 'KOSPI', ru: 'KOSPI', hi: 'KOSPI', id: "KOSPI", ms: "KOSPI", th: "KOSPI", vi: "KOSPI", my: "KOSPI", fil: "KOSPI" },
+    KOSDAQ: { ko: '코스닥', en: 'KOSDAQ', es: 'KOSDAQ', ja: 'KOSDAQ', zh: 'KOSDAQ', fr: 'KOSDAQ', de: 'KOSDAQ', ru: 'KOSDAQ', hi: 'KOSDAQ', id: "KOSDAQ", ms: "KOSDAQ", th: "KOSDAQ", vi: "KOSDAQ", my: "KOSDAQ", fil: "KOSDAQ" },
+    SP500: { ko: 'S&P 500', en: 'S&P 500', es: 'S&P 500', ja: 'S&P 500', zh: '标普500', fr: 'S&P 500', de: 'S&P 500', ru: 'S&P 500', hi: 'S&P 500', id: "S&P 500", ms: "S&P 500", th: "S&P 500", vi: "S&P 500", my: "S&P 500", fil: "S&P 500" },
+    NASDAQ: { ko: '나스닥', en: 'NASDAQ', es: 'NASDAQ', ja: 'ナスダック', zh: '纳斯达克', fr: 'NASDAQ', de: 'NASDAQ', ru: 'NASDAQ', hi: 'NASDAQ', id: "NASDAQ", ms: "NASDAQ", th: "NASDAQ", vi: "NASDAQ", my: "NASDAQ", fil: "NASDAQ" },
+    NIKKEI: { ko: '닛케이 225', en: 'Nikkei 225', es: 'Nikkei 225', ja: '日経225', zh: '日经225', fr: 'Nikkei 225', de: 'Nikkei 225', ru: 'Nikkei 225', hi: 'निक्केई 225', id: "Nikkei 225", ms: "Nikkei 225", th: "นิกเคอิ 225", vi: "Nikkei 225", my: "နစ်ခေအီ ၂၂၅", fil: "Nikkei 225" },
+    HANGSENG: { ko: '항셍', en: 'Hang Seng', es: 'Hang Seng', ja: 'ハンセン', zh: '恒生指数', fr: 'Hang Seng', de: 'Hang Seng', ru: 'Hang Seng', hi: 'हैंग सेंग', id: "Hang Seng", ms: "Hang Seng", th: "ฮั่งเส็ง", vi: "Hang Seng", my: "ဟောင်ဆန့်", fil: "Hang Seng" },
+    DAX: { ko: 'DAX', en: 'DAX', es: 'DAX', ja: 'DAX', zh: 'DAX', fr: 'DAX', de: 'DAX', ru: 'DAX', hi: 'DAX', id: "DAX", ms: "DAX", th: "DAX", vi: "DAX", my: "DAX", fil: "DAX" },
+    DOW: { ko: "다우존스", en: "Dow Jones", es: "Dow Jones", ja: "ダウ平均", zh: "道琼斯", fr: "Dow Jones", de: "Dow Jones", ru: "Доу-Джонс", hi: "डाउ जोन्स", id: "Dow Jones", ms: "Dow Jones", th: "ดาวโจนส์", vi: "Dow Jones", my: "ဒေါင်းဂျုံးစ်", fil: "Dow Jones" },
+    SENSEX: { ko: "센섹스", en: "Sensex", es: "Sensex", ja: "センセックス", zh: "印度SENSEX", fr: "Sensex", de: "Sensex", ru: "Sensex", hi: "सेंसेक्स", id: "Sensex", ms: "Sensex", th: "เซนเซ็กซ์", vi: "Sensex", my: "ဆန်းဆက်စ်", fil: "Sensex" },
+    NIFTY: { ko: "니프티 50", en: "Nifty 50", es: "Nifty 50", ja: "ニフティ50", zh: "印度NIFTY 50", fr: "Nifty 50", de: "Nifty 50", ru: "Nifty 50", hi: "निफ़्टी 50", id: "Nifty 50", ms: "Nifty 50", th: "นิฟตี้ 50", vi: "Nifty 50", my: "နစ်ဖတီ ၅၀", fil: "Nifty 50" },
+    SHANGHAI: { ko: "상하이종합", en: "Shanghai Composite", es: "Compuesto de Shanghái", ja: "上海総合", zh: "上证指数", fr: "Composite de Shanghai", de: "Shanghai Composite", ru: "Шанхайский композитный", hi: "शंघाई कंपोज़िट", id: "Shanghai Composite", ms: "Shanghai Composite", th: "เซี่ยงไฮ้คอมโพสิต", vi: "Shanghai Composite", my: "ရှန်ဟိုင်းစုစုပေါင်း", fil: "Shanghai Composite" },
+    FTSE: { ko: "FTSE 100", en: "FTSE 100", es: "FTSE 100", ja: "FTSE 100", zh: "富时100", fr: "FTSE 100", de: "FTSE 100", ru: "FTSE 100", hi: "FTSE 100", id: "FTSE 100", ms: "FTSE 100", th: "ฟุตซี 100", vi: "FTSE 100", my: "FTSE 100", fil: "FTSE 100" },
+    CAC: { ko: "CAC 40", en: "CAC 40", es: "CAC 40", ja: "CAC 40", zh: "法国CAC40", fr: "CAC 40", de: "CAC 40", ru: "CAC 40", hi: "CAC 40", id: "CAC 40", ms: "CAC 40", th: "CAC 40", vi: "CAC 40", my: "CAC 40", fil: "CAC 40" },
+    IBEX: { ko: "IBEX 35", en: "IBEX 35", es: "IBEX 35", ja: "IBEX 35", zh: "IBEX 35", fr: "IBEX 35", de: "IBEX 35", ru: "IBEX 35", hi: "IBEX 35", id: "IBEX 35", ms: "IBEX 35", th: "IBEX 35", vi: "IBEX 35", my: "IBEX 35", fil: "IBEX 35" },
+    STOXX50E: { ko: "유로스톡스 50", en: "Euro Stoxx 50", es: "Euro Stoxx 50", ja: "ユーロ・ストックス50", zh: "欧洲斯托克50", fr: "Euro Stoxx 50", de: "Euro Stoxx 50", ru: "Euro Stoxx 50", hi: "यूरो स्टॉक्स 50", id: "Euro Stoxx 50", ms: "Euro Stoxx 50", th: "ยูโร สตอกซ์ 50", vi: "Euro Stoxx 50", my: "ယူရိုစတော့စ် ၅၀", fil: "Euro Stoxx 50" },
+    IDX: { ko: "인도네시아 IDX 종합", en: "IDX Composite", es: "IDX Composite", ja: "IDX総合", zh: "印尼IDX综合", fr: "IDX Composite", de: "IDX Composite", ru: "IDX Composite", hi: "IDX कंपोज़िट", id: "IHSG", ms: "IDX Composite", th: "IDX คอมโพสิต", vi: "IDX Composite", my: "IDX", fil: "IDX Composite" },
+    KLCI: { ko: "말레이시아 KLCI", en: "FTSE Bursa Malaysia KLCI", es: "FTSE Bursa Malaysia KLCI", ja: "KLCI", zh: "马来西亚KLCI", fr: "FTSE Bursa Malaysia KLCI", de: "FTSE Bursa Malaysia KLCI", ru: "KLCI", hi: "KLCI", id: "KLCI", ms: "FTSE Bursa Malaysia KLCI", th: "KLCI", vi: "KLCI", my: "KLCI", fil: "KLCI" },
+    SET: { ko: "태국 SET", en: "SET Index", es: "Índice SET", ja: "SET指数", zh: "泰国SET", fr: "SET Index", de: "SET-Index", ru: "Индекс SET", hi: "SET सूचकांक", id: "SET Index", ms: "Indeks SET", th: "ดัชนี SET", vi: "Chỉ số SET", my: "SET", fil: "SET Index" },
+    VNINDEX: { ko: "베트남 VN-Index", en: "VN-Index", es: "VN-Index", ja: "VN指数", zh: "越南VN指数", fr: "VN-Index", de: "VN-Index", ru: "VN-Index", hi: "VN-Index", id: "VN-Index", ms: "VN-Index", th: "VN-Index", vi: "VN-Index", my: "VN-Index", fil: "VN-Index" },
+    PSEI: { ko: "필리핀 PSEi", en: "PSEi", es: "PSEi", ja: "PSEi", zh: "菲律宾PSEi", fr: "PSEi", de: "PSEi", ru: "PSEi", hi: "PSEi", id: "PSEi", ms: "PSEi", th: "PSEi", vi: "PSEi", my: "PSEi", fil: "PSEi" }
   };
 
   // Overview card shows these four headline indices (in this order).
@@ -130,10 +225,13 @@
   }
 
   var storedLang = LS.get('mp_lang', null);
+  var initLang = (typeof storedLang === 'string' && LANGS.indexOf(storedLang) >= 0) ? storedLang : detectDeviceLang();
+  var initRegion = resolveRegion(initLang);
   var S = {
-    lang: (typeof storedLang === 'string' && LANGS.indexOf(storedLang) >= 0) ? storedLang : detectDeviceLang(),
+    lang: initLang,
+    region: initRegion,
     route: 'overview',
-    cityId: LS.get('mp_city', 'goyang'),
+    cityId: LS.get('mp_city', REGIONS[initRegion].city),
     customLoc: LS.get('mp_geo', null),
     kind: LS.get('mp_fkind', 'zodiac') === 'animal' ? 'animal' : 'zodiac',
     fid: LS.get('mp_fid', { zodiac: 'capricorn', animal: 'dog' }),
@@ -217,17 +315,20 @@
   S.order = loadCardOrder();
 
   // ───────────────────────── i18n helpers ─────────────────────────
+  function regionInfo() { return REGIONS[S.region] || REGIONS.US; }
+  function tzName() { var r = regionInfo(); return r.tz || ''; }
   function t(k, vars) {
     var v = (T[S.lang] && T[S.lang][k] !== undefined) ? T[S.lang][k] : (T.ko[k] !== undefined ? T.ko[k] : k);
     if (typeof v !== 'string') return v;
     if (vars) { Object.keys(vars).forEach(function (a) { v = v.replace(new RegExp('\\{' + a + '\\}', 'g'), vars[a]); }); }
     return v;
   }
-  function nm(obj) { return obj ? (obj[S.lang] || obj.ko || obj.en || '') : ''; }
+  function nm(obj) { return obj ? (obj[S.lang] || obj.en || obj.ko || '') : ''; } // v15: 미번역 키는 영어로 먼저 대체
   function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]; }); }
 
   function applyI18n() {
     document.documentElement.lang = HTML_LANG[S.lang];
+    document.documentElement.dir = (S.lang === 'ar') ? 'rtl' : 'ltr';
     document.title = t('pageTitle');
     $$('[data-i18n]').forEach(function (el) {
       var v = T[S.lang][el.getAttribute('data-i18n')];
@@ -270,14 +371,25 @@
   }
 
   function renderHeaderDate() {
-    var d = new Date(), loc = LOCALE[S.lang];
-    var y = d.getFullYear();
-    var wd = new Intl.DateTimeFormat(loc, { weekday: 'short' }).format(d);
+    var d = new Date(), loc = LOCALE[S.lang], tz = tzName();
+    var y = d.getFullYear(), mo = d.getMonth() + 1, day = d.getDate();
+    try {
+      if (tz) {
+        var pp = {};
+        new Intl.DateTimeFormat('en-US', { timeZone: tz, year: 'numeric', month: 'numeric', day: 'numeric' }).formatToParts(d).forEach(function (x) { pp[x.type] = x.value; });
+        if (pp.year) { y = +pp.year; mo = +pp.month; day = +pp.day; }
+      }
+    } catch (e) {}
+    var wdOpt = { weekday: 'short' }; if (tz) wdOpt.timeZone = tz;
+    var wd = '';
+    try { wd = new Intl.DateTimeFormat(loc, wdOpt).format(d); } catch (e) {}
     var text;
-    if (S.lang === 'ko') text = y + '.' + (d.getMonth() + 1) + '.' + d.getDate() + ' (' + wd + ')';
-    else if (S.lang === 'en') text = new Intl.DateTimeFormat(loc, { month: 'short', day: 'numeric', year: 'numeric' }).format(d);
-    else if (S.lang === 'es') text = d.getDate() + ' ' + new Intl.DateTimeFormat(loc, { month: 'short' }).format(d).replace('.', '') + ' ' + y + ' (' + wd + ')';
-    else text = y + '.' + (d.getMonth() + 1) + '.' + d.getDate() + ' (' + wd + ')';
+    var dOpt = { month: 'short', day: 'numeric', year: 'numeric' }; if (tz) dOpt.timeZone = tz;
+    var mOpt = { month: 'short' }; if (tz) mOpt.timeZone = tz;
+    if (S.lang === 'ko') text = y + '.' + mo + '.' + day + ' (' + wd + ')';
+    else if (S.lang === 'en') text = new Intl.DateTimeFormat(loc, dOpt).format(d);
+    else if (S.lang === 'es') text = day + ' ' + new Intl.DateTimeFormat(loc, mOpt).format(d).replace('.', '') + ' ' + y + ' (' + wd + ')';
+    else text = y + '.' + mo + '.' + day + ' (' + wd + ')';
     $('#todayLabel').textContent = text;
   }
 
@@ -489,8 +601,14 @@
   }
 
   function hhmm(ms) {
-    var d = new Date(ms);
-    return (d.getHours() < 10 ? '0' : '') + d.getHours() + ':' + (d.getMinutes() < 10 ? '0' : '') + d.getMinutes();
+    try {
+      var tz = tzName();
+      var o = { hour: '2-digit', minute: '2-digit', hour12: false }; if (tz) o.timeZone = tz;
+      return new Intl.DateTimeFormat('en-GB', o).format(new Date(ms));
+    } catch (e) {
+      var d = new Date(ms);
+      return (d.getHours() < 10 ? '0' : '') + d.getHours() + ':' + (d.getMinutes() < 10 ? '0' : '') + d.getMinutes();
+    }
   }
 
   function renderWeather() {
@@ -911,7 +1029,7 @@
         return {
           key: it.key, cc: it.cc, name: it.name, symbol: it.symbol,
           price: l.price, prevClose: l.prev, change: (l.price - l.prev), changePct: l.pct,
-          timeLabel: l.time || '', live: true, spark: spark
+          timeLabel: l.time || '', live: true, spark: spark, currency: it.currency || ''
         };
       }
       var mkt = (it.marketTimeKST || '').replace('KST', '').trim();
@@ -919,7 +1037,7 @@
       return {
         key: it.key, cc: it.cc, name: it.name, symbol: it.symbol,
         price: it.price, prevClose: it.prevClose, change: it.change, changePct: it.changePct,
-        timeLabel: shortTime, live: false, spark: it.spark || []
+        timeLabel: shortTime, live: false, spark: it.spark || [], currency: it.currency || ''
       };
     });
   }
@@ -931,8 +1049,18 @@
     return { cls: 'pill gold', text: t('partialBadge'), mode: 'partial' };
   }
 
+  function sortIndicesForRegion(items) {
+    var top = regionInfo().top || [];
+    if (!top.length) return items;
+    return items.slice().sort(function (a, b) {
+      var ia = top.indexOf(a.key), ib = top.indexOf(b.key);
+      if (ia < 0) ia = 99; if (ib < 0) ib = 99;
+      return ia - ib;
+    });
+  }
+
   function renderIndices() {
-    var items = mergedIndices();
+    var items = sortIndicesForRegion(mergedIndices());
     var badge = $('#indicesBadge');
     var note = $('#indicesNote');
     var body = $('#indicesBody');
@@ -963,7 +1091,7 @@
         '<div><div class="idx-name"><span class="fl cc">' + esc(it.cc || '') + '</span><span class="nm">' + esc(nm(nameObj)) + '</span>' +
           (it.live ? '' : '<span class="idx-src-tag">' + esc(t('refTag')) + '</span>') + '</div>' +
           '<div class="idx-city">' + esc(city) + (city ? ' · ' : '') + esc(it.symbol) + '</div></div>' +
-        '<div class="idx-val">' + fmtNum(it.price) + '</div>' +
+        '<div class="idx-val">' + fmtNum(it.price) + (it.currency ? '<span class="idx-cur">' + esc(it.currency) + '</span>' : '') + '</div>' +
         '<div class="idx-chg-row"><span class="chg ' + cls + '">' + arrow + ' ' + sign + Math.abs(pct).toFixed(2) + '%</span>' +
           '<span class="idx-meta">' + esc(t('prevClose')) + ' ' + fmtNum(it.prevClose) + ' · ' + esc(it.timeLabel) + '</span></div>' +
         '<div class="idx-spark">' + sparkSvg(it.spark, dir) + '</div>' +
@@ -2272,7 +2400,7 @@
     }
     var st = indicesStatus(items);
     var picked = [];
-    OV_INDEX_KEYS.forEach(function (k) {
+    (regionInfo().top || OV_INDEX_KEYS).forEach(function (k) {
       for (var i = 0; i < items.length; i++) if (items[i].key === k) { picked.push(items[i]); break; }
     });
     items.forEach(function (it) { if (picked.length < 4 && picked.indexOf(it) < 0) picked.push(it); });
@@ -2334,12 +2462,18 @@
   }
 
   // 지금 앱 언어의 뉴스. 그 언어 데이터가 없으면 영어 → 한국어 → 있는 아무 언어 순으로 대체한다.
+  // v15: 그 나라 에디션 우선 — 필리핀(PH)의 영어 기기는 필리핀 현지 영어 뉴스(en-ph)를 본다.
+  function newsLangKey() {
+    var r = regionInfo();
+    if (r.news && r.news[S.lang]) return r.news[S.lang];
+    return S.lang;
+  }
   function newsLangData() {
     var d = S.news;
     if (!d || !d.items) return null;
     var have = Object.keys(d.items).filter(function (l) { return newsCountOf(d.items[l]) > 0; });
     if (!have.length) return null;
-    var lang = S.lang, fb = false;
+    var lang = newsLangKey(), fb = false;
     if (have.indexOf(lang) < 0) {
       var alt = ['en', 'ko'].filter(function (l) { return have.indexOf(l) >= 0; });
       lang = alt.length ? alt[0] : have[0];
@@ -2392,9 +2526,11 @@
     if (h < 24) return t('newsHourAgo', { n: h });
     var dd = new Date(t0);
     try {
-      var loc = LOCALE[S.lang] || 'en-US';
-      if (h < 48) return t('newsYesterday') + ' ' + new Intl.DateTimeFormat(loc, { hour: '2-digit', minute: '2-digit', hour12: false }).format(dd);
-      return new Intl.DateTimeFormat(loc, { month: 'short', day: 'numeric' }).format(dd);
+      var loc = LOCALE[S.lang] || 'en-US', tz = tzName();
+      var o1 = { hour: '2-digit', minute: '2-digit', hour12: false }; if (tz) o1.timeZone = tz;
+      var o2 = { month: 'short', day: 'numeric' }; if (tz) o2.timeZone = tz;
+      if (h < 48) return t('newsYesterday') + ' ' + new Intl.DateTimeFormat(loc, o1).format(dd);
+      return new Intl.DateTimeFormat(loc, o2).format(dd);
     } catch (e) { return dd.getMonth() + 1 + '/' + dd.getDate(); }
   }
 
@@ -2440,7 +2576,7 @@
   function newsNoteText(d) {
     var s = t('newsNote');
     if (d && d.fb) {
-      var nameKey = { ko: 'langNameKo', en: 'langNameEn', es: 'langNameEs', ja: 'langNameJa', zh: 'langNameZh', fr: 'langNameFr', de: 'langNameDe', ru: 'langNameRu', hi: 'langNameHi' }[d.lang] || '';
+      var nameKey = { ko: 'langNameKo', en: 'langNameEn', es: 'langNameEs', ja: 'langNameJa', zh: 'langNameZh', fr: 'langNameFr', de: 'langNameDe', ru: 'langNameRu', hi: 'langNameHi', id: 'langNameId', ms: 'langNameMs', th: 'langNameTh', vi: 'langNameVi', my: 'langNameMy', fil: 'langNameFil', 'en-ph': 'langNameEn' }[d.lang] || '';
       s += ' ' + t('newsFallbackNote', { lang: nameKey ? t(nameKey) : d.lang });
     }
     return s;
@@ -2539,6 +2675,11 @@
     if (LANGS.indexOf(lang) < 0 || lang === S.lang) { closeLangMenu(); return; }
     S.lang = lang;
     LS.set('mp_lang', lang);
+    var newRegion = resolveRegion(lang);
+    if (newRegion !== S.region) {
+      S.region = newRegion;
+      if (!LS.get('mp_city', null) && !S.customLoc) { S.cityId = regionInfo().city; loadWeather(); }
+    }
     applyI18n();
     renderFortuneChips(); renderFortune();
     if (S.weather) renderWeather();

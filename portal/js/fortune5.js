@@ -113,8 +113,8 @@
 
   function yearLabel(year, lang) {
     var F = root.MPFortune;
-    var yi = yearInfo(year), color = COLOR_NAME[lang][yi.colorIdx];
-    var animalName = (F && F.ANIMALS[yi.animalIdx]) ? (F.ANIMALS[yi.animalIdx].name[lang] || F.ANIMALS[yi.animalIdx].name.ko) : ANIMAL_FALLBACK.ko[yi.animalIdx];
+    var yi = yearInfo(year), color = (COLOR_NAME[lang] || COLOR_NAME.en)[yi.colorIdx];
+    var animalName = (F && F.ANIMALS[yi.animalIdx]) ? (F.ANIMALS[yi.animalIdx].name[lang] || F.ANIMALS[yi.animalIdx].name.en || F.ANIMALS[yi.animalIdx].name.ko) : (ANIMAL_FALLBACK[lang] || ANIMAL_FALLBACK.en || ANIMAL_FALLBACK.ko)[yi.animalIdx];
     if (lang === 'ko') return year + ' ' + yi.ganjiKo + '년 · ' + color + ' ' + animalName + '의 해';
     if (lang === 'ja') return year + ' ' + yi.ganjiHanja + '年 · ' + color + animalName + 'の年';
     if (lang === 'zh') return year + ' ' + yi.ganjiHanja + '年 · ' + color + animalName + '年';
