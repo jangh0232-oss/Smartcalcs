@@ -1,7 +1,7 @@
 {
   "name": "오늘한눈 — 날씨·운세·세계지수",
   "short_name": "오늘한눈",
-  "description": "날씨, 오늘의 운세, 세계 종합주가지수(KOSPI·KOSDAQ·S&P 500·NASDAQ·Nikkei 225·Hang Seng·DAX)를 한눈에 보는 5개 언어(KO·EN·ES·JA·ZH) 대시보드.",
+  "description": "날씨, 오늘의 나의 운세, 세계 종합주가지수(KOSPI·KOSDAQ·S&P 500·NASDAQ·Nikkei 225·Hang Seng·DAX)를 한눈에 보는 5개 언어(KO·EN·ES·JA·ZH) 대시보드.",
   "lang": "ko",
   "dir": "ltr",
   "start_url": "./",
@@ -19,7 +19,7 @@
   ],
   "shortcuts": [
     { "name": "날씨", "short_name": "날씨", "url": "./#weather", "icons": [{ "src": "./icons/icon-192.png", "sizes": "192x192" }] },
-    { "name": "오늘의 운세", "short_name": "운세", "url": "./#fortune", "icons": [{ "src": "./icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "오늘의 나의 운세", "short_name": "운세", "url": "./#fortune", "icons": [{ "src": "./icons/icon-192.png", "sizes": "192x192" }] },
     { "name": "세계 지수", "short_name": "지수", "url": "./#indices", "icons": [{ "src": "./icons/icon-192.png", "sizes": "192x192" }] }
   ]
 }
