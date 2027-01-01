@@ -16,7 +16,7 @@
 | `js/portal-i18n.js` | 포털 전용 9개 언어 문자열 |
 | `js/fortune.js` · `js/fortune5.js` · `js/i18n.js` | `today/js/` 에서 복사한 운세 엔진·기본 9개 언어 문자열 |
 | `data/indices-extra.json` | today 지수 7종 외 보충 스냅샷(다우·센섹스·니프티·FTSE·CAC·IBEX·유로스톡스·상하이) — 생성: `work/morning_pulse/build_portal_indices.py` |
-| `manifest.json` · `sw.js` | PWA(설치·오프라인 셸). 캐시 이름 `today-portal-v6` |
+| `manifest.json` · `sw.js` | PWA(설치·오프라인 셸). 캐시 이름 `today-portal-v7` |
 | `icons/` | `today/icons/` 와 같은 아이콘 |
 
 데이터: `../today/data/news.json`(9개 언어 헤드라인 — 제목·원문 링크만), `../today/data/indices.json` + `data/indices-extra.json`.

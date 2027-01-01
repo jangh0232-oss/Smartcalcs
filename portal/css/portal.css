@@ -291,6 +291,20 @@ main { flex: 1 1 auto; min-height: 0; }
 .foot-links { margin-top: 1px !important; }
 .footer a { color: var(--muted); text-decoration: underline; }
 
+/* ── v7: 세로 여백 균등 배분 ─────────────────────────────────────────────
+ * v6까지는 main{flex:1} 이 남는 세로 공간(ko 390×844에서 약 28px)을 전부 지수 카드 아래에 몰아넣어
+ *   헤더~첫 카드 0px · 카드 사이 6px · 지수~안내문 28px — 위는 빽빽, 아래는 휑했다.
+ * v7은 남는 세로 공간을 7칸(헤더 아래 1 · 카드 사이 5 · 지수~안내문 1)에 똑같이 나눠 넣고,
+ *   안내문(footer)과 평가 위젯(#srfb-host)을 화면 맨 밑까지 내린다(ko 9.5px씩, ja/fr/ru 7.5px씩).
+ * 세로 공간이 모자라는 화면(높이 835px 미만)에서는 이 블록을 적용하지 않아 기존 6px 간격 그대로 둔다.
+ *   (space-evenly + gap:0 은 여유가 없으면 간격이 0이 되므로 높이를 가려 적용한다. 360×640·데스크톱은 기존 그대로) */
+@media (max-width: 759px) and (min-height: 835px) {
+  .app { padding-bottom: 0; }
+  main { display: flex; flex-direction: column; }
+  .cards { flex: 1 0 auto; justify-content: space-evenly; gap: 0; }
+  .footer { margin-top: 0; }
+}
+
 /* ── desktop: 2 columns ─────────────────── */
 @media (min-width: 760px) {
   .app { max-width: 860px; }

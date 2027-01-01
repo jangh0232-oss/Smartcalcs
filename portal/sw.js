@@ -1,7 +1,8 @@
-/* 오늘한눈 포털 시범판 (portal/) — service worker (0원 정적 호스팅·오프라인 셸) · v6 · 카드 순서: 검색→쇼핑→뉴스→날씨→운세→지수
+/* 오늘한눈 포털 시범판 (portal/) — service worker (0원 정적 호스팅·오프라인 셸) · v7 · 카드 순서: 검색→쇼핑→뉴스→날씨→운세→지수
  * v6: 검색·쇼핑 카드 입력창·버튼·인기 검색어 칩 테두리를 밝은 하늘색으로
+ * v7: 세로 여백 균등 배분 — 상단 여백·카드 간격·안내문 위 여백을 같게 나누고, 안내문·평가 위젯은 화면 맨 밑까지
  * 뉴스·지수 JSON 은 ../today/data/ 의 공용 데이터를 그대로 읽는다(네트워크 우선 → 실패 시 캐시). */
-var CACHE = 'today-portal-v6';
+var CACHE = 'today-portal-v7';
 var SHELL = [
   './', './index.html', './manifest.json',
   './css/portal.css',
