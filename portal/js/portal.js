@@ -24,8 +24,8 @@
   var LANG_NAME = { ko: '한국어', en: 'English', es: 'Español', ja: '日本語', zh: '中文', fr: 'Français', de: 'Deutsch', ru: 'Русский', hi: 'हिन्दी' };
 
   /* ───────────────────────── 💰 제휴(어필리에이트) 자리 ─────────────────────────
-   * 지금은 계정이 없어 비워 둡니다(일반 검색·쇼핑 URL 그대로).
-   * 계정이 생기면 아래 값만 채우면 모든 쇼핑 링크에 자동으로 붙습니다.
+   * 한국 쿠팡파트너스(AF48049811)와 미국 아마존 어소시에이트(daysnap0c-20) 코드가 들어 있습니다.
+   * 아래 값만 바꾸면 모든 쇼핑 링크에 자동으로 붙습니다.
    *  - coupangPartnersCode: 쿠팡파트너스 추적 코드 (예: 'AF1234567') → 쿠팡 링크에 &lptag=<코드>
    *  - amazonAssociateTag: 아마존 어소시에이트 태그 (예: 'todaylook-20') → amazonTagHosts 에 적은 도메인 링크에만 &tag=<태그>
    *  - amazonTagHosts: 그 태그가 유효한 아마존 도메인. 어소시에이트 계정은 나라(도메인)마다 따로 가입해야 하므로
@@ -33,7 +33,7 @@
    * Google 쇼핑은 제휴 프로그램이 따로 없어 일반 링크로 둔다.
    */
   var AFFILIATE = {
-    coupangPartnersCode: '',
+    coupangPartnersCode: 'AF48049811',
     amazonAssociateTag: 'daysnap0c-20',
     amazonTagHosts: ['www.amazon.com']
   };
