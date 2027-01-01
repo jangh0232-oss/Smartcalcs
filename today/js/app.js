@@ -56,7 +56,7 @@
   }
   var SD_PERIODS = ['1M', '3M', '6M', '1Y'];
   var SD_MA_DEFS = [{ k: 5, cls: 'ma5', color: '#f2c14e', label: 'MA5' }, { k: 20, cls: 'ma20', color: '#22c58b', label: 'MA20' }, { k: 60, cls: 'ma60', color: '#a78bfa', label: 'MA60' }];
-  var SD_UP = '#ef4444', SD_DOWN = '#3b82f6', SD_FLAT = '#8fa5ba';
+  var SD_UP = '#e03131', SD_DOWN = '#1971c2', SD_FLAT = '#64748b';
   var HOME_MODE_KEY = 'morning_pulse_home_market_mode';
 
   var LS = {
@@ -858,7 +858,7 @@
       return [x, y];
     });
     var d = pts.map(function (p, i) { return (i ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1); }).join(' ');
-    var color = dir > 0 ? '#ff6b6b' : (dir < 0 ? '#4da3ff' : '#8fa5ba');
+    var color = dir > 0 ? '#d92d20' : (dir < 0 ? '#1668d1' : '#64748b');
     var last = pts[pts.length - 1];
     return '<svg width="' + w + '" height="' + h + '" viewBox="0 0 ' + w + ' ' + h + '" aria-hidden="true">' +
       '<path d="' + d + '" fill="none" stroke="' + color + '" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" opacity=".9"/>' +
@@ -1624,9 +1624,9 @@
     var up = c > o || (c === o && c >= pc);
     var col = S.sdChartMode === 'line' ? L.areaCol : (up ? SD_UP : SD_DOWN);
     var s = '';
-    s += '<line class="sd-cross-v" x1="' + cx.toFixed(1) + '" x2="' + cx.toFixed(1) + '" y1="' + L.priceTop + '" y2="' + L.volBot + '" stroke="rgba(255,255,255,.55)" stroke-width="1" stroke-dasharray="3 3"/>';
-    s += '<line class="sd-cross-h" x1="' + L.x0 + '" x2="' + L.x1 + '" y1="' + cy.toFixed(1) + '" y2="' + cy.toFixed(1) + '" stroke="rgba(255,255,255,.45)" stroke-width="1" stroke-dasharray="3 3"/>';
-    s += '<circle class="sd-cross-dot" cx="' + cx.toFixed(1) + '" cy="' + cy.toFixed(1) + '" r="3.2" fill="' + col + '" stroke="#07121e" stroke-width="1.3"/>';
+    s += '<line class="sd-cross-v" x1="' + cx.toFixed(1) + '" x2="' + cx.toFixed(1) + '" y1="' + L.priceTop + '" y2="' + L.volBot + '" stroke="rgba(15,40,70,.55)" stroke-width="1" stroke-dasharray="3 3"/>';
+    s += '<line class="sd-cross-h" x1="' + L.x0 + '" x2="' + L.x1 + '" y1="' + cy.toFixed(1) + '" y2="' + cy.toFixed(1) + '" stroke="rgba(15,40,70,.45)" stroke-width="1" stroke-dasharray="3 3"/>';
+    s += '<circle class="sd-cross-dot" cx="' + cx.toFixed(1) + '" cy="' + cy.toFixed(1) + '" r="3.2" fill="' + col + '" stroke="#ffffff" stroke-width="1.3"/>';
     var tagY = Math.max(L.priceTop, Math.min(L.priceBot - 17, cy - 8.5));
     s += '<rect x="' + (L.x1 + 2) + '" y="' + tagY.toFixed(1) + '" width="' + (L.axisW - 4) + '" height="17" rx="4" fill="' + col + '"/>';
     s += '<text class="sd-cross-pt" x="' + (L.W - 4) + '" y="' + (tagY + 12).toFixed(1) + '" text-anchor="end" font-size="' + L.axisFont + '" font-weight="800" fill="#ffffff">' + esc(sdPricePlain(L.st, c)) + '</text>';
@@ -1732,15 +1732,15 @@
       var val = Math.round(tv / step) * step;
       var yy = y(val);
       if (yy < priceTop + 5 || yy > priceBot - 3) continue;
-      out.push('<line class="sd-grid" x1="' + x0 + '" x2="' + x1 + '" y1="' + yy.toFixed(1) + '" y2="' + yy.toFixed(1) + '" stroke="rgba(255,255,255,.10)" stroke-width="1" stroke-dasharray="3 4"/>');
-      out.push('<text class="sd-axis-lbl" x="' + (W - 2) + '" y="' + (yy + 3.2).toFixed(1) + '" text-anchor="end" font-size="' + axisFont + '" fill="#8fa5ba">' + esc(sdAxisPrice(val, step, curDec)) + '</text>');
+      out.push('<line class="sd-grid" x1="' + x0 + '" x2="' + x1 + '" y1="' + yy.toFixed(1) + '" y2="' + yy.toFixed(1) + '" stroke="rgba(15,40,70,.14)" stroke-width="1" stroke-dasharray="3 4"/>');
+      out.push('<text class="sd-axis-lbl" x="' + (W - 2) + '" y="' + (yy + 3.2).toFixed(1) + '" text-anchor="end" font-size="' + axisFont + '" fill="#56698a">' + esc(sdAxisPrice(val, step, curDec)) + '</text>');
     }
-    out.push('<line class="sd-sep" x1="' + (x1 + 1) + '" x2="' + (x1 + 1) + '" y1="' + priceTop + '" y2="' + volBot + '" stroke="rgba(255,255,255,.16)" stroke-width="1"/>');
+    out.push('<line class="sd-sep" x1="' + (x1 + 1) + '" x2="' + (x1 + 1) + '" y1="' + priceTop + '" y2="' + volBot + '" stroke="rgba(15,40,70,.26)" stroke-width="1"/>');
 
     // 기준가(기간 시작 종가) 점선
     var yb = y(base);
     if (yb >= priceTop && yb <= priceBot) {
-      out.push('<line class="sd-base-line" x1="' + x0 + '" x2="' + x1 + '" y1="' + yb.toFixed(1) + '" y2="' + yb.toFixed(1) + '" stroke="rgba(242,193,78,.58)" stroke-width="1" stroke-dasharray="5 3"/>');
+      out.push('<line class="sd-base-line" x1="' + x0 + '" x2="' + x1 + '" y1="' + yb.toFixed(1) + '" y2="' + yb.toFixed(1) + '" stroke="rgba(180,110,10,.62)" stroke-width="1" stroke-dasharray="5 3"/>');
     }
 
     // 캔들 or 선(에어리어)
@@ -1769,7 +1769,7 @@
       out.push('<g class="sd-line-grp" id="sdLineGrp">' +
         '<path class="sd-area" d="' + areaD + '" fill="url(#sdAreaGrad)" stroke="none"/>' +
         '<path class="sd-line" d="' + lineD + '" fill="none" stroke="' + areaCol + '" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>' +
-        '<circle cx="' + xc(n - 1).toFixed(2) + '" cy="' + y(last).toFixed(2) + '" r="3" fill="' + areaCol + '" stroke="#0d1e31" stroke-width="1.2"/></g>');
+        '<circle cx="' + xc(n - 1).toFixed(2) + '" cy="' + y(last).toFixed(2) + '" r="3" fill="' + areaCol + '" stroke="#ffffff" stroke-width="1.2"/></g>');
     }
 
     // 이동평균선 MA5 · MA20 · MA60
@@ -1799,15 +1799,15 @@
       var tx = anchor === 'start' ? cx2 + 5 : (anchor === 'end' ? cx2 - 5 : cx2);
       var ty = isHigh ? Math.max(priceTop + 9, cy - 8) : Math.min(priceBot - 2, cy + 14);
       return '<circle class="' + (isHigh ? 'sd-hi-dot' : 'sd-lo-dot') + '" cx="' + cx2.toFixed(2) + '" cy="' + cy.toFixed(2) + '" r="2.6" fill="none" stroke="' + (isHigh ? '#ff8b8b' : '#7cc8ff') + '" stroke-width="1.4"/>' +
-        '<text class="' + (isHigh ? 'sd-hi-lbl' : 'sd-lo-lbl') + '" x="' + tx.toFixed(2) + '" y="' + ty.toFixed(2) + '" text-anchor="' + anchor + '" font-size="' + (isDesktop ? 11.5 : 10.2) + '" font-weight="800" fill="' + (isHigh ? '#ff9c9c' : '#7cc8ff') + '" stroke="#0d1e31" stroke-width="3" paint-order="stroke">' + esc(txt) + '</text>';
+        '<text class="' + (isHigh ? 'sd-hi-lbl' : 'sd-lo-lbl') + '" x="' + tx.toFixed(2) + '" y="' + ty.toFixed(2) + '" text-anchor="' + anchor + '" font-size="' + (isDesktop ? 11.5 : 10.2) + '" font-weight="800" fill="' + (isHigh ? '#c92a2a' : '#1668d1') + '" stroke="#ffffff" stroke-width="3" paint-order="stroke">' + esc(txt) + '</text>';
     }
     out.push('<g class="sd-markers" id="sdMarkers">' + marker(hiJ, true) + marker(loJ, false) + '</g>');
 
     // 거래량 막대 (같은 X축, 상승 빨강 / 하락 파랑 반투명) + 우측 최대값 눈금
     var vs = [];
-    vs.push('<line class="sd-grid" x1="' + x0 + '" x2="' + x1 + '" y1="' + volTop + '" y2="' + volTop + '" stroke="rgba(255,255,255,.08)" stroke-width="1" stroke-dasharray="3 4"/>');
-    vs.push('<line x1="' + x0 + '" x2="' + x1 + '" y1="' + volBot + '" y2="' + volBot + '" stroke="rgba(255,255,255,.16)" stroke-width="1"/>');
-    vs.push('<text class="sd-vol-max" x="' + (W - 2) + '" y="' + (volTop + 10) + '" text-anchor="end" font-size="' + axisFont + '" font-weight="700" fill="#8fa5ba">' + esc(sdFmtVol(maxV)) + '</text>');
+    vs.push('<line class="sd-grid" x1="' + x0 + '" x2="' + x1 + '" y1="' + volTop + '" y2="' + volTop + '" stroke="rgba(15,40,70,.12)" stroke-width="1" stroke-dasharray="3 4"/>');
+    vs.push('<line x1="' + x0 + '" x2="' + x1 + '" y1="' + volBot + '" y2="' + volBot + '" stroke="rgba(15,40,70,.26)" stroke-width="1"/>');
+    vs.push('<text class="sd-vol-max" x="' + (W - 2) + '" y="' + (volTop + 10) + '" text-anchor="end" font-size="' + axisFont + '" font-weight="700" fill="#56698a">' + esc(sdFmtVol(maxV)) + '</text>');
     for (var k4 = 0; k4 < n; k4++) {
       var j4 = from + k4, v4 = hist.v[j4] || 0;
       var o4 = hist.o[j4], c4 = hist.c[j4], pc4 = j4 > 0 ? hist.c[j4 - 1] : o4;
@@ -1824,7 +1824,7 @@
     idxs.forEach(function (k5) {
       var anchor5 = k5 === 0 ? 'start' : (k5 === n - 1 ? 'end' : 'middle');
       var tx5 = k5 === 0 ? x0 : (k5 === n - 1 ? x1 : xc(k5));
-      ax += '<text class="sd-x-lbl" x="' + tx5.toFixed(1) + '" y="' + (volBot + 14.5).toFixed(1) + '" text-anchor="' + anchor5 + '" font-size="' + axisFont + '" fill="#8fa5ba">' + esc(sdDateShort(hist.t[from + k5])) + '</text>';
+      ax += '<text class="sd-x-lbl" x="' + tx5.toFixed(1) + '" y="' + (volBot + 14.5).toFixed(1) + '" text-anchor="' + anchor5 + '" font-size="' + axisFont + '" fill="#56698a">' + esc(sdDateShort(hist.t[from + k5])) + '</text>';
     });
     out.push('<g class="sd-x-axis">' + ax + '</g>');
 
@@ -2030,6 +2030,8 @@
   // 좁은 화면·긴 문구에서도 카드 높이가 1:1:1 로 같고 내용이 잘리지 않게 한다.
   // (넓은 화면은 첫 화면 높이를 flex 로 채우므로 내용이 작으면 그대로 균등 분할된다.)
   var fitRaf = 0;
+  // v12: '오늘의 뉴스' 카드를 다른 카드보다 22% 크게 (flex-grow 비중). CSS .ov-news{flex-grow:1.22} 와 같은 값.
+  var OV_CARD_WEIGHTS = { weather: 1, news: 1.22, fortune: 1, indices: 1 };
   function fitOvCards() {
     if (fitRaf) cancelAnimationFrame(fitRaf);
     fitRaf = requestAnimationFrame(function () {
@@ -2040,12 +2042,15 @@
       box.style.minHeight = '';
       var cs = getComputedStyle(box);
       var gap = parseFloat(cs.rowGap) || parseFloat(cs.gap) || 0;
-      var maxH = 0;
+      // v12: 카드마다 flex 비중(가중치)이 달라도 내용이 잘리지 않게: 필요 높이 = max(내용/가중치) × 가중치 합
+      var maxH = 0, sumW = 0;
       CARD_KEYS.forEach(function (k) {
         var el = document.getElementById(CARD_CONTENT_IDS[k]);
-        if (el) maxH = Math.max(maxH, el.getBoundingClientRect().height + 2); // + 2px card border
+        var w = OV_CARD_WEIGHTS[k] || 1;
+        sumW += w;
+        if (el) maxH = Math.max(maxH, (el.getBoundingClientRect().height + 2) / w); // + 2px card border
       });
-      if (maxH > 0) box.style.minHeight = Math.ceil(maxH * CARD_KEYS.length + gap * (CARD_KEYS.length - 1)) + 'px';
+      if (maxH > 0) box.style.minHeight = Math.ceil(maxH * sumW + gap * (CARD_KEYS.length - 1)) + 'px';
     });
   }
 
@@ -2056,7 +2061,7 @@
     var off = C * (1 - score / 100);
     var svg = '<svg viewBox="0 0 64 64" aria-hidden="true">' +
       '<defs><linearGradient id="' + gradId + '" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#22c58b"/><stop offset="1" stop-color="#f2c14e"/></linearGradient></defs>' +
-      '<circle cx="32" cy="32" r="' + R + '" fill="none" stroke="rgba(255,255,255,.11)" stroke-width="6"/>' +
+      '<circle cx="32" cy="32" r="' + R + '" fill="none" stroke="rgba(15,40,70,.10)" stroke-width="6"/>' +
       '<circle cx="32" cy="32" r="' + R + '" fill="none" stroke="url(#' + gradId + ')" stroke-width="6" stroke-linecap="round" stroke-dasharray="' + C.toFixed(1) + '" stroke-dashoffset="' + off.toFixed(1) + '"/>' +
       '</svg>';
     return '<span class="score-badge ' + cls + '" role="img" aria-label="' + esc(label + ' ' + score + t('scoreUnit').trim()) + '">' + svg +
@@ -2108,6 +2113,25 @@
     fitOvCards();
   }
 
+  // v12: 운세 카드용 커스텀 일러스트 — 부채꼴로 펼친 타로 카드 세 장 (금별 · 초승달)
+  function tarotSvgHtml() {
+    return '<span class="ovc-tarot-wrap" aria-hidden="true">' +
+      '<svg class="ovc-tarot" viewBox="0 0 72 72" width="60" height="60">' +
+        '<defs>' +
+          '<linearGradient id="trtA" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7c5cff"/><stop offset="1" stop-color="#2f7cf6"/></linearGradient>' +
+          '<linearGradient id="trtB" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffb347"/><stop offset="1" stop-color="#ff6b81"/></linearGradient>' +
+          '<linearGradient id="trtC" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#fff1c9"/></linearGradient>' +
+        '</defs>' +
+        '<g transform="rotate(-24 36 62)"><rect x="13" y="16" width="24" height="38" rx="4.5" fill="url(#trtA)" stroke="#ffffff" stroke-width="1.7"/><rect x="16.6" y="19.6" width="16.8" height="30.8" rx="2.4" fill="none" stroke="rgba(255,255,255,.6)" stroke-width="1"/></g>' +
+        '<g transform="rotate(24 36 62)"><rect x="35" y="16" width="24" height="38" rx="4.5" fill="url(#trtB)" stroke="#ffffff" stroke-width="1.7"/><rect x="38.6" y="19.6" width="16.8" height="30.8" rx="2.4" fill="none" stroke="rgba(255,255,255,.65)" stroke-width="1"/></g>' +
+        '<g><rect x="25" y="11" width="26" height="43" rx="5" fill="url(#trtC)" stroke="#d99a12" stroke-width="1.9"/>' +
+          '<path d="M39 18.2l2.4 5.3 5.8.5-4.4 3.8 1.3 5.6-5.1-3-5.1 3 1.3-5.6-4.4-3.8 5.8-.5z" fill="#f0a30a"/>' +
+          '<path d="M34.6 38.6a5.6 5.6 0 1 1 7.6 5.1 4.6 4.6 0 0 0-7.6-5.1z" fill="#3b6ff0"/>' +
+          '<circle cx="47.5" cy="44.4" r="1.5" fill="#7c5cff"/><circle cx="29.2" cy="47.6" r="1.2" fill="#ff6b81"/>' +
+        '</g>' +
+      '</svg></span>';
+  }
+
   function renderOvFortune() {
     var el = $('#ovFortune'); if (!el) return;
     var btn = document.getElementById(CARD_OPEN_IDS.fortune);
@@ -2136,7 +2160,10 @@
     el.innerHTML = ovHead('✦', t('fortuneTitle'), 'gold') +
       '<span class="ov-body"><span class="ovc-fx">' +
         scoreBadge(r.total, 'ov-score', 'ovFxGrad') +
-        '<span class="ovc-fx-sign' + (S.profile ? ' has-bd' : '') + '">' + signHtml + '<span class="ovc-grade">' + esc(nm(g.label)) + '</span></span>' +
+        '<span class="ovc-fx-top">' +
+          tarotSvgHtml() +
+          '<span class="ovc-fx-sign' + (S.profile ? ' has-bd' : '') + '">' + signHtml + '<span class="ovc-grade">' + esc(nm(g.label)) + '</span></span>' +
+        '</span>' +
         '<span class="ovc-fx-list">' + bullets + '</span>' +
       '</span></span>';
     if (btn) btn.setAttribute('aria-label', t('fortuneTitle') + ': ' + signText + ' ' + r.total + t('scoreUnit').trim() + ' — ' + t('detailSee'));
@@ -2150,6 +2177,27 @@
       '<span class="ov-mode-btn' + (watchOn ? '' : ' active') + '" role="tab" tabindex="0" aria-selected="' + (watchOn ? 'false' : 'true') + '" data-home-mode="indices">' + esc(t('ovModeIndices')) + '</span>' +
       '<span class="ov-mode-btn' + (watchOn ? ' active' : '') + '" role="tab" tabindex="0" aria-selected="' + (watchOn ? 'true' : 'false') + '" data-home-mode="watch">' + esc(t('ovModeWatch')) + '</span>' +
     '</span>';
+  }
+
+  // v12: 지수 카드 칸 안의 작은 스파크라인(최근 12회 종가 실측값 — 없으면 그리지 않음)
+  var ovSparkSeq = 0;
+  function ovSparkSvg(vals, dir) {
+    if (!vals || vals.length < 2) return '';
+    var w = 56, h = 22, pad = 2.5;
+    var min = Math.min.apply(null, vals), max = Math.max.apply(null, vals), span = (max - min) || 1;
+    var pts = vals.map(function (v, i) {
+      return [pad + (i / (vals.length - 1)) * (w - pad * 2), (h - pad) - ((v - min) / span) * (h - pad * 2)];
+    });
+    var d = pts.map(function (p, i) { return (i ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1); }).join(' ');
+    var col = dir > 0 ? '#d92d20' : (dir < 0 ? '#1668d1' : '#64748b');
+    var last = pts[pts.length - 1];
+    var area = d + ' L' + last[0].toFixed(1) + ' ' + h + ' L' + pts[0][0].toFixed(1) + ' ' + h + ' Z';
+    var gid = 'ovsp' + (ovSparkSeq++);
+    return '<svg class="ovc-spark-svg" width="' + w + '" height="' + h + '" viewBox="0 0 ' + w + ' ' + h + '" aria-hidden="true">' +
+      '<defs><linearGradient id="' + gid + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + col + '" stop-opacity=".26"/><stop offset="1" stop-color="' + col + '" stop-opacity="0"/></linearGradient></defs>' +
+      '<path d="' + area + '" fill="url(#' + gid + ')"/>' +
+      '<path d="' + d + '" fill="none" stroke="' + col + '" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>' +
+      '<circle cx="' + last[0].toFixed(1) + '" cy="' + last[1].toFixed(1) + '" r="2.2" fill="' + col + '"/></svg>';
   }
 
   function renderOvIndices() {
@@ -2218,6 +2266,7 @@
         '<span class="ovc-idx-name"><span class="cc">' + esc(it.cc || '') + '</span><span class="nm">' + esc(nm(nameObj)) + '</span></span>' +
         '<span class="chg ' + cls + '">' + arrow + ' ' + sign + Math.abs(pct).toFixed(2) + '%</span>' +
         '<span class="ovc-idx-val">' + fmtNum(it.price) + '</span>' +
+        '<span class="ovc-idx-spark">' + ovSparkSvg(it.spark, dir) + '</span>' +
       '</span>';
     }).join('');
     el.innerHTML = head +

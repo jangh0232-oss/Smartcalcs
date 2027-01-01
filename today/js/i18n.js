@@ -3,7 +3,8 @@ window.MPI18N = {
   ko: {
     appName: '오늘한눈',
     tagline: '날씨·뉴스·운세·세계지수',
-    pageTitle: '오늘한눈 — 날씨·뉴스·운세·세계지수',
+    freeBadge: '모두 무료',
+    pageTitle: '오늘한눈 — 날씨·뉴스·운세·세계지수 · 모두 무료',
     langName: '한국어',
     tabWeather: '날씨', tabFortune: '운세', tabIndices: '지수', tabOverview: '한눈에',
     backToOverview: '한눈에로 돌아가기',
@@ -131,7 +132,8 @@ window.MPI18N = {
   en: {
     appName: 'DaySnap',
     tagline: 'Weather · News · Luck · Markets',
-    pageTitle: 'DaySnap — Weather · News · Luck · Markets',
+    freeBadge: '100% FREE',
+    pageTitle: 'DaySnap — Weather · News · Luck · Markets · 100% FREE',
     langName: 'English',
     tabWeather: 'Weather', tabFortune: 'Luck', tabIndices: 'Markets', tabOverview: 'Overview',
     backToOverview: 'Back to overview',
@@ -259,7 +261,8 @@ window.MPI18N = {
   es: {
     appName: 'HoyEnUno',
     tagline: 'Clima · Noticias · Suerte · Bolsa',
-    pageTitle: 'HoyEnUno — Clima · Noticias · Suerte · Bolsa',
+    freeBadge: 'TODO GRATIS',
+    pageTitle: 'HoyEnUno — Clima · Noticias · Suerte · Bolsa · TODO GRATIS',
     langName: 'Español',
     tabWeather: 'Clima', tabFortune: 'Suerte', tabIndices: 'Mercados', tabOverview: 'Resumen',
     backToOverview: 'Volver al resumen',
@@ -387,7 +390,8 @@ window.MPI18N = {
   ja: {
     appName: '今日ひとめ',
     tagline: '天気・ニュース・運勢・株価',
-    pageTitle: '今日ひとめ — 天気・ニュース・運勢・株価',
+    freeBadge: 'すべて無料',
+    pageTitle: '今日ひとめ — 天気・ニュース・運勢・株価・すべて無料',
     langName: '日本語',
     tabWeather: '天気', tabFortune: '運勢', tabIndices: '株価', tabOverview: 'ひとめ',
     backToOverview: 'ひとめに戻る',
@@ -515,7 +519,8 @@ window.MPI18N = {
   zh: {
     appName: '今日一览',
     tagline: '天气·新闻·运势·全球指数',
-    pageTitle: '今日一览 — 天气·新闻·运势·全球指数',
+    freeBadge: '全部免费',
+    pageTitle: '今日一览 — 天气·新闻·运势·全球指数·全部免费',
     langName: '中文',
     tabWeather: '天气', tabFortune: '运势', tabIndices: '指数', tabOverview: '总览',
     backToOverview: '返回总览',
@@ -643,7 +648,8 @@ window.MPI18N = {
   fr: {
     appName: 'DaySnap',
     tagline: 'Météo · Actu · Chance · Marchés',
-    pageTitle: 'DaySnap — Météo · Actu · Chance · Marchés',
+    freeBadge: 'TOUT GRATUIT',
+    pageTitle: 'DaySnap — Météo · Actu · Chance · Marchés · TOUT GRATUIT',
     langName: 'Français',
     tabWeather: 'Météo',
     tabFortune: 'Chance',
@@ -863,7 +869,8 @@ window.MPI18N = {
   de: {
     appName: 'DaySnap',
     tagline: 'Wetter · News · Glück · Börse',
-    pageTitle: 'DaySnap — Wetter · News · Glück · Börse',
+    freeBadge: 'ALLES KOSTENLOS',
+    pageTitle: 'DaySnap — Wetter · News · Glück · Börse · ALLES KOSTENLOS',
     langName: 'Deutsch',
     tabWeather: 'Wetter',
     tabFortune: 'Glück',
@@ -1083,7 +1090,8 @@ window.MPI18N = {
   ru: {
     appName: 'DaySnap',
     tagline: 'Погода · Новости · Удача · Рынки',
-    pageTitle: 'DaySnap — Погода · Новости · Удача · Рынки',
+    freeBadge: 'ВСЁ БЕСПЛАТНО',
+    pageTitle: 'DaySnap — Погода · Новости · Удача · Рынки · ВСЁ БЕСПЛАТНО',
     langName: 'Русский',
     tabWeather: 'Погода',
     tabFortune: 'Удача',
@@ -1303,7 +1311,8 @@ window.MPI18N = {
   hi: {
     appName: 'DaySnap',
     tagline: 'मौसम · ख़बरें · भाग्य · बाज़ार',
-    pageTitle: 'DaySnap — मौसम · ख़बरें · भाग्य · बाज़ार',
+    freeBadge: 'सब कुछ मुफ़्त',
+    pageTitle: 'DaySnap — मौसम · ख़बरें · भाग्य · बाज़ार · सब कुछ मुफ़्त',
     langName: 'हिन्दी',
     tabWeather: 'मौसम',
     tabFortune: 'भाग्य',
