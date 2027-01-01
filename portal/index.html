@@ -99,36 +99,31 @@
           <div class="idx-grid" id="idxGrid"><span class="idx-empty" data-i18n="loading">불러오는 중…</span></div>
         </article>
 
-        <!-- ⑤ 검색 — 검색어를 지역별 검색 페이지로 넘긴다 (결과는 앱에 싣지 않음) -->
+        <!-- ⑤ 검색 — 한 줄: [🔎 검색] [입력칸] [Google] [네이버(지역별 2번째 엔진)] — 검색어를 지역별 검색 페이지로 넘긴다(결과는 앱에 싣지 않음) -->
         <article class="card c-search" id="cardSearch">
-          <div class="card-head">
-            <span class="ch-ico" aria-hidden="true">🔎</span>
-            <h2 class="ch-title" data-i18n="pSearch">검색</h2>
-            <span class="ch-hint" id="searchHint"></span>
+          <div class="go-row has-title">
+            <h2 class="row-title"><span class="rt-ico" aria-hidden="true">🔎</span><span class="rt-tx" data-i18n="pSearch">검색</span></h2>
+            <form class="go-inline" id="searchForm" role="search" autocomplete="off">
+              <input class="go-input" id="searchInput" type="search" enterkeyhint="search" autocomplete="off" autocapitalize="off" spellcheck="false" data-i18n-ph="pSearchPh" data-i18n-aria="pSearchAria" placeholder="검색어를 입력하세요" aria-label="검색어">
+              <div class="dst-row dst-inline" id="engineRow"></div>
+            </form>
           </div>
-          <form class="go-row" id="searchForm" role="search" autocomplete="off">
-            <input class="go-input" id="searchInput" type="search" enterkeyhint="search" autocomplete="off" autocapitalize="off" spellcheck="false" data-i18n-ph="pSearchPh" data-i18n-aria="pSearchAria" placeholder="검색어를 입력하세요" aria-label="검색어">
-            <button class="go-btn" id="searchGoBtn" type="submit" data-i18n-aria="pSearchBtn" aria-label="검색하기"><span aria-hidden="true">→</span></button>
-          </form>
-          <div class="dst-row" id="engineRow"></div>
         </article>
 
-        <!-- ⑥ 쇼핑 — 지역별 대표 쇼핑몰로 검색어를 넘긴다 -->
+        <!-- ⑥ 쇼핑 — 한 줄: [🛒 쇼핑] [입력칸] [→] + 아래 줄에 쇼핑몰 버튼·인기 검색어 칩 -->
         <article class="card c-shop" id="cardShop">
-          <div class="card-head">
-            <span class="ch-ico" aria-hidden="true">🛒</span>
-            <h2 class="ch-title" data-i18n="pShop">쇼핑</h2>
-            <span class="ch-hint" id="shopHint"></span>
+          <div class="go-row has-title">
+            <h2 class="row-title"><span class="rt-ico" aria-hidden="true">🛒</span><span class="rt-tx" data-i18n="pShop">쇼핑</span></h2>
+            <form class="go-inline" id="shopForm" role="search" autocomplete="off">
+              <input class="go-input" id="shopInput" type="search" enterkeyhint="search" autocomplete="off" autocapitalize="off" spellcheck="false" data-i18n-ph="pShopPh" data-i18n-aria="pShopAria" placeholder="찾는 상품을 입력하세요" aria-label="상품 검색어">
+              <button class="go-btn" id="shopGoBtn" type="submit" data-i18n-aria="pSearchBtn" aria-label="검색하기"><span aria-hidden="true">→</span></button>
+            </form>
           </div>
-          <form class="go-row" id="shopForm" role="search" autocomplete="off">
-            <input class="go-input" id="shopInput" type="search" enterkeyhint="search" autocomplete="off" autocapitalize="off" spellcheck="false" data-i18n-ph="pShopPh" data-i18n-aria="pShopAria" placeholder="찾는 상품을 입력하세요" aria-label="상품 검색어">
-            <button class="go-btn" id="shopGoBtn" type="submit" data-i18n-aria="pSearchBtn" aria-label="검색하기"><span aria-hidden="true">→</span></button>
-          </form>
           <div class="dst-row">
             <button class="dst dst-main" id="shopMainBtn" type="button"><span id="shopMainTx">🛒 쿠팡에서 찾기</span> <span aria-hidden="true">→</span></button>
             <button class="dst dst-alt" id="shopAltBtn" type="button"><span id="shopAltTx">Google 쇼핑</span></button>
           </div>
-          <div class="kw-row" id="kwRow"></div>
+          <div class="kw-row" id="kwRow" role="group" data-i18n-aria="pPopular" aria-label="인기 검색어"></div>
         </article>
 
       </section>

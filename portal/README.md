@@ -10,13 +10,13 @@
 
 | 파일 | 역할 |
 |---|---|
-| `index.html` | 6카드 뼈대(뉴스→날씨→운세→지수→검색→쇼핑), 상단 지역/언어 메뉴 |
+| `index.html` | 6카드 뼈대(뉴스→날씨→운세→지수→검색→쇼핑), 상단 지역/언어 메뉴. 검색은 `[🔎 검색][입력칸][Google][네이버]` 한 줄, 쇼핑은 `[🛒 쇼핑][입력칸][→]` 한 줄 + 쇼핑몰 버튼·인기 검색어 칩 |
 | `css/portal.css` | 오늘한눈 v14와 같은 어두운 진청(네이비) + 카드별 컬러 틴트 |
 | `js/portal.js` | 지역/언어 자동 감지·전환, 날씨(Open-Meteo), 운세, 뉴스, 지수, 검색·쇼핑 링크, **AFFILIATE 상수** |
 | `js/portal-i18n.js` | 포털 전용 9개 언어 문자열 |
 | `js/fortune.js` · `js/fortune5.js` · `js/i18n.js` | `today/js/` 에서 복사한 운세 엔진·기본 9개 언어 문자열 |
 | `data/indices-extra.json` | today 지수 7종 외 보충 스냅샷(다우·센섹스·니프티·FTSE·CAC·IBEX·유로스톡스·상하이) — 생성: `work/morning_pulse/build_portal_indices.py` |
-| `manifest.json` · `sw.js` | PWA(설치·오프라인 셸). 캐시 이름 `today-portal-v1` |
+| `manifest.json` · `sw.js` | PWA(설치·오프라인 셸). 캐시 이름 `today-portal-v2` |
 | `icons/` | `today/icons/` 와 같은 아이콘 |
 
 데이터: `../today/data/news.json`(9개 언어 헤드라인 — 제목·원문 링크만), `../today/data/indices.json` + `data/indices-extra.json`.

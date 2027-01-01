@@ -1,6 +1,6 @@
-/* 오늘한눈 포털 시범판 (portal/) — service worker (0원 정적 호스팅·오프라인 셸) · v1
+/* 오늘한눈 포털 시범판 (portal/) — service worker (0원 정적 호스팅·오프라인 셸) · v2
  * 뉴스·지수 JSON 은 ../today/data/ 의 공용 데이터를 그대로 읽는다(네트워크 우선 → 실패 시 캐시). */
-var CACHE = 'today-portal-v1';
+var CACHE = 'today-portal-v2';
 var SHELL = [
   './', './index.html', './manifest.json',
   './css/portal.css',

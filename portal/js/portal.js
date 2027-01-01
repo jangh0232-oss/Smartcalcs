@@ -664,7 +664,7 @@
     var mb = $('#shopMainBtn'), ab = $('#shopAltBtn');
     if (mb) mb.setAttribute('data-dest', main);
     if (ab) ab.setAttribute('data-dest', alt);
-    var sh = $('#shopHint'); if (sh) sh.textContent = t('pPopular');
+    /* '인기 검색어' 문구는 카드 헤더가 없어져 #kwRow 의 aria-label(data-i18n-aria="pPopular")로만 남긴다. */
     var kw = $('#kwRow');
     if (kw) {
       kw.innerHTML = (r.keywords || []).map(function (k) {
