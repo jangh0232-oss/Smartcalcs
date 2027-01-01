@@ -166,6 +166,13 @@
           <h2 id="h-indices"><span class="p-ico" aria-hidden="true">📈</span><span data-i18n="indicesTitle">세계 종합주가지수</span></h2>
           <span class="pill" id="indicesBadge"></span>
         </div>
+        <!-- v7: 상단 고정 종목 바 — 시장 필터(전체·한국·미국·글로벌) + 가로 스크롤 티커 스트립 (position: sticky)
+             칩을 탭하면 아래 전체 종목 목록의 해당 카드로 스크롤·하이라이트. -->
+        <div class="stk-bar" id="stockBar" role="region" aria-label="종목 바로가기 바" data-i18n-aria="stockBarLabel">
+          <div class="stk-filters" id="stockFilters" role="group" aria-label="시장 필터" data-i18n-aria="stockFilterLabel"></div>
+          <div class="stk-ticker" id="stockTicker" role="group" aria-label="종목 시세 바로가기" data-i18n-aria="stockTickerLabel"></div>
+        </div>
+
         <!-- v6: 단일 종목 검색 (이름·티커·한/영/일/중 별칭) + 목록에 없으면 실시간 링크 3종 -->
         <div class="stock-hub" id="stockHub">
           <div class="stock-search-bar">
@@ -200,6 +207,17 @@
 
         <div id="indicesBody" class="stack"></div>
         <p class="src-note" id="indicesNote"></p>
+
+        <!-- v7: 전체 종목 목록 — 검색어 없이도 47종목(또는 선택한 시장)을 카드로 쭉. 스냅샷 기준일 정직 표기 유지 -->
+        <section class="all-stocks" id="allStocks" aria-labelledby="allStocksTitle">
+          <div class="all-head">
+            <h3 class="all-title" id="allStocksTitle"><span id="allStocksTitleTx">전체 종목</span> <span class="all-count" id="allStocksCount"></span></h3>
+            <span class="pill muted all-badge" data-i18n="delayedBadge">지연 참고용</span>
+          </div>
+          <p class="stock-asof" id="allStocksAsOf"></p>
+          <div class="all-list" id="allStocksList" aria-live="polite"></div>
+        </section>
+
         <details class="live-box" id="liveBox">
           <summary data-i18n="liveLink">실시간 시세 연동 (선택 · 무료 API 키)</summary>
           <p class="live-help" data-i18n="liveHelp"></p>

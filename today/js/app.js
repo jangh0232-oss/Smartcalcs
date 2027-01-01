@@ -7,7 +7,12 @@
  *     with auto zodiac · birth animal · natal five-element · life-path badges.
  * v6: single-stock search on the indices screen (data/stocks.json snapshot, 47 stocks, 4-language aliases),
  *     external live quote / chart links (TradingView · Yahoo Finance · Naver) for anything not in the list,
- *     and "my watchlist" (localStorage['morning_pulse_watchlist'], device only, empty by default, max 10). */
+ *     and "my watchlist" (localStorage['morning_pulse_watchlist'], device only, empty by default, max 10).
+ * v7: sticky stock bar at the top of the indices screen — market filter pills (all 47 · Korea 18 · US/Global 29)
+ *     + a horizontally scrolling ticker strip of every stock (name/ticker · price · ▲/▼ change), and an
+ *     "all stocks" card list below the indices (no search needed) with flag · name · ticker · exchange · price ·
+ *     change · ref badge · time · [+ watchlist]/[remove] · chart link. Tapping a ticker chip scrolls to and
+ *     highlights that stock's card in the list. */
 (function () {
   'use strict';
 
@@ -104,7 +109,9 @@
     liveStatus: '', liveStatusErr: false, liveAt: 0,
     span: 'day', birthdate: null, profile: null, manualFid: null, manualKind: null,
     // v6: single-stock search + watchlist
-    stocks: null, stocksErr: false, stockQuery: '', watch: [], stockLive: {}, stockLiveDone: {}, stockLiveMsg: '', stockLiveErr: false, watchMsg: '', watchMsgErr: false, stockLiveBusy: false, stockLiveAgain: false
+    stocks: null, stocksErr: false, stockQuery: '', watch: [], stockLive: {}, stockLiveDone: {}, stockLiveMsg: '', stockLiveErr: false, watchMsg: '', watchMsgErr: false, stockLiveBusy: false, stockLiveAgain: false,
+    // v7: 시장 필터 ('all' | 'kr' | 'us') — 상단 종목 바·전체 종목 목록에 함께 적용
+    stockFilter: 'all'
   };
   if (!S.stockLiveDone) S.stockLiveDone = {};
   if (!S.fid || typeof S.fid !== 'object') S.fid = { zodiac: 'capricorn', animal: 'dog' };
@@ -233,6 +240,7 @@
     document.body.setAttribute('data-route', route);
     if (route === 'fortune') requestAnimationFrame(centerActiveChip);
     if (route === 'overview') fitOvCards();
+    if (route === 'indices') requestAnimationFrame(measureChrome);
     if (changed) {
       window.scrollTo(0, 0);
       if (!silent) {
@@ -1098,6 +1106,8 @@
     setWatchMsg(t('stockAdded', { name: stockName(st) }), false);
     renderStockResults();
     renderWatch();
+    renderStockBar();
+    renderAllStocks();
     if (S.liveCfg && S.liveCfg.key) fetchStockLive();
   }
 
@@ -1111,6 +1121,8 @@
     setWatchMsg(t('stockRemoved', { name: st ? stockName(st) : id }), false);
     renderStockResults();
     renderWatch();
+    renderStockBar();
+    renderAllStocks();
   }
 
   function stockLiveSymbols(provider, st) {
@@ -1132,7 +1144,7 @@
     if (!cfg || !cfg.key || !cfg.provider || !stockIndex) return;
     if (S.stockLiveBusy) { S.stockLiveAgain = true; return; }
     var todo = S.watch.filter(function (id) { return !!findStock(id) && !S.stockLive[id] && !S.stockLiveDone[id]; });
-    if (!todo.length) { renderWatch(); return; }
+    if (!todo.length) { renderWatch(); renderStockBar(); renderAllStocks(); return; }
     S.stockLiveBusy = true;
     S.stockLiveMsg = t('stockLiveWait'); S.stockLiveErr = false; renderWatch();
     var got = 0;
@@ -1152,6 +1164,8 @@
     else { S.stockLiveMsg = t('stockLiveFail'); S.stockLiveErr = true; }
     renderStockResults();
     renderWatch();
+    renderStockBar();
+    renderAllStocks();
     if (S.stockLiveAgain) { S.stockLiveAgain = false; fetchStockLive(); }
   }
 
@@ -1172,6 +1186,161 @@
     }
     renderStockResults();
     renderWatch();
+    renderStockBar();
+    renderAllStocks();
+  }
+
+  // ───────────────────────── v7: sticky stock bar + all-stocks list ─────────────────────────
+  var STOCK_FILTERS = ['all', 'kr', 'us'];
+  var flashT = 0;
+
+  function flagEmoji(cc) {
+    if (cc === 'KR') return '\ud83c\uddf0\ud83c\uddf7';
+    if (cc === 'US') return '\ud83c\uddfa\ud83c\uddf8';
+    return '';
+  }
+  function stockItems() { return (S.stocks && S.stocks.items) ? S.stocks.items : []; }
+  function stockInFilter(st) {
+    if (!st) return false;
+    if (S.stockFilter === 'kr') return st.cc === 'KR';
+    if (S.stockFilter === 'us') return st.cc === 'US';
+    return true;
+  }
+  function filteredStockItems() { return stockItems().filter(stockInFilter); }
+
+  // 상단 바·topbar 실제 높이를 CSS 변수로 반영 → sticky top/스크롤 여백이 기기·언어·desktop마다 정확
+  function measureChrome() {
+    var de = document.documentElement;
+    var tb = document.querySelector('.topbar');
+    if (tb) {
+      var th = Math.round(tb.getBoundingClientRect().height);
+      if (th > 0) de.style.setProperty('--topbar-h', th + 'px');
+    }
+    var bar = $('#stockBar');
+    if (bar) {
+      var bh = Math.round(bar.getBoundingClientRect().height);
+      if (bh > 0) de.style.setProperty('--stkbar-h', bh + 'px');
+    }
+  }
+
+  function tickerChipHtml(st) {
+    var nmv = stockName(st);
+    var q = quoteFor(st);
+    var dir = q.pct > 0.0001 ? 1 : (q.pct < -0.0001 ? -1 : 0);
+    var cls = dir > 0 ? 'up' : (dir < 0 ? 'down' : 'flat');
+    var arrow = dir > 0 ? '▲' : (dir < 0 ? '▼' : '–');
+    var sign = dir > 0 ? '+' : '';
+    var pctTxt = arrow + ' ' + sign + Math.abs(q.pct).toFixed(2) + '%';
+    var priceTxt = fmtStockPrice(st, q.price);
+    var inWatch = S.watch.indexOf(st.id) >= 0;
+    return '<button class="tick-chip ' + cls + (inWatch ? ' watched' : '') + '" type="button" data-tick-id="' + esc(st.id) + '" aria-label="' + esc(nmv + ' ' + st.ticker + ' ' + priceTxt + ' ' + pctTxt) + '">' +
+      '<span class="tc-top">' + (inWatch ? '<span class="tc-star" aria-hidden="true">★</span>' : '') +
+        '<span class="tc-name">' + esc(nmv) + '</span><span class="tc-tk">' + esc(st.ticker) + '</span></span>' +
+      '<span class="tc-bot"><span class="tc-price">' + esc(priceTxt) + '</span><span class="tc-pct">' + pctTxt + '</span></span>' +
+    '</button>';
+  }
+
+  function renderStockBar() {
+    var items = stockItems();
+    var filters = $('#stockFilters');
+    if (filters) {
+      var nAll = items.length, nKR = 0, nUS = 0;
+      items.forEach(function (st) { if (st.cc === 'KR') nKR++; else if (st.cc === 'US') nUS++; });
+      var defs = [
+        { k: 'all', label: t('stkFilterAll', { n: nAll }) },
+        { k: 'kr', label: t('stkFilterKR', { n: nKR }) },
+        { k: 'us', label: t('stkFilterUS', { n: nUS }) }
+      ];
+      filters.innerHTML = defs.map(function (d) {
+        var on = S.stockFilter === d.k;
+        return '<button class="stk-filter' + (on ? ' active' : '') + '" type="button" data-stk-filter="' + d.k + '" aria-pressed="' + (on ? 'true' : 'false') + '">' + esc(d.label) + '</button>';
+      }).join('');
+    }
+    var ticker = $('#stockTicker');
+    if (ticker) {
+      var list = filteredStockItems();
+      if (!items.length) {
+        ticker.innerHTML = '<span class="tick-empty">' + esc(S.stocksErr ? t('stockLoadFail') : t('loading')) + '</span>';
+      } else if (!list.length) {
+        ticker.innerHTML = '<span class="tick-empty">' + esc(t('stockNoMatch')) + '</span>';
+      } else {
+        ticker.innerHTML = list.map(tickerChipHtml).join('');
+      }
+    }
+    requestAnimationFrame(measureChrome);
+  }
+
+  function stockAllRowHtml(st) {
+    var nmv = stockName(st);
+    var q = quoteFor(st);
+    var inWatch = S.watch.indexOf(st.id) >= 0;
+    var tag = q.live
+      ? '<span class="stk-tag live">' + esc(t('liveBadge')) + '</span>'
+      : '<span class="stk-tag ref">' + esc(t('refTag')) + '</span>';
+    var sub = esc(st.ticker) + ' · ' + esc(st.exch) + ' ' + tag + (q.time ? ' <span class="stk-time">' + esc(q.time) + '</span>' : '');
+    var act = inWatch
+      ? '<button class="stk-act del" type="button" data-stock-act="remove" data-id="' + esc(st.id) + '" aria-label="' + esc(t('stockRemove') + ' — ' + nmv) + '">' + esc(t('stockRemove')) + '</button>'
+      : '<button class="stk-act add" type="button" data-stock-act="add" data-id="' + esc(st.id) + '" aria-label="' + esc(t('stockAdd') + ' — ' + nmv) + '">' + esc(t('stockAdd')) + '</button>';
+    var chart = '<a class="stk-chart" href="https://www.tradingview.com/chart/?symbol=' + encodeURIComponent(st.tv || st.symbol || st.ticker) + '" target="_blank" rel="noopener noreferrer" aria-label="' + esc(t('stockChartAria', { name: nmv })) + '" title="' + esc(t('stockChartTitle')) + '">📈</a>';
+    return '<div class="stk-row all" data-id="' + esc(st.id) + '" id="allstk-' + esc(st.id) + '">' +
+      '<span class="stk-cc stk-flag" title="' + esc(st.cc || '') + '"><span aria-hidden="true">' + flagEmoji(st.cc) + '</span><span class="sr-only">' + esc(st.cc || '') + '</span></span>' +
+      '<span class="stk-id">' +
+        '<span class="stk-name">' + esc(nmv) + '</span>' +
+        '<span class="stk-sub">' + sub + '</span>' +
+      '</span>' +
+      '<span class="stk-num">' +
+        '<span class="stk-price">' + esc(fmtStockPrice(st, q.price)) + '</span>' +
+        chgPill(q.pct) +
+      '</span>' +
+      '<span class="stk-ops">' + act + chart + '</span>' +
+    '</div>';
+  }
+
+  function renderAllStocks() {
+    var list = $('#allStocksList'); if (!list) return;
+    var items = stockItems();
+    var shown = filteredStockItems();
+    var titleTx = $('#allStocksTitleTx');
+    if (titleTx) titleTx.textContent = S.stockFilter === 'kr' ? t('stkTitleKR') : (S.stockFilter === 'us' ? t('stkTitleUS') : t('allStocksTitle'));
+    var cnt = $('#allStocksCount'); if (cnt) cnt.textContent = t('allStocksCount', { n: shown.length });
+    var asof = $('#allStocksAsOf'); if (asof) asof.textContent = (S.stocks && S.stocks.asOf) ? t('stockSnapNote', { date: S.stocks.asOf }) : '';
+    if (!items.length) {
+      list.innerHTML = '<p class="stk-nomatch">' + esc(S.stocksErr ? t('stockLoadFail') : t('loading')) + '</p>';
+    } else {
+      list.innerHTML = shown.map(stockAllRowHtml).join('');
+    }
+    requestAnimationFrame(measureChrome);
+  }
+
+  function setStockFilter(k) {
+    if (STOCK_FILTERS.indexOf(k) < 0 || k === S.stockFilter) return;
+    S.stockFilter = k;
+    var ticker = $('#stockTicker'); if (ticker) ticker.scrollLeft = 0;
+    renderStockBar();
+    renderAllStocks();
+  }
+
+  function scrollTickChipIntoView(id) {
+    var ticker = $('#stockTicker'); if (!ticker) return;
+    var chip = ticker.querySelector('.tick-chip[data-tick-id="' + id + '"]');
+    if (!chip) return;
+    var target = chip.offsetLeft - (ticker.clientWidth - chip.offsetWidth) / 2;
+    try { ticker.scrollTo({ left: Math.max(0, target), behavior: 'smooth' }); } catch (e) { ticker.scrollLeft = Math.max(0, target); }
+  }
+
+  // 상단 티커 칩 탭 → 아래 전체 종목 목록의 해당 카드로 스크롤 + 하이라이트
+  function focusStockCard(id) {
+    var st = findStock(id); if (!st) return;
+    if (!stockInFilter(st)) { S.stockFilter = 'all'; renderStockBar(); renderAllStocks(); }
+    scrollTickChipIntoView(id);
+    var card = document.querySelector('#allStocksList .stk-row[data-id="' + id + '"]');
+    if (!card) return;
+    if (card.scrollIntoView) card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    $$('#allStocksList .stk-row.flash').forEach(function (x) { x.classList.remove('flash'); });
+    void card.offsetWidth;
+    card.classList.add('flash');
+    clearTimeout(flashT);
+    flashT = setTimeout(function () { card.classList.remove('flash'); }, 1800);
   }
 
   // ───────────────────────── overview cards (한눈에) ─────────────────────────
@@ -1385,6 +1554,8 @@
     else renderOvWeather();
     renderIndices();
     renderStockResults(); renderWatch();
+    renderStockBar(); renderAllStocks();
+    measureChrome();
     closeLangMenu();
     requestAnimationFrame(centerActiveChip);
   }
@@ -1400,6 +1571,14 @@
         if (sa === 'add') addWatch(sid); else if (sa === 'remove') removeWatch(sid);
         return;
       }
+
+      // v7: 시장 필터 칩 · 상단 티커 칩(→ 전체 목록 카드로 스크롤) · 전체 목록 행(→ 상단 바 칩으로 이동)
+      var filterBtn = e.target.closest('[data-stk-filter]');
+      if (filterBtn) { setStockFilter(filterBtn.getAttribute('data-stk-filter')); return; }
+      var tickChip = e.target.closest('.tick-chip');
+      if (tickChip) { focusStockCard(tickChip.getAttribute('data-tick-id')); return; }
+      var allRow = e.target.closest('#allStocksList .stk-row');
+      if (allRow && !e.target.closest('a')) { scrollTickChipIntoView(allRow.getAttribute('data-id')); return; }
 
       var tabBtn = e.target.closest('.tab-btn');
       if (tabBtn) { go(tabBtn.getAttribute('data-tab')); return; }
@@ -1552,6 +1731,7 @@
       S.stockLive = {}; S.stockLiveDone = {}; S.stockLiveMsg = ''; S.stockLiveErr = false;
       renderIndices();
       renderStockResults(); renderWatch();
+      renderStockBar(); renderAllStocks();
     });
 
     // v3: ▲ / ▼ 카드 이동 버튼 — 직접 리스너에서 stopPropagation 해서 카드 열기 클릭과 절대 섞이지 않게 한다
@@ -1566,7 +1746,7 @@
     var resizeT = 0;
     window.addEventListener('resize', function () {
       clearTimeout(resizeT);
-      resizeT = setTimeout(fitOvCards, 80);
+      resizeT = setTimeout(function () { fitOvCards(); measureChrome(); }, 80);
     });
   }
 
@@ -1591,6 +1771,14 @@
     renderOvWeather();
     renderOvIndices();
     syncNativeCity();
+    measureChrome();
+    if (typeof ResizeObserver === 'function') {
+      try {
+        var chromeRO = new ResizeObserver(function () { measureChrome(); });
+        var tbEl = document.querySelector('.topbar'); if (tbEl) chromeRO.observe(tbEl);
+        var barEl = $('#stockBar'); if (barEl) chromeRO.observe(barEl);
+      } catch (e) {}
+    }
 
     var startRoute = initialRoute();
     // Normalize legacy ./?tab=weather links (old shortcuts) to ./#weather
