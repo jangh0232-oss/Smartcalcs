@@ -55,8 +55,8 @@
     return DEFAULT_LANG;
   }
   var SD_PERIODS = ['1M', '3M', '6M', '1Y'];
-  var SD_MA_DEFS = [{ k: 5, cls: 'ma5', color: '#f2c14e', label: 'MA5' }, { k: 20, cls: 'ma20', color: '#22c58b', label: 'MA20' }, { k: 60, cls: 'ma60', color: '#a78bfa', label: 'MA60' }];
-  var SD_UP = '#e03131', SD_DOWN = '#1971c2', SD_FLAT = '#64748b';
+  var SD_MA_DEFS = [{ k: 5, cls: 'ma5', color: '#fbbf24', label: 'MA5' }, { k: 20, cls: 'ma20', color: '#34d399', label: 'MA20' }, { k: 60, cls: 'ma60', color: '#a78bfa', label: 'MA60' }];
+  var SD_UP = '#f87171', SD_DOWN = '#60a5fa', SD_FLAT = '#94a3b8';
   var HOME_MODE_KEY = 'morning_pulse_home_market_mode';
 
   var LS = {
@@ -880,7 +880,7 @@
       return [x, y];
     });
     var d = pts.map(function (p, i) { return (i ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1); }).join(' ');
-    var color = dir > 0 ? '#d92d20' : (dir < 0 ? '#1668d1' : '#64748b');
+    var color = dir > 0 ? '#f87171' : (dir < 0 ? '#60a5fa' : '#94a3b8');
     var last = pts[pts.length - 1];
     return '<svg width="' + w + '" height="' + h + '" viewBox="0 0 ' + w + ' ' + h + '" aria-hidden="true">' +
       '<path d="' + d + '" fill="none" stroke="' + color + '" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" opacity=".9"/>' +
@@ -1646,8 +1646,8 @@
     var up = c > o || (c === o && c >= pc);
     var col = S.sdChartMode === 'line' ? L.areaCol : (up ? SD_UP : SD_DOWN);
     var s = '';
-    s += '<line class="sd-cross-v" x1="' + cx.toFixed(1) + '" x2="' + cx.toFixed(1) + '" y1="' + L.priceTop + '" y2="' + L.volBot + '" stroke="rgba(15,40,70,.55)" stroke-width="1" stroke-dasharray="3 3"/>';
-    s += '<line class="sd-cross-h" x1="' + L.x0 + '" x2="' + L.x1 + '" y1="' + cy.toFixed(1) + '" y2="' + cy.toFixed(1) + '" stroke="rgba(15,40,70,.45)" stroke-width="1" stroke-dasharray="3 3"/>';
+    s += '<line class="sd-cross-v" x1="' + cx.toFixed(1) + '" x2="' + cx.toFixed(1) + '" y1="' + L.priceTop + '" y2="' + L.volBot + '" stroke="rgba(255,255,255,.6)" stroke-width="1" stroke-dasharray="3 3"/>';
+    s += '<line class="sd-cross-h" x1="' + L.x0 + '" x2="' + L.x1 + '" y1="' + cy.toFixed(1) + '" y2="' + cy.toFixed(1) + '" stroke="rgba(255,255,255,.42)" stroke-width="1" stroke-dasharray="3 3"/>';
     s += '<circle class="sd-cross-dot" cx="' + cx.toFixed(1) + '" cy="' + cy.toFixed(1) + '" r="3.2" fill="' + col + '" stroke="#ffffff" stroke-width="1.3"/>';
     var tagY = Math.max(L.priceTop, Math.min(L.priceBot - 17, cy - 8.5));
     s += '<rect x="' + (L.x1 + 2) + '" y="' + tagY.toFixed(1) + '" width="' + (L.axisW - 4) + '" height="17" rx="4" fill="' + col + '"/>';
@@ -1754,10 +1754,10 @@
       var val = Math.round(tv / step) * step;
       var yy = y(val);
       if (yy < priceTop + 5 || yy > priceBot - 3) continue;
-      out.push('<line class="sd-grid" x1="' + x0 + '" x2="' + x1 + '" y1="' + yy.toFixed(1) + '" y2="' + yy.toFixed(1) + '" stroke="rgba(15,40,70,.14)" stroke-width="1" stroke-dasharray="3 4"/>');
-      out.push('<text class="sd-axis-lbl" x="' + (W - 2) + '" y="' + (yy + 3.2).toFixed(1) + '" text-anchor="end" font-size="' + axisFont + '" fill="#56698a">' + esc(sdAxisPrice(val, step, curDec)) + '</text>');
+      out.push('<line class="sd-grid" x1="' + x0 + '" x2="' + x1 + '" y1="' + yy.toFixed(1) + '" y2="' + yy.toFixed(1) + '" stroke="rgba(255,255,255,.10)" stroke-width="1" stroke-dasharray="3 4"/>');
+      out.push('<text class="sd-axis-lbl" x="' + (W - 2) + '" y="' + (yy + 3.2).toFixed(1) + '" text-anchor="end" font-size="' + axisFont + '" fill="#8fa9bf">' + esc(sdAxisPrice(val, step, curDec)) + '</text>');
     }
-    out.push('<line class="sd-sep" x1="' + (x1 + 1) + '" x2="' + (x1 + 1) + '" y1="' + priceTop + '" y2="' + volBot + '" stroke="rgba(15,40,70,.26)" stroke-width="1"/>');
+    out.push('<line class="sd-sep" x1="' + (x1 + 1) + '" x2="' + (x1 + 1) + '" y1="' + priceTop + '" y2="' + volBot + '" stroke="rgba(255,255,255,.18)" stroke-width="1"/>');
 
     // 기준가(기간 시작 종가) 점선
     var yb = y(base);
@@ -1821,15 +1821,15 @@
       var tx = anchor === 'start' ? cx2 + 5 : (anchor === 'end' ? cx2 - 5 : cx2);
       var ty = isHigh ? Math.max(priceTop + 9, cy - 8) : Math.min(priceBot - 2, cy + 14);
       return '<circle class="' + (isHigh ? 'sd-hi-dot' : 'sd-lo-dot') + '" cx="' + cx2.toFixed(2) + '" cy="' + cy.toFixed(2) + '" r="2.6" fill="none" stroke="' + (isHigh ? '#ff8b8b' : '#7cc8ff') + '" stroke-width="1.4"/>' +
-        '<text class="' + (isHigh ? 'sd-hi-lbl' : 'sd-lo-lbl') + '" x="' + tx.toFixed(2) + '" y="' + ty.toFixed(2) + '" text-anchor="' + anchor + '" font-size="' + (isDesktop ? 11.5 : 10.2) + '" font-weight="800" fill="' + (isHigh ? '#c92a2a' : '#1668d1') + '" stroke="#ffffff" stroke-width="3" paint-order="stroke">' + esc(txt) + '</text>';
+        '<text class="' + (isHigh ? 'sd-hi-lbl' : 'sd-lo-lbl') + '" x="' + tx.toFixed(2) + '" y="' + ty.toFixed(2) + '" text-anchor="' + anchor + '" font-size="' + (isDesktop ? 11.5 : 10.2) + '" font-weight="800" fill="' + (isHigh ? '#ff9b9b' : '#8fd0ff') + '" stroke="#0b1e2c" stroke-width="3" paint-order="stroke">' + esc(txt) + '</text>';
     }
     out.push('<g class="sd-markers" id="sdMarkers">' + marker(hiJ, true) + marker(loJ, false) + '</g>');
 
     // 거래량 막대 (같은 X축, 상승 빨강 / 하락 파랑 반투명) + 우측 최대값 눈금
     var vs = [];
-    vs.push('<line class="sd-grid" x1="' + x0 + '" x2="' + x1 + '" y1="' + volTop + '" y2="' + volTop + '" stroke="rgba(15,40,70,.12)" stroke-width="1" stroke-dasharray="3 4"/>');
-    vs.push('<line x1="' + x0 + '" x2="' + x1 + '" y1="' + volBot + '" y2="' + volBot + '" stroke="rgba(15,40,70,.26)" stroke-width="1"/>');
-    vs.push('<text class="sd-vol-max" x="' + (W - 2) + '" y="' + (volTop + 10) + '" text-anchor="end" font-size="' + axisFont + '" font-weight="700" fill="#56698a">' + esc(sdFmtVol(maxV)) + '</text>');
+    vs.push('<line class="sd-grid" x1="' + x0 + '" x2="' + x1 + '" y1="' + volTop + '" y2="' + volTop + '" stroke="rgba(255,255,255,.09)" stroke-width="1" stroke-dasharray="3 4"/>');
+    vs.push('<line x1="' + x0 + '" x2="' + x1 + '" y1="' + volBot + '" y2="' + volBot + '" stroke="rgba(255,255,255,.18)" stroke-width="1"/>');
+    vs.push('<text class="sd-vol-max" x="' + (W - 2) + '" y="' + (volTop + 10) + '" text-anchor="end" font-size="' + axisFont + '" font-weight="700" fill="#8fa9bf">' + esc(sdFmtVol(maxV)) + '</text>');
     for (var k4 = 0; k4 < n; k4++) {
       var j4 = from + k4, v4 = hist.v[j4] || 0;
       var o4 = hist.o[j4], c4 = hist.c[j4], pc4 = j4 > 0 ? hist.c[j4 - 1] : o4;
@@ -1846,7 +1846,7 @@
     idxs.forEach(function (k5) {
       var anchor5 = k5 === 0 ? 'start' : (k5 === n - 1 ? 'end' : 'middle');
       var tx5 = k5 === 0 ? x0 : (k5 === n - 1 ? x1 : xc(k5));
-      ax += '<text class="sd-x-lbl" x="' + tx5.toFixed(1) + '" y="' + (volBot + 14.5).toFixed(1) + '" text-anchor="' + anchor5 + '" font-size="' + axisFont + '" fill="#56698a">' + esc(sdDateShort(hist.t[from + k5])) + '</text>';
+      ax += '<text class="sd-x-lbl" x="' + tx5.toFixed(1) + '" y="' + (volBot + 14.5).toFixed(1) + '" text-anchor="' + anchor5 + '" font-size="' + axisFont + '" fill="#8fa9bf">' + esc(sdDateShort(hist.t[from + k5])) + '</text>';
     });
     out.push('<g class="sd-x-axis">' + ax + '</g>');
 
@@ -2082,8 +2082,8 @@
     var R = 26, C = 2 * Math.PI * R;
     var off = C * (1 - score / 100);
     var svg = '<svg viewBox="0 0 64 64" aria-hidden="true">' +
-      '<defs><linearGradient id="' + gradId + '" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#22c58b"/><stop offset="1" stop-color="#f2c14e"/></linearGradient></defs>' +
-      '<circle cx="32" cy="32" r="' + R + '" fill="none" stroke="rgba(15,40,70,.10)" stroke-width="6"/>' +
+      '<defs><linearGradient id="' + gradId + '" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#34d399"/><stop offset="1" stop-color="#facc15"/></linearGradient></defs>' +
+      '<circle cx="32" cy="32" r="' + R + '" fill="none" stroke="rgba(255,255,255,.16)" stroke-width="6"/>' +
       '<circle cx="32" cy="32" r="' + R + '" fill="none" stroke="url(#' + gradId + ')" stroke-width="6" stroke-linecap="round" stroke-dasharray="' + C.toFixed(1) + '" stroke-dashoffset="' + off.toFixed(1) + '"/>' +
       '</svg>';
     return '<span class="score-badge ' + cls + '" role="img" aria-label="' + esc(label + ' ' + score + t('scoreUnit').trim()) + '">' + svg +
@@ -2211,7 +2211,7 @@
       return [pad + (i / (vals.length - 1)) * (w - pad * 2), (h - pad) - ((v - min) / span) * (h - pad * 2)];
     });
     var d = pts.map(function (p, i) { return (i ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1); }).join(' ');
-    var col = dir > 0 ? '#d92d20' : (dir < 0 ? '#1668d1' : '#64748b');
+    var col = dir > 0 ? '#f87171' : (dir < 0 ? '#60a5fa' : '#94a3b8');
     var last = pts[pts.length - 1];
     var area = d + ' L' + last[0].toFixed(1) + ' ' + h + ' L' + pts[0][0].toFixed(1) + ' ' + h + ' Z';
     var gid = 'ovsp' + (ovSparkSeq++);
