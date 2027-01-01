@@ -6,6 +6,10 @@
   --card: #112a3c;
   --line: rgba(148, 197, 222, .16);
   --line-strong: rgba(158, 208, 232, .28);
+  /* v6: 입력창·버튼·칩 테두리 — 진청 배경에 묻히지 않는 밝은 하늘색 */
+  --edge: #7fd3ff;
+  --edge-hi: #9bd7ff;
+  --edge-glow: rgba(127, 211, 255, .30);
   --text: #F8FAFC;
   --muted: #A9BFD0;
   --faint: #8198ac;
@@ -184,7 +188,7 @@ main { flex: 1 1 auto; min-height: 0; }
 .wx-hl .lo { color: #7CC0FF; }
 .geo-btn {
   flex: none; width: 22px; height: 22px; padding: 0; border-radius: 50%; cursor: pointer;
-  border: 1px solid var(--line-strong); background: rgba(255, 255, 255, .06); color: var(--muted);
+  border: 2px solid rgba(127, 211, 255, .72); background: rgba(127, 211, 255, .12); color: #D6EBF9;
   font-size: 11px; line-height: 1; display: grid; place-items: center;
 }
 .geo-btn.on { color: #06231a; background: var(--emerald); border-color: var(--emerald); }
@@ -216,7 +220,7 @@ main { flex: 1 1 auto; min-height: 0; }
 /* ⑥ 세계 지수 */
 .idx-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 5px 6px; }
 .idx-empty { grid-column: 1 / -1; font-size: 12px; color: var(--muted); padding: 4px 0; }
-.idx-tile { display: flex; flex-direction: column; gap: 2px; padding: 5px 8px 4px; border-radius: 11px; background: rgba(8, 24, 37, .62); border: 1px solid rgba(148, 197, 222, .16); min-width: 0; }
+.idx-tile { display: flex; flex-direction: column; gap: 2px; padding: 5px 8px 4px; border-radius: 11px; background: rgba(8, 24, 37, .62); border: 1px solid rgba(127, 211, 255, .34); min-width: 0; }
 .idx-top { display: flex; align-items: center; gap: 4px; min-width: 0; }
 .idx-flag { flex: none; font-size: 11px; line-height: 1; }
 .idx-name { flex: 1 1 auto; min-width: 0; font-size: 10.5px; font-weight: 700; color: #BBD0DF; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -228,7 +232,11 @@ main { flex: 1 1 auto; min-height: 0; }
 .idx-val { font-size: 14.5px; font-weight: 800; letter-spacing: -.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .idx-spark-svg { flex: none; }
 
-/* ① 검색 · ② 쇼핑 공통 — 제목을 입력줄 왼쪽에 나란히 둔 한 줄(.go-row.has-title) */
+/* ① 검색 · ② 쇼핑 공통 — 제목을 입력줄 왼쪽에 나란히 둔 한 줄(.go-row.has-title)
+ * v6 테두리: 검색·쇼핑 카드의 입력칸(.go-input)·화살표 버튼(.go-btn)·엔진/쇼핑 버튼(.dst)·
+ *   인기 검색어 칩(.kw)은 인라인 스타일 없이 이 파일에서만 꾸민다(portal.js 는 클래스만 붙임).
+ *   테두리는 모두 밝은 하늘색(--edge / --edge-hi) 1.5~2px 로 통일해 어두운 진청 카드 위에서도
+ *   경계가 또렷하게 보이게 한다. (오늘한눈 today/ v14 테마 CSS 는 portal/ 에서 로드하지 않으므로 충돌 없음) */
 .go-row { display: flex; gap: 6px; min-width: 0; }
 .go-row.has-title { align-items: center; gap: 5px; }
 .row-title { flex: none; display: inline-flex; align-items: center; gap: 3px; margin: 0; font-size: 12px; font-weight: 800; letter-spacing: -.01em; line-height: 1; color: var(--text); white-space: nowrap; }
@@ -236,26 +244,27 @@ main { flex: 1 1 auto; min-height: 0; }
 .row-title .rt-tx { display: block; max-width: 74px; overflow: hidden; text-overflow: ellipsis; }
 .go-inline { flex: 1 1 auto; min-width: 0; display: flex; align-items: center; gap: 5px; }
 .go-input {
-  flex: 1 1 auto; min-width: 0; height: 34px; padding: 0 10px; border-radius: 11px; outline: none;
-  border: 1px solid rgba(158, 208, 232, .24); background: rgba(6, 18, 28, .66); color: var(--text); font-size: 12.5px; font-weight: 600;
+  flex: 1 1 auto; min-width: 0; height: 34px; padding: 0 8px; border-radius: 11px; outline: none;
+  border: 2px solid var(--edge); background: rgba(5, 17, 29, .84); color: var(--text); font-size: 12.5px; font-weight: 600;
+  box-shadow: inset 0 1px 0 rgba(155, 215, 255, .10);
 }
-.go-input::placeholder { color: #7F96AA; font-weight: 500; }
-.go-input:focus { border-color: rgba(139, 122, 255, .70); box-shadow: 0 0 0 2px rgba(124, 92, 255, .22); }
-.c-shop .go-input:focus { border-color: rgba(251, 113, 133, .70); box-shadow: 0 0 0 2px rgba(251, 113, 133, .20); }
-.go-btn { flex: none; width: 34px; height: 34px; border-radius: 11px; border: 0; cursor: pointer; color: #fff; font-size: 15px; font-weight: 800; background: linear-gradient(135deg, #7C5CFF, #3B82F6); }
+.go-input::placeholder { color: #A9C3D6; opacity: 1; font-weight: 500; }
+.go-input:focus { border-color: var(--edge-hi); box-shadow: 0 0 0 2px var(--edge-glow), inset 0 1px 0 rgba(155, 215, 255, .14); }
+.c-shop .go-input:focus { border-color: var(--edge-hi); box-shadow: 0 0 0 2px var(--edge-glow), inset 0 1px 0 rgba(155, 215, 255, .14); }
+.go-btn { flex: none; width: 34px; height: 34px; border-radius: 11px; border: 2px solid var(--edge-hi); cursor: pointer; color: #06131f; font-size: 15px; font-weight: 900; background: linear-gradient(135deg, #7C5CFF, #3B82F6); }
 .c-shop .go-btn { background: linear-gradient(135deg, #FB7185, #F59E0B); }
 .go-btn:active { transform: scale(.96); }
 
 .dst-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 5px; }
 .dst {
   display: inline-flex; align-items: center; gap: 5px; height: 28px; padding: 0 10px; border-radius: 999px; cursor: pointer;
-  border: 1px solid rgba(158, 208, 232, .24); background: rgba(255, 255, 255, .06); color: #E6F1F9;
+  border: 2px solid var(--edge); background: rgba(127, 211, 255, .12); color: #F1F8FE;
   font-size: 11.5px; font-weight: 800; white-space: nowrap;
 }
 .dst:active { transform: scale(.97); }
-.dst-main-ghost { border-color: rgba(139, 122, 255, .55); background: linear-gradient(135deg, rgba(124, 92, 255, .26), rgba(59, 130, 246, .18)); color: #EAE5FF; }
-.dst-main { height: 30px; padding: 0 12px; font-size: 12px; border-color: rgba(251, 191, 36, .50); background: linear-gradient(135deg, rgba(251, 191, 36, .24), rgba(255, 138, 101, .18)); color: #FFE7A8; }
-.dst-alt { color: var(--muted); font-weight: 700; }
+.dst-main-ghost { border-color: var(--edge-hi); background: linear-gradient(135deg, rgba(124, 92, 255, .34), rgba(59, 130, 246, .24)); color: #F2F0FF; }
+.dst-main { height: 30px; padding: 0 12px; font-size: 12px; border-color: var(--edge-hi); background: linear-gradient(135deg, rgba(251, 191, 36, .28), rgba(255, 138, 101, .20)); color: #FFEAB5; }
+.dst-alt { color: #D9EBF7; font-weight: 700; background: rgba(127, 211, 255, .08); }
 .d-badge { flex: none; width: 16px; height: 16px; border-radius: 50%; display: grid; place-items: center; font-size: 9.5px; font-weight: 900; color: #fff; }
 .b-google { background: #2563EB; }
 .b-naver { background: #03C75A; }
@@ -266,14 +275,14 @@ main { flex: 1 1 auto; min-height: 0; }
 .kw-row { display: flex; gap: 5px; margin-top: 5px; overflow-x: auto; scrollbar-width: none; -ms-overflow-style: none; }
 .kw-row::-webkit-scrollbar { display: none; }
 .kw {
-  flex: none; height: 23px; padding: 0 9px; border-radius: 999px; border: 1px solid rgba(251, 113, 133, .35);
-  background: rgba(251, 113, 133, .12); color: #FFD1D9; font-size: 11px; font-weight: 700; white-space: nowrap; cursor: pointer;
+  flex: none; height: 23px; padding: 0 7px; border-radius: 999px; border: 2px solid var(--edge);
+  background: rgba(251, 113, 133, .14); color: #FFE3E9; font-size: 11px; font-weight: 700; white-space: nowrap; cursor: pointer;
 }
 .kw:active { opacity: .75; }
 
 /* 검색 카드: 엔진 버튼(2개)을 입력칸과 같은 줄 오른쪽에 — 30px 짜리 작은 알약 */
 .dst-inline { flex: none; flex-wrap: nowrap; gap: 3px; margin-top: 0; }
-.dst-inline .dst { height: 30px; padding: 0 7px; gap: 3px; font-size: 10.5px; }
+.dst-inline .dst { height: 30px; padding: 0 5px; gap: 3px; font-size: 10.5px; }
 .dst-inline .d-badge { width: 14px; height: 14px; font-size: 8.5px; }
 
 /* ── footer ─────────────────────────────── */
