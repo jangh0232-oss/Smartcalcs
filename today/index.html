@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>오늘한눈 — 날씨·운세·세계지수</title>
-  <meta name="description" content="오늘한눈( DaySnap / HoyEnUno / 今日ひとめ / 今日一览 ) — 날씨, 생년월일로 보는 오늘의 나의 운세(하루·올해·평생), 세계 종합주가지수(KOSPI·KOSDAQ·S&P 500·NASDAQ·Nikkei 225·Hang Seng·DAX)를 한눈에 보는 5개 언어 모바일 대시보드.">
+  <meta name="description" content="오늘한눈( DaySnap / HoyEnUno / 今日ひとめ / 今日一览 ) — 날씨, 생년월일로 보는 오늘의 나의 운세(하루·올해·평생), 세계 종합주가지수(KOSPI·KOSDAQ·S&P 500·NASDAQ·Nikkei 225·Hang Seng·DAX), 그리고 단일 종목 검색(삼성전자·애플·엔비디아·파가야 등 47종목)과 내 관심종목 저장을 한눈에 보는 5개 언어 모바일 대시보드.">
   <meta name="theme-color" content="#0a1725">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -166,6 +166,38 @@
           <h2 id="h-indices"><span class="p-ico" aria-hidden="true">📈</span><span data-i18n="indicesTitle">세계 종합주가지수</span></h2>
           <span class="pill" id="indicesBadge"></span>
         </div>
+        <!-- v6: 단일 종목 검색 (이름·티커·한/영/일/중 별칭) + 목록에 없으면 실시간 링크 3종 -->
+        <div class="stock-hub" id="stockHub">
+          <div class="stock-search-bar">
+            <span class="ss-ico" aria-hidden="true">🔍</span>
+            <label class="sr-only" for="stockSearch" data-i18n="stockSearchLabel">종목 검색</label>
+            <input class="input stock-input" id="stockSearch" type="search" enterkeyhint="search" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="종목명·티커 검색 (삼성전자, AAPL, 파가야)" data-i18n-ph="stockSearchPh">
+            <button class="stock-clear" id="stockClear" type="button" hidden aria-label="검색어 지우기" data-i18n-aria="stockClear">✕</button>
+          </div>
+          <p class="stock-hint" id="stockSearchHint" data-i18n="stockSearchHint">목록에 있는 종목은 바로 시세를 보여 주고, 없는 종목은 실시간 링크로 확인할 수 있어요.</p>
+          <div class="stock-results" id="stockResults" aria-live="polite"></div>
+          <div class="stock-ext" id="stockExt" hidden>
+            <div class="stock-ext-title" data-i18n="stockLiveLinks">실시간 시세·차트 보기</div>
+            <div class="stock-ext-links" id="stockExtLinks"></div>
+          </div>
+        </div>
+
+        <!-- v6: 내 관심종목 (localStorage에만 저장, 서버 전송 없음, 기본 비어 있음) -->
+        <div class="watch-box" id="watchBox">
+          <div class="watch-head">
+            <h3 class="watch-title"><span class="w-star" aria-hidden="true">★</span> <span data-i18n="watchTitle">내 관심종목</span> <span class="watch-count" id="watchCount">0/10</span></h3>
+            <span class="watch-priv"><span aria-hidden="true">🔒</span> <span data-i18n="bdNote">내 기기에만 저장 · 서버 전송 없음</span></span>
+          </div>
+          <p class="watch-msg" id="watchMsg" role="status" aria-live="polite"></p>
+          <div class="watch-list" id="watchList"></div>
+          <div class="watch-empty" id="watchEmpty">
+            <p class="watch-empty-txt" data-i18n="watchEmpty">아직 저장한 종목이 없어요. 위 검색창에서 종목을 찾아 [+ 관심종목]을 눌러 보세요.</p>
+            <div class="watch-recs" id="watchRecs"></div>
+          </div>
+          <p class="stock-live-status" id="stockLiveStatus" role="status"></p>
+          <p class="stock-asof" id="stockAsOf"></p>
+        </div>
+
         <div id="indicesBody" class="stack"></div>
         <p class="src-note" id="indicesNote"></p>
         <details class="live-box" id="liveBox">

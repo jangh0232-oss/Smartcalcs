@@ -1,0 +1,1890 @@
+{
+ "asOf": "2027-01-01 11:45 KST",
+ "source": "Yahoo Finance chart API (빌드 시점 스냅샷)",
+ "note": "최근 확인 종가 기준 지연 참고용 스냅샷 · 투자 자문 아님",
+ "items": [
+  {
+   "id": "005930",
+   "symbol": "005930.KS",
+   "ticker": "005930",
+   "tv": "KRX:005930",
+   "exch": "KOSPI",
+   "cc": "KR",
+   "currency": "KRW",
+   "name": {
+    "ko": "삼성전자",
+    "en": "Samsung Electronics",
+    "ja": "サムスン電子",
+    "zh": "三星电子"
+   },
+   "aliases": [
+    "삼성",
+    "삼전",
+    "samsung",
+    "samsung electronics",
+    "005930",
+    "三星",
+    "サムスン"
+   ],
+   "price": 176100.0,
+   "prevClose": 181100.0,
+   "change": -5000.0,
+   "changePct": -2.76,
+   "marketTimeKST": "2026-12-30 15:30",
+   "spark": [
+    175500.0,
+    171700.0,
+    174000.0,
+    179000.0,
+    178100.0,
+    185600.0,
+    178900.0,
+    180800.0,
+    183700.0,
+    178700.0,
+    181100.0,
+    176100.0
+   ]
+  },
+  {
+   "id": "000660",
+   "symbol": "000660.KS",
+   "ticker": "000660",
+   "tv": "KRX:000660",
+   "exch": "KOSPI",
+   "cc": "KR",
+   "currency": "KRW",
+   "name": {
+    "ko": "SK하이닉스",
+    "en": "SK hynix",
+    "ja": "SKハイニックス",
+    "zh": "SK海力士"
+   },
+   "aliases": [
+    "하이닉스",
+    "에스케이하이닉스",
+    "hynix",
+    "sk hynix",
+    "000660",
+    "海力士",
+    "SK海力士"
+   ],
+   "price": 1124000.0,
+   "prevClose": 1157000.0,
+   "change": -33000.0,
+   "changePct": -2.85,
+   "marketTimeKST": "2026-12-30 15:30",
+   "spark": [
+    1191000.0,
+    1155000.0,
+    1176000.0,
+    1224000.0,
+    1225000.0,
+    1247000.0,
+    1182000.0,
+    1177000.0,
+    1178000.0,
+    1134000.0,
+    1157000.0,
+    1124000.0
+   ]
+  },
+  {
+   "id": "373220",
+   "symbol": "373220.KS",
+   "ticker": "373220",
+   "tv": "KRX:373220",
+   "exch": "KOSPI",
+   "cc": "KR",
+   "currency": "KRW",
+   "name": {
+    "ko": "LG에너지솔루션",
+    "en": "LG Energy Solution",
+    "ja": "LGエナジーソリューション",
+    "zh": "LG新能源"
+   },
+   "aliases": [
+    "엘지에너지솔루션",
+    "lg에너지",
+    "lg energy",
+    "lg energy solution",
+    "373220",
+    "LG에너지",
+    "エルジーエナジー"
+   ],
+   "price": 367000.0,
+   "prevClose": 354500.0,
+   "change": 12500.0,
+   "changePct": 3.53,
+   "marketTimeKST": "2026-12-30 15:30",
+   "spark": [
+    346000.0,
+    348500.0,
+    359500.0,
+    358500.0,
+    352500.0,
+    352000.0,
+    350500.0,
+    349500.0,
+    338500.0,
+    342000.0,
+    354500.0,
+    367000.0
+   ]
+  },
+  {
+   "id": "005380",
+   "symbol": "005380.KS",
+   "ticker": "005380",
+   "tv": "KRX:005380",
+   "exch": "KOSPI",
+   "cc": "KR",
+   "currency": "KRW",
+   "name": {
+    "ko": "현대차",
+    "en": "Hyundai Motor",
+    "ja": "現代自動車",
+    "zh": "现代汽车"
+   },
+   "aliases": [
+    "현대자동차",
+    "현대",
+    "hyundai",
+    "hyundai motor",
+    "005380"
+   ],
+   "price": 317500.0,
+   "prevClose": 318000.0,
+   "change": -500.0,
+   "changePct": -0.16,
+   "marketTimeKST": "2026-12-30 15:30",
+   "spark": [
+    271000.0,
+    269000.0,
+    266000.0,
+    265000.0,
+    272500.0,
+    314000.0,
+    316000.0,
+    316500.0,
+    326500.0,
+    311000.0,
+    318000.0,
+    317500.0
+   ]
+  },
+  {
+   "id": "000270",
+   "symbol": "000270.KS",
+   "ticker": "000270",
+   "tv": "KRX:000270",
+   "exch": "KOSPI",
+   "cc": "KR",
+   "currency": "KRW",
+   "name": {
+    "ko": "기아",
+    "en": "Kia",
+    "ja": "起亜",
+    "zh": "起亚"
+   },
+   "aliases": [
+    "기아차",
+    "기아자동차",
+    "kia",
+    "kia motors",
+    "000270"
+   ],
+   "price": 108700.0,
+   "prevClose": 109100.0,
+   "change": -400.0,
+   "changePct": -0.37,
+   "marketTimeKST": "2026-12-30 15:30",
+   "spark": [
+    99400.0,
+    98900.0,
+    96100.0,
+    95200.0,
+    96300.0,
+    103200.0,
+    107000.0,
+    109900.0,
+    111500.0,
+    108900.0,
+    109100.0,
+    108700.0
+   ]
+  },
+  {
+   "id": "035420",
+   "symbol": "035420.KS",
+   "ticker": "035420",
+   "tv": "KRX:035420",
+   "exch": "KOSPI",
+   "cc": "KR",
+   "currency": "KRW",
+   "name": {
+    "ko": "NAVER",
+    "en": "NAVER",
+    "ja": "ネイバー",
+    "zh": "NAVER"
+   },
+   "aliases": [
+    "네이버",
+    "naver",
+    "035420",
+    "ネイバー"
+   ],
+   "price": 155100.0,
+   "prevClose": 157700.0,
+   "change": -2600.0,
+   "changePct": -1.65,
+   "marketTimeKST": "2026-12-30 15:30",
+   "spark": [
+    159600.0,
+    155900.0,
+    147700.0,
+    149200.0,
+    150900.0,
+    156600.0,
+    155800.0,
+    156800.0,
+    158500.0,
+    154600.0,
+    157700.0,
+    155100.0
+   ]
+  },
+  {
+   "id": "035720",
+   "symbol": "035720.KS",
+   "ticker": "035720",
+   "tv": "KRX:035720",
+   "exch": "KOSPI",
+   "cc": "KR",
+   "currency": "KRW",
+   "name": {
+    "ko": "카카오",
+    "en": "Kakao",
+    "ja": "カカオ",
+    "zh": "Kakao"
+   },
+   "aliases": [
+    "kakao",
+    "카카오톡",
+    "035720",
+    "カカオ"
+   ],
+   "price": 31600.0,
+   "prevClose": 31350.0,
+   "change": 250.0,
+   "changePct": 0.8,
+   "marketTimeKST": "2026-12-30 15:30",
+   "spark": [
+    31850.0,
+    31300.0,
+    29500.0,
+    28950.0,
+    29250.0,
+    30350.0,
+    30400.0,
+    30700.0,
+    30900.0,
+    30750.0,
+    31350.0,
+    31600.0
+   ]
+  },
+  {
+   "id": "207940",
+   "symbol": "207940.KS",
+   "ticker": "207940",
+   "tv": "KRX:207940",
+   "exch": "KOSPI",
+   "cc": "KR",
+   "currency": "KRW",
+   "name": {
+    "ko": "삼성바이오로직스",
+    "en": "Samsung Biologics",
+    "ja": "サムスンバイオロジックス",
+    "zh": "三星生物制剂"
+   },
+   "aliases": [
+    "삼바",
+    "바이오로직스",
+    "samsung biologics",
+    "207940"
+   ],
+   "price": 1591000.0,
+   "prevClose": 1467000.0,
+   "change": 124000.0,
+   "changePct": 8.45,
+   "marketTimeKST": "2026-12-30 15:30",
+   "spark": [
+    1520000.0,
+    1425000.0,
+    1400000.0,
+    1405000.0,
+    1377000.0,
+    1365000.0,
+    1405000.0,
+    1440000.0,
+    1426000.0,
+    1464000.0,
+    1467000.0,
+    1591000.0
+   ]
+  },
+  {
+   "id": "105560",
+   "symbol": "105560.KS",
+   "ticker": "105560",
+   "tv": "KRX:105560",
+   "exch": "KOSPI",
+   "cc": "KR",
+   "currency": "KRW",
+   "name": {
+    "ko": "KB금융",
+    "en": "KB Financial",
+    "ja": "KB金融",
+    "zh": "KB金融"
+   },
+   "aliases": [
+    "kb",
+    "kb금융지주",
+    "kb financial",
+    "kb financial group",
+    "105560",
+    "ケイビー"
+   ],
+   "price": 142400.0,
+   "prevClose": 144800.0,
+   "change": -2400.0,
+   "changePct": -1.66,
+   "marketTimeKST": "2026-12-30 15:30",
+   "spark": [
+    144300.0,
+    134000.0,
+    135700.0,
+    137300.0,
+    137500.0,
+    140200.0,
+    140100.0,
+    142700.0,
+    143500.0,
+    143500.0,
+    144800.0,
+    142400.0
+   ]
+  },
+  {
+   "id": "055550",
+   "symbol": "055550.KS",
+   "ticker": "055550",
+   "tv": "KRX:055550",
+   "exch": "KOSPI",
+   "cc": "KR",
+   "currency": "KRW",
+   "name": {
+    "ko": "신한지주",
+    "en": "Shinhan Financial",
+    "ja": "新韓持株",
+    "zh": "新韩控股"
+   },
+   "aliases": [
+    "신한",
+    "신한금융",
+    "신한은행",
+    "shinhan",
+    "shinhan financial",
+    "055550"
+   ],
+   "price": 86500.0,
+   "prevClose": 87700.0,
+   "change": -1200.0,
+   "changePct": -1.37,
+   "marketTimeKST": "2026-12-30 15:30",
+   "spark": [
+    86500.0,
+    80100.0,
+    81000.0,
+    82000.0,
+    82600.0,
+    83600.0,
+    83900.0,
+    85700.0,
+    86000.0,
+    86100.0,
+    87700.0,
+    86500.0
+   ]
+  },
+  {
+   "id": "068270",
+   "symbol": "068270.KS",
+   "ticker": "068270",
+   "tv": "KRX:068270",
+   "exch": "KOSPI",
+   "cc": "KR",
+   "currency": "KRW",
+   "name": {
+    "ko": "셀트리온",
+    "en": "Celltrion",
+    "ja": "セルトリオン",
+    "zh": "赛尔群"
+   },
+   "aliases": [
+    "celltrion",
+    "068270"
+   ],
+   "price": 232500.0,
+   "prevClose": 224500.0,
+   "change": 8000.0,
+   "changePct": 3.56,
+   "marketTimeKST": "2026-12-30 15:30",
+   "spark": [
+    226500.0,
+    215000.0,
+    212500.0,
+    213500.0,
+    211500.0,
+    207500.0,
+    213500.0,
+    216000.0,
+    212000.0,
+    222000.0,
+    224500.0,
+    232500.0
+   ]
+  },
+  {
+   "id": "005490",
+   "symbol": "005490.KS",
+   "ticker": "005490",
+   "tv": "KRX:005490",
+   "exch": "KOSPI",
+   "cc": "KR",
+   "currency": "KRW",
+   "name": {
+    "ko": "POSCO홀딩스",
+    "en": "POSCO Holdings",
+    "ja": "ポスコホールディングス",
+    "zh": "浦项控股"
+   },
+   "aliases": [
+    "포스코",
+    "포스코홀딩스",
+    "posco",
+    "posco holdings",
+    "005490"
+   ],
+   "price": 292500.0,
+   "prevClose": 282500.0,
+   "change": 10000.0,
+   "changePct": 3.54,
+   "marketTimeKST": "2026-12-30 15:30",
+   "spark": [
+    277500.0,
+    274500.0,
+    273000.0,
+    270000.0,
+    274000.0,
+    273500.0,
+    273500.0,
+    279000.0,
+    278000.0,
+    277000.0,
+    282500.0,
+    292500.0
+   ]
+  },
+  {
+   "id": "012450",
+   "symbol": "012450.KS",
+   "ticker": "012450",
+   "tv": "KRX:012450",
+   "exch": "KOSPI",
+   "cc": "KR",
+   "currency": "KRW",
+   "name": {
+    "ko": "한화에어로스페이스",
+    "en": "Hanwha Aerospace",
+    "ja": "ハンファエアロスペース",
+    "zh": "韩华航空航天"
+   },
+   "aliases": [
+    "한화에어로",
+    "한화",
+    "hanwha",
+    "hanwha aerospace",
+    "012450"
+   ],
+   "price": 752000.0,
+   "prevClose": 777000.0,
+   "change": -25000.0,
+   "changePct": -3.22,
+   "marketTimeKST": "2026-12-30 15:30",
+   "spark": [
+    698000.0,
+    675000.0,
+    655000.0,
+    634000.0,
+    627000.0,
+    699000.0,
+    726000.0,
+    742000.0,
+    737000.0,
+    735000.0,
+    777000.0,
+    752000.0
+   ]
+  },
+  {
+   "id": "006400",
+   "symbol": "006400.KS",
+   "ticker": "006400",
+   "tv": "KRX:006400",
+   "exch": "KOSPI",
+   "cc": "KR",
+   "currency": "KRW",
+   "name": {
+    "ko": "삼성SDI",
+    "en": "Samsung SDI",
+    "ja": "サムスンSDI",
+    "zh": "三星SDI"
+   },
+   "aliases": [
+    "sdI",
+    "samsung sdi",
+    "006400",
+    "삼성에스디아이"
+   ],
+   "price": 473500.0,
+   "prevClose": 470500.0,
+   "change": 3000.0,
+   "changePct": 0.64,
+   "marketTimeKST": "2026-12-30 15:30",
+   "spark": [
+    484500.0,
+    477000.0,
+    485500.0,
+    474500.0,
+    470000.0,
+    470000.0,
+    441000.0,
+    431500.0,
+    427500.0,
+    420500.0,
+    470500.0,
+    473500.0
+   ]
+  },
+  {
+   "id": "034020",
+   "symbol": "034020.KS",
+   "ticker": "034020",
+   "tv": "KRX:034020",
+   "exch": "KOSPI",
+   "cc": "KR",
+   "currency": "KRW",
+   "name": {
+    "ko": "두산에너빌리티",
+    "en": "Doosan Enerbility",
+    "ja": "斗山エナビリティ",
+    "zh": "斗山能源"
+   },
+   "aliases": [
+    "두산",
+    "두산에너빌",
+    "doosan",
+    "doosan enerbility",
+    "034020"
+   ],
+   "price": 55800.0,
+   "prevClose": 55900.0,
+   "change": -100.0,
+   "changePct": -0.18,
+   "marketTimeKST": "2026-12-30 15:30",
+   "spark": [
+    48600.0,
+    47800.0,
+    48300.0,
+    48800.0,
+    50400.0,
+    51900.0,
+    51900.0,
+    55900.0,
+    54900.0,
+    53300.0,
+    55900.0,
+    55800.0
+   ]
+  },
+  {
+   "id": "259960",
+   "symbol": "259960.KS",
+   "ticker": "259960",
+   "tv": "KRX:259960",
+   "exch": "KOSPI",
+   "cc": "KR",
+   "currency": "KRW",
+   "name": {
+    "ko": "크래프톤",
+    "en": "Krafton",
+    "ja": "クラフトン",
+    "zh": "Krafton"
+   },
+   "aliases": [
+    "krafton",
+    "배틀그라운드",
+    "259960"
+   ],
+   "price": 209500.0,
+   "prevClose": 206500.0,
+   "change": 3000.0,
+   "changePct": 1.45,
+   "marketTimeKST": "2026-12-30 15:30",
+   "spark": [
+    208500.0,
+    205500.0,
+    201000.0,
+    198500.0,
+    195300.0,
+    191300.0,
+    195900.0,
+    201000.0,
+    197000.0,
+    199100.0,
+    206500.0,
+    209500.0
+   ]
+  },
+  {
+   "id": "051910",
+   "symbol": "051910.KS",
+   "ticker": "051910",
+   "tv": "KRX:051910",
+   "exch": "KOSPI",
+   "cc": "KR",
+   "currency": "KRW",
+   "name": {
+    "ko": "LG화학",
+    "en": "LG Chem",
+    "ja": "LG化学",
+    "zh": "LG化学"
+   },
+   "aliases": [
+    "엘지화학",
+    "lg chem",
+    "051910"
+   ],
+   "price": 288000.0,
+   "prevClose": 279500.0,
+   "change": 8500.0,
+   "changePct": 3.04,
+   "marketTimeKST": "2026-12-30 15:30",
+   "spark": [
+    261500.0,
+    255500.0,
+    267500.0,
+    265500.0,
+    267000.0,
+    265500.0,
+    266500.0,
+    265000.0,
+    262000.0,
+    268000.0,
+    279500.0,
+    288000.0
+   ]
+  },
+  {
+   "id": "012330",
+   "symbol": "012330.KS",
+   "ticker": "012330",
+   "tv": "KRX:012330",
+   "exch": "KOSPI",
+   "cc": "KR",
+   "currency": "KRW",
+   "name": {
+    "ko": "현대모비스",
+    "en": "Hyundai Mobis",
+    "ja": "現代モービス",
+    "zh": "现代摩比斯"
+   },
+   "aliases": [
+    "모비스",
+    "hyundai mobis",
+    "mobis",
+    "012330"
+   ],
+   "price": 462500.0,
+   "prevClose": 463000.0,
+   "change": -500.0,
+   "changePct": -0.11,
+   "marketTimeKST": "2026-12-30 15:30",
+   "spark": [
+    389500.0,
+    389000.0,
+    382000.0,
+    390000.0,
+    412000.0,
+    447000.0,
+    450500.0,
+    444500.0,
+    460500.0,
+    450500.0,
+    463000.0,
+    462500.0
+   ]
+  },
+  {
+   "id": "AAPL",
+   "symbol": "AAPL",
+   "ticker": "AAPL",
+   "tv": "NASDAQ:AAPL",
+   "exch": "NASDAQ",
+   "cc": "US",
+   "currency": "USD",
+   "name": {
+    "ko": "애플",
+    "en": "Apple",
+    "ja": "アップル",
+    "zh": "苹果"
+   },
+   "aliases": [
+    "apple",
+    "apple inc",
+    "아이폰",
+    "iphone",
+    "aapl"
+   ],
+   "price": 337.33,
+   "prevClose": 339.98,
+   "change": -2.65,
+   "changePct": -0.78,
+   "marketTimeKST": "2027-01-01 06:00",
+   "spark": [
+    327.68,
+    326.57,
+    328.73,
+    337.76,
+    342.01,
+    341.54,
+    342.43,
+    345.67,
+    343.76,
+    343.4,
+    339.98,
+    337.33
+   ]
+  },
+  {
+   "id": "MSFT",
+   "symbol": "MSFT",
+   "ticker": "MSFT",
+   "tv": "NASDAQ:MSFT",
+   "exch": "NASDAQ",
+   "cc": "US",
+   "currency": "USD",
+   "name": {
+    "ko": "마이크로소프트",
+    "en": "Microsoft",
+    "ja": "マイクロソフト",
+    "zh": "微软"
+   },
+   "aliases": [
+    "microsoft",
+    "ms",
+    "msft",
+    "윈도우"
+   ],
+   "price": 457.31,
+   "prevClose": 462.17,
+   "change": -4.86,
+   "changePct": -1.05,
+   "marketTimeKST": "2027-01-01 06:00",
+   "spark": [
+    422.28,
+    422.29,
+    439.2,
+    452.15,
+    458.76,
+    458.91,
+    460.21,
+    466.63,
+    463.73,
+    461.84,
+    462.17,
+    457.31
+   ]
+  },
+  {
+   "id": "NVDA",
+   "symbol": "NVDA",
+   "ticker": "NVDA",
+   "tv": "NASDAQ:NVDA",
+   "exch": "NASDAQ",
+   "cc": "US",
+   "currency": "USD",
+   "name": {
+    "ko": "엔비디아",
+    "en": "NVIDIA",
+    "ja": "エヌビディア",
+    "zh": "英伟达"
+   },
+   "aliases": [
+    "nvidia",
+    "nvda",
+    "엔비",
+    "グラフィック"
+   ],
+   "price": 134.85,
+   "prevClose": 136.67,
+   "change": -1.82,
+   "changePct": -1.33,
+   "marketTimeKST": "2027-01-01 06:00",
+   "spark": [
+    119.22,
+    123.28,
+    137.77,
+    141.22,
+    141.44,
+    134.93,
+    140.81,
+    141.83,
+    141.85,
+    140.11,
+    136.67,
+    134.85
+   ]
+  },
+  {
+   "id": "AMZN",
+   "symbol": "AMZN",
+   "ticker": "AMZN",
+   "tv": "NASDAQ:AMZN",
+   "exch": "NASDAQ",
+   "cc": "US",
+   "currency": "USD",
+   "name": {
+    "ko": "아마존",
+    "en": "Amazon",
+    "ja": "アマゾン",
+    "zh": "亚马逊"
+   },
+   "aliases": [
+    "amazon",
+    "amzn",
+    "아마존닷컴"
+   ],
+   "price": 270.02,
+   "prevClose": 271.84,
+   "change": -1.82,
+   "changePct": -0.67,
+   "marketTimeKST": "2027-01-01 06:00",
+   "spark": [
+    250.87,
+    250.29,
+    259.43,
+    264.38,
+    269.62,
+    272.83,
+    273.24,
+    274.21,
+    274.04,
+    273.99,
+    271.84,
+    270.02
+   ]
+  },
+  {
+   "id": "GOOGL",
+   "symbol": "GOOGL",
+   "ticker": "GOOGL",
+   "tv": "NASDAQ:GOOGL",
+   "exch": "NASDAQ",
+   "cc": "US",
+   "currency": "USD",
+   "name": {
+    "ko": "구글",
+    "en": "Alphabet",
+    "ja": "グーグル",
+    "zh": "谷歌"
+   },
+   "aliases": [
+    "google",
+    "alphabet",
+    "googl",
+    "goog",
+    "구글 알파벳"
+   ],
+   "price": 281.25,
+   "prevClose": 282.05,
+   "change": -0.8,
+   "changePct": -0.28,
+   "marketTimeKST": "2027-01-01 06:00",
+   "spark": [
+    262.57,
+    266.0,
+    279.92,
+    282.49,
+    290.16,
+    289.92,
+    289.42,
+    292.91,
+    290.16,
+    285.55,
+    282.05,
+    281.25
+   ]
+  },
+  {
+   "id": "META",
+   "symbol": "META",
+   "ticker": "META",
+   "tv": "NASDAQ:META",
+   "exch": "NASDAQ",
+   "cc": "US",
+   "currency": "USD",
+   "name": {
+    "ko": "메타",
+    "en": "Meta",
+    "ja": "メタ",
+    "zh": "Meta"
+   },
+   "aliases": [
+    "meta",
+    "facebook",
+    "페이스북",
+    "メタ",
+    "脸书",
+    "フェイスブック"
+   ],
+   "price": 703.13,
+   "prevClose": 705.19,
+   "change": -2.06,
+   "changePct": -0.29,
+   "marketTimeKST": "2027-01-01 06:00",
+   "spark": [
+    657.72,
+    677.91,
+    703.8,
+    712.46,
+    722.49,
+    732.04,
+    730.22,
+    736.89,
+    729.11,
+    722.07,
+    705.19,
+    703.13
+   ]
+  },
+  {
+   "id": "TSLA",
+   "symbol": "TSLA",
+   "ticker": "TSLA",
+   "tv": "NASDAQ:TSLA",
+   "exch": "NASDAQ",
+   "cc": "US",
+   "currency": "USD",
+   "name": {
+    "ko": "테슬라",
+    "en": "Tesla",
+    "ja": "テスラ",
+    "zh": "特斯拉"
+   },
+   "aliases": [
+    "tesla",
+    "tsla",
+    "일론 머스크",
+    "머스크"
+   ],
+   "price": 389.99,
+   "prevClose": 387.54,
+   "change": 2.45,
+   "changePct": 0.63,
+   "marketTimeKST": "2027-01-01 06:00",
+   "spark": [
+    366.18,
+    363.56,
+    376.03,
+    393.33,
+    391.54,
+    392.16,
+    394.02,
+    393.52,
+    385.83,
+    384.24,
+    387.54,
+    389.99
+   ]
+  },
+  {
+   "id": "BRK-B",
+   "symbol": "BRK-B",
+   "ticker": "BRK-B",
+   "tv": "NYSE:BRK.B",
+   "exch": "NYSE",
+   "cc": "US",
+   "currency": "USD",
+   "name": {
+    "ko": "버크셔해서웨이",
+    "en": "Berkshire Hathaway",
+    "ja": "バークシャー・ハサウェイ",
+    "zh": "伯克希尔哈撒韦"
+   },
+   "aliases": [
+    "버크셔",
+    "berkshire",
+    "berkshire hathaway",
+    "brk",
+    "brk.b",
+    "워런 버핏",
+    "버핏"
+   ],
+   "price": 587.01,
+   "prevClose": 591.36,
+   "change": -4.35,
+   "changePct": -0.74,
+   "marketTimeKST": "2027-01-01 06:03",
+   "spark": [
+    554.25,
+    558.17,
+    566.62,
+    576.17,
+    577.74,
+    584.17,
+    585.42,
+    587.84,
+    589.19,
+    590.88,
+    591.36,
+    587.01
+   ]
+  },
+  {
+   "id": "AVGO",
+   "symbol": "AVGO",
+   "ticker": "AVGO",
+   "tv": "NASDAQ:AVGO",
+   "exch": "NASDAQ",
+   "cc": "US",
+   "currency": "USD",
+   "name": {
+    "ko": "브로드컴",
+    "en": "Broadcom",
+    "ja": "ブロードコム",
+    "zh": "博通"
+   },
+   "aliases": [
+    "broadcom",
+    "avgo"
+   ],
+   "price": 386.85,
+   "prevClose": 393.69,
+   "change": -6.84,
+   "changePct": -1.74,
+   "marketTimeKST": "2027-01-01 06:00",
+   "spark": [
+    349.95,
+    360.68,
+    389.05,
+    391.05,
+    399.79,
+    388.94,
+    399.65,
+    398.38,
+    404.12,
+    397.98,
+    393.69,
+    386.85
+   ]
+  },
+  {
+   "id": "TSM",
+   "symbol": "TSM",
+   "ticker": "TSM",
+   "tv": "NYSE:TSM",
+   "exch": "NYSE",
+   "cc": "US",
+   "currency": "USD",
+   "name": {
+    "ko": "TSMC",
+    "en": "TSMC",
+    "ja": "TSMC",
+    "zh": "台积电"
+   },
+   "aliases": [
+    "tsmc",
+    "대만반도체",
+    "타이완반도체",
+    "台積電",
+    "台湾積体電路製造",
+    "tsm"
+   ],
+   "price": 339.09,
+   "prevClose": 341.38,
+   "change": -2.29,
+   "changePct": -0.67,
+   "marketTimeKST": "2027-01-01 06:00",
+   "spark": [
+    317.41,
+    333.4,
+    357.07,
+    355.06,
+    358.04,
+    347.09,
+    349.85,
+    348.11,
+    348.03,
+    342.59,
+    341.38,
+    339.09
+   ]
+  },
+  {
+   "id": "LLY",
+   "symbol": "LLY",
+   "ticker": "LLY",
+   "tv": "NYSE:LLY",
+   "exch": "NYSE",
+   "cc": "US",
+   "currency": "USD",
+   "name": {
+    "ko": "일라이릴리",
+    "en": "Eli Lilly",
+    "ja": "イーライリリー",
+    "zh": "礼来"
+   },
+   "aliases": [
+    "릴리",
+    "lilly",
+    "eli lilly",
+    "lly"
+   ],
+   "price": 1326.73,
+   "prevClose": 1339.25,
+   "change": -12.52,
+   "changePct": -0.93,
+   "marketTimeKST": "2027-01-01 06:00",
+   "spark": [
+    1347.48,
+    1331.11,
+    1325.0,
+    1315.0,
+    1314.47,
+    1321.72,
+    1329.23,
+    1349.81,
+    1346.24,
+    1350.39,
+    1339.25,
+    1326.73
+   ]
+  },
+  {
+   "id": "JPM",
+   "symbol": "JPM",
+   "ticker": "JPM",
+   "tv": "NYSE:JPM",
+   "exch": "NYSE",
+   "cc": "US",
+   "currency": "USD",
+   "name": {
+    "ko": "JP모건",
+    "en": "JPMorgan Chase",
+    "ja": "JPモルガン",
+    "zh": "摩根大通"
+   },
+   "aliases": [
+    "jp모건",
+    "jpmorgan",
+    "jpm",
+    "체이스",
+    "chase"
+   ],
+   "price": 305.29,
+   "prevClose": 308.22,
+   "change": -2.93,
+   "changePct": -0.95,
+   "marketTimeKST": "2027-01-01 06:00",
+   "spark": [
+    290.41,
+    292.01,
+    300.9,
+    304.23,
+    305.93,
+    307.5,
+    308.99,
+    311.5,
+    311.42,
+    311.19,
+    308.22,
+    305.29
+   ]
+  },
+  {
+   "id": "V",
+   "symbol": "V",
+   "ticker": "V",
+   "tv": "NYSE:V",
+   "exch": "NYSE",
+   "cc": "US",
+   "currency": "USD",
+   "name": {
+    "ko": "비자",
+    "en": "Visa",
+    "ja": "ビザ",
+    "zh": "维萨"
+   },
+   "aliases": [
+    "visa",
+    "v"
+   ],
+   "price": 434.24,
+   "prevClose": 443.11,
+   "change": -8.87,
+   "changePct": -2.0,
+   "marketTimeKST": "2027-01-01 06:00",
+   "spark": [
+    417.06,
+    418.96,
+    423.64,
+    428.21,
+    432.7,
+    438.72,
+    440.76,
+    447.41,
+    447.08,
+    446.89,
+    443.11,
+    434.24
+   ]
+  },
+  {
+   "id": "UNH",
+   "symbol": "UNH",
+   "ticker": "UNH",
+   "tv": "NYSE:UNH",
+   "exch": "NYSE",
+   "cc": "US",
+   "currency": "USD",
+   "name": {
+    "ko": "유나이티드헬스",
+    "en": "UnitedHealth",
+    "ja": "ユナイテッドヘルス",
+    "zh": "联合健康"
+   },
+   "aliases": [
+    "unitedhealth",
+    "유나이티드헬스그룹",
+    "unh",
+    "ユナイテッドヘルスグループ"
+   ],
+   "price": 350.1,
+   "prevClose": 349.5,
+   "change": 0.6,
+   "changePct": 0.17,
+   "marketTimeKST": "2027-01-01 06:00",
+   "spark": [
+    337.76,
+    338.88,
+    349.16,
+    347.28,
+    348.73,
+    344.11,
+    346.31,
+    350.35,
+    355.21,
+    353.85,
+    349.5,
+    350.1
+   ]
+  },
+  {
+   "id": "WMT",
+   "symbol": "WMT",
+   "ticker": "WMT",
+   "tv": "NASDAQ:WMT",
+   "exch": "NASDAQ",
+   "cc": "US",
+   "currency": "USD",
+   "name": {
+    "ko": "월마트",
+    "en": "Walmart",
+    "ja": "ウォルマート",
+    "zh": "沃尔玛"
+   },
+   "aliases": [
+    "walmart",
+    "wmt"
+   ],
+   "price": 123.21,
+   "prevClose": 123.3,
+   "change": -0.09,
+   "changePct": -0.07,
+   "marketTimeKST": "2027-01-01 06:00",
+   "spark": [
+    120.36,
+    119.43,
+    120.12,
+    121.78,
+    121.66,
+    122.94,
+    123.35,
+    124.71,
+    124.33,
+    124.61,
+    123.3,
+    123.21
+   ]
+  },
+  {
+   "id": "COST",
+   "symbol": "COST",
+   "ticker": "COST",
+   "tv": "NASDAQ:COST",
+   "exch": "NASDAQ",
+   "cc": "US",
+   "currency": "USD",
+   "name": {
+    "ko": "코스트코",
+    "en": "Costco",
+    "ja": "コストコ",
+    "zh": "开市客"
+   },
+   "aliases": [
+    "costco",
+    "cost",
+    "코스트코홀세일"
+   ],
+   "price": 1051.37,
+   "prevClose": 1053.83,
+   "change": -2.46,
+   "changePct": -0.23,
+   "marketTimeKST": "2027-01-01 06:00",
+   "spark": [
+    1011.81,
+    1013.51,
+    1019.7,
+    1041.02,
+    1030.56,
+    1047.7,
+    1046.57,
+    1051.81,
+    1053.08,
+    1056.83,
+    1053.83,
+    1051.37
+   ]
+  },
+  {
+   "id": "NFLX",
+   "symbol": "NFLX",
+   "ticker": "NFLX",
+   "tv": "NASDAQ:NFLX",
+   "exch": "NASDAQ",
+   "cc": "US",
+   "currency": "USD",
+   "name": {
+    "ko": "넷플릭스",
+    "en": "Netflix",
+    "ja": "ネットフリックス",
+    "zh": "奈飞"
+   },
+   "aliases": [
+    "netflix",
+    "nflx"
+   ],
+   "price": 62.34,
+   "prevClose": 62.28,
+   "change": 0.06,
+   "changePct": 0.1,
+   "marketTimeKST": "2027-01-01 06:00",
+   "spark": [
+    58.57,
+    59.6,
+    60.48,
+    61.53,
+    63.07,
+    63.2,
+    64.75,
+    65.59,
+    64.6,
+    63.03,
+    62.28,
+    62.34
+   ]
+  },
+  {
+   "id": "AMD",
+   "symbol": "AMD",
+   "ticker": "AMD",
+   "tv": "NASDAQ:AMD",
+   "exch": "NASDAQ",
+   "cc": "US",
+   "currency": "USD",
+   "name": {
+    "ko": "AMD",
+    "en": "AMD",
+    "ja": "AMD",
+    "zh": "AMD"
+   },
+   "aliases": [
+    "amd",
+    "에이엠디",
+    "어드밴스드 마이크로 디바이시즈",
+    "超微半导体"
+   ],
+   "price": 466.37,
+   "prevClose": 473.05,
+   "change": -6.68,
+   "changePct": -1.41,
+   "marketTimeKST": "2027-01-01 06:00",
+   "spark": [
+    415.79,
+    454.45,
+    507.18,
+    512.84,
+    504.94,
+    475.64,
+    487.62,
+    481.1,
+    484.13,
+    476.95,
+    473.05,
+    466.37
+   ]
+  },
+  {
+   "id": "INTC",
+   "symbol": "INTC",
+   "ticker": "INTC",
+   "tv": "NASDAQ:INTC",
+   "exch": "NASDAQ",
+   "cc": "US",
+   "currency": "USD",
+   "name": {
+    "ko": "인텔",
+    "en": "Intel",
+    "ja": "インテル",
+    "zh": "英特尔"
+   },
+   "aliases": [
+    "intel",
+    "intc"
+   ],
+   "price": 55.52,
+   "prevClose": 56.57,
+   "change": -1.05,
+   "changePct": -1.86,
+   "marketTimeKST": "2027-01-01 06:00",
+   "spark": [
+    51.32,
+    53.65,
+    58.59,
+    58.8,
+    59.2,
+    56.87,
+    58.0,
+    57.07,
+    58.44,
+    57.5,
+    56.57,
+    55.52
+   ]
+  },
+  {
+   "id": "PLTR",
+   "symbol": "PLTR",
+   "ticker": "PLTR",
+   "tv": "NASDAQ:PLTR",
+   "exch": "NASDAQ",
+   "cc": "US",
+   "currency": "USD",
+   "name": {
+    "ko": "팔란티어",
+    "en": "Palantir",
+    "ja": "パランティア",
+    "zh": "Palantir"
+   },
+   "aliases": [
+    "palantir",
+    "pltr"
+   ],
+   "price": 210.54,
+   "prevClose": 212.92,
+   "change": -2.38,
+   "changePct": -1.12,
+   "marketTimeKST": "2027-01-01 06:00",
+   "spark": [
+    177.96,
+    182.96,
+    194.8,
+    204.26,
+    207.04,
+    205.75,
+    207.83,
+    208.16,
+    206.82,
+    208.53,
+    212.92,
+    210.54
+   ]
+  },
+  {
+   "id": "COIN",
+   "symbol": "COIN",
+   "ticker": "COIN",
+   "tv": "NASDAQ:COIN",
+   "exch": "NASDAQ",
+   "cc": "US",
+   "currency": "USD",
+   "name": {
+    "ko": "코인베이스",
+    "en": "Coinbase",
+    "ja": "コインベース",
+    "zh": "Coinbase"
+   },
+   "aliases": [
+    "coinbase",
+    "coin"
+   ],
+   "price": 94.46,
+   "prevClose": 93.3,
+   "change": 1.16,
+   "changePct": 1.24,
+   "marketTimeKST": "2027-01-01 06:00",
+   "spark": [
+    90.3,
+    86.57,
+    92.87,
+    93.67,
+    96.83,
+    97.08,
+    98.23,
+    101.72,
+    98.08,
+    96.4,
+    93.3,
+    94.46
+   ]
+  },
+  {
+   "id": "MSTR",
+   "symbol": "MSTR",
+   "ticker": "MSTR",
+   "tv": "NASDAQ:MSTR",
+   "exch": "NASDAQ",
+   "cc": "US",
+   "currency": "USD",
+   "name": {
+    "ko": "마이크로스트래티지",
+    "en": "Strategy",
+    "ja": "ストラテジー",
+    "zh": "Strategy"
+   },
+   "aliases": [
+    "microstrategy",
+    "mstr",
+    "스트래티지",
+    "strategy",
+    "마이크로스트레티지"
+   ],
+   "price": 64.1,
+   "prevClose": 62.42,
+   "change": 1.68,
+   "changePct": 2.69,
+   "marketTimeKST": "2027-01-01 06:00",
+   "spark": [
+    56.76,
+    53.63,
+    58.8,
+    59.15,
+    57.98,
+    61.51,
+    61.41,
+    65.9,
+    63.6,
+    62.61,
+    62.42,
+    64.1
+   ]
+  },
+  {
+   "id": "SONY",
+   "symbol": "SONY",
+   "ticker": "SONY",
+   "tv": "NYSE:SONY",
+   "exch": "NYSE",
+   "cc": "US",
+   "currency": "USD",
+   "name": {
+    "ko": "소니",
+    "en": "Sony",
+    "ja": "ソニー",
+    "zh": "索尼"
+   },
+   "aliases": [
+    "sony",
+    "소니그룹",
+    "ソニーグループ"
+   ],
+   "price": 26.29,
+   "prevClose": 26.39,
+   "change": -0.1,
+   "changePct": -0.38,
+   "marketTimeKST": "2027-01-01 06:00",
+   "spark": [
+    25.16,
+    24.64,
+    25.02,
+    25.47,
+    26.23,
+    26.4,
+    26.38,
+    26.56,
+    26.39,
+    26.4,
+    26.39,
+    26.29
+   ]
+  },
+  {
+   "id": "TM",
+   "symbol": "TM",
+   "ticker": "TM",
+   "tv": "NYSE:TM",
+   "exch": "NYSE",
+   "cc": "US",
+   "currency": "USD",
+   "name": {
+    "ko": "토요타",
+    "en": "Toyota",
+    "ja": "トヨタ",
+    "zh": "丰田"
+   },
+   "aliases": [
+    "toyota",
+    "도요타",
+    "도요다",
+    "tm"
+   ],
+   "price": 222.23,
+   "prevClose": 222.43,
+   "change": -0.2,
+   "changePct": -0.09,
+   "marketTimeKST": "2027-01-01 06:00",
+   "spark": [
+    209.0,
+    202.59,
+    202.36,
+    206.25,
+    217.56,
+    221.12,
+    222.05,
+    221.43,
+    219.08,
+    219.86,
+    222.43,
+    222.23
+   ]
+  },
+  {
+   "id": "ORCL",
+   "symbol": "ORCL",
+   "ticker": "ORCL",
+   "tv": "NYSE:ORCL",
+   "exch": "NYSE",
+   "cc": "US",
+   "currency": "USD",
+   "name": {
+    "ko": "오라클",
+    "en": "Oracle",
+    "ja": "オラクル",
+    "zh": "甲骨文"
+   },
+   "aliases": [
+    "oracle",
+    "orcl"
+   ],
+   "price": 111.04,
+   "prevClose": 113.42,
+   "change": -2.38,
+   "changePct": -2.1,
+   "marketTimeKST": "2027-01-01 06:03",
+   "spark": [
+    108.32,
+    112.42,
+    120.01,
+    120.46,
+    120.98,
+    118.06,
+    117.82,
+    120.04,
+    117.71,
+    115.26,
+    113.42,
+    111.04
+   ]
+  },
+  {
+   "id": "QCOM",
+   "symbol": "QCOM",
+   "ticker": "QCOM",
+   "tv": "NASDAQ:QCOM",
+   "exch": "NASDAQ",
+   "cc": "US",
+   "currency": "USD",
+   "name": {
+    "ko": "퀄컴",
+    "en": "Qualcomm",
+    "ja": "クアルコム",
+    "zh": "高通"
+   },
+   "aliases": [
+    "qualcomm",
+    "qcom"
+   ],
+   "price": 158.28,
+   "prevClose": 160.38,
+   "change": -2.1,
+   "changePct": -1.31,
+   "marketTimeKST": "2027-01-01 06:00",
+   "spark": [
+    145.98,
+    157.21,
+    168.01,
+    168.85,
+    165.15,
+    161.79,
+    164.19,
+    164.86,
+    164.41,
+    163.08,
+    160.38,
+    158.28
+   ]
+  },
+  {
+   "id": "BABA",
+   "symbol": "BABA",
+   "ticker": "BABA",
+   "tv": "NYSE:BABA",
+   "exch": "NYSE",
+   "cc": "US",
+   "currency": "USD",
+   "name": {
+    "ko": "알리바바",
+    "en": "Alibaba",
+    "ja": "アリババ",
+    "zh": "阿里巴巴"
+   },
+   "aliases": [
+    "alibaba",
+    "baba",
+    "알리"
+   ],
+   "price": 82.19,
+   "prevClose": 81.58,
+   "change": 0.61,
+   "changePct": 0.75,
+   "marketTimeKST": "2027-01-01 06:02",
+   "spark": [
+    82.9,
+    82.92,
+    83.58,
+    83.64,
+    84.72,
+    84.65,
+    85.12,
+    85.29,
+    83.26,
+    81.68,
+    81.58,
+    82.19
+   ]
+  },
+  {
+   "id": "PGY",
+   "symbol": "PGY",
+   "ticker": "PGY",
+   "tv": "NASDAQ:PGY",
+   "exch": "NASDAQ",
+   "cc": "US",
+   "currency": "USD",
+   "name": {
+    "ko": "파가야",
+    "en": "Pagaya",
+    "ja": "パガヤ",
+    "zh": "Pagaya"
+   },
+   "aliases": [
+    "pagaya",
+    "pgy",
+    "파가야테크놀로지스",
+    "pagaya technologies"
+   ],
+   "price": 13.81,
+   "prevClose": 14.1,
+   "change": -0.29,
+   "changePct": -2.06,
+   "marketTimeKST": "2027-01-01 06:00",
+   "spark": [
+    14.26,
+    14.45,
+    15.22,
+    15.79,
+    14.94,
+    14.73,
+    14.64,
+    14.89,
+    14.68,
+    14.13,
+    14.1,
+    13.81
+   ]
+  },
+  {
+   "id": "TREE",
+   "symbol": "TREE",
+   "ticker": "TREE",
+   "tv": "NYSE:TREE",
+   "exch": "NYSE",
+   "cc": "US",
+   "currency": "USD",
+   "name": {
+    "ko": "렌딩트리",
+    "en": "LendingTree",
+    "ja": "レンディングツリー",
+    "zh": "LendingTree"
+   },
+   "aliases": [
+    "lendingtree",
+    "lending tree",
+    "tree",
+    "렌딩 트리"
+   ],
+   "price": 35.36,
+   "prevClose": 35.44,
+   "change": -0.08,
+   "changePct": -0.23,
+   "marketTimeKST": "2027-01-01 06:00",
+   "spark": [
+    39.94,
+    39.62,
+    39.98,
+    39.79,
+    39.97,
+    38.29,
+    36.35,
+    37.14,
+    35.41,
+    36.03,
+    35.44,
+    35.36
+   ]
+  }
+ ]
+}

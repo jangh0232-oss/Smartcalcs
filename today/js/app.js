@@ -4,7 +4,10 @@
  * v3: larger type on the overview cards, equal-height 1:1:1 cards filling the first screen,
  *     and ▲ / ▼ reorder buttons per card (order persisted in localStorage).
  * v5: birth date (localStorage only, never sent) → 3-range fortune tabs (today / this year / lifetime)
- *     with auto zodiac · birth animal · natal five-element · life-path badges. */
+ *     with auto zodiac · birth animal · natal five-element · life-path badges.
+ * v6: single-stock search on the indices screen (data/stocks.json snapshot, 47 stocks, 4-language aliases),
+ *     external live quote / chart links (TradingView · Yahoo Finance · Naver) for anything not in the list,
+ *     and "my watchlist" (localStorage['morning_pulse_watchlist'], device only, empty by default, max 10). */
 (function () {
   'use strict';
 
@@ -99,9 +102,20 @@
     snapshot: null, snapshotErr: false,
     live: [], liveMode: 'snapshot', liveCfg: LS.get('mp_live', { provider: 'twelvedata', key: '' }) || { provider: 'twelvedata', key: '' },
     liveStatus: '', liveStatusErr: false, liveAt: 0,
-    span: 'day', birthdate: null, profile: null, manualFid: null, manualKind: null
+    span: 'day', birthdate: null, profile: null, manualFid: null, manualKind: null,
+    // v6: single-stock search + watchlist
+    stocks: null, stocksErr: false, stockQuery: '', watch: [], stockLive: {}, stockLiveDone: {}, stockLiveMsg: '', stockLiveErr: false, watchMsg: '', watchMsgErr: false, stockLiveBusy: false, stockLiveAgain: false
   };
+  if (!S.stockLiveDone) S.stockLiveDone = {};
   if (!S.fid || typeof S.fid !== 'object') S.fid = { zodiac: 'capricorn', animal: 'dog' };
+  // v6: 내 관심종목 (기기 localStorage에만 저장 · 서버 전송 없음 · 기본 비어 있음)
+  S.watch = (function () {
+    var arr = LS.get('morning_pulse_watchlist', []);
+    if (!Array.isArray(arr)) return [];
+    var out = [], seen = {};
+    arr.forEach(function (x) { if (typeof x === 'string' && x && !seen[x]) { seen[x] = true; out.push(x); } });
+    return out.slice(0, 10);
+  })();
 
   // v5: 생년월일(localStorage에만 저장, 서버 전송 없음) → 별자리·띠·오행·라이프패스
   S.birthdate = readBirthdate();
@@ -157,6 +171,11 @@
     $$('[data-i18n-title]').forEach(function (el) {
       var v = T[S.lang][el.getAttribute('data-i18n-title')];
       if (typeof v === 'string') el.setAttribute('title', v);
+    });
+    // v6: 검색창 placeholder
+    $$('[data-i18n-ph]').forEach(function (el) {
+      var v = T[S.lang][el.getAttribute('data-i18n-ph')];
+      if (typeof v === 'string') el.setAttribute('placeholder', v);
     });
     refreshMoveButtons();
     $('#appName').textContent = t('appName');
@@ -850,6 +869,309 @@
       S.liveStatus = t('liveFail'); S.liveStatusErr = true;
     }
     renderIndices();
+    if (S.watch.length) fetchStockLive();
+  }
+
+  // ───────────────────────── v6: single-stock search + my watchlist ─────────────────────────
+  var WATCH_KEY = 'morning_pulse_watchlist';
+  var WATCH_MAX = 10;
+  var STOCK_RESULT_MAX = 8;
+  var STOCK_RECS = ['005930', 'AAPL', 'NVDA', 'TSLA'];
+  var stockIndex = null;
+
+  function normText(s) { return String(s == null ? '' : s).toLowerCase().replace(/\s+/g, ' ').trim(); }
+  function compactText(s) { return normText(s).replace(/\s+/g, ''); }
+
+  function stockName(st) {
+    var n = (st && st.name) || {};
+    return n[S.lang] || n.en || n.ko || (st && st.id) || '';
+  }
+
+  function buildStockIndex() {
+    var items = (S.stocks && S.stocks.items) ? S.stocks.items : [];
+    S.stockMap = {};
+    stockIndex = items.map(function (st) {
+      var names = st.name ? Object.keys(st.name).map(function (k) { return st.name[k]; }) : [];
+      var raw = [st.ticker, st.id, st.symbol, st.tv].concat(names, st.aliases || []);
+      var hay = [], hayC = [];
+      raw.forEach(function (x) {
+        var n = normText(x);
+        if (n) { hay.push(n); hayC.push(n.replace(/\s+/g, '')); }
+      });
+      S.stockMap[st.id] = st;
+      return { st: st, hay: hay, hayC: hayC };
+    });
+  }
+  function findStock(id) { return (S.stockMap && S.stockMap[id]) ? S.stockMap[id] : null; }
+
+  function stockScore(ix, q, qc) {
+    var tick = normText(ix.st.ticker), sym = normText(ix.st.symbol);
+    var best = 0;
+    if (q === tick || q === sym) best = 100;
+    else if (qc === compactText(tick) || qc === compactText(sym)) best = 98;
+    else if (tick.indexOf(q) === 0 || sym.indexOf(q) === 0) best = 82;
+    else if (tick.indexOf(qc) >= 0) best = 62;
+    for (var i = 0; i < ix.hay.length && best < 95; i++) {
+      var h = ix.hay[i], hc = ix.hayC[i];
+      if (h === q || hc === qc) { best = Math.max(best, 95); break; }
+      if (h.indexOf(q) === 0) best = Math.max(best, 80);
+      else if (h.indexOf(q) >= 0) best = Math.max(best, 66);
+      else if (qc.length >= 2 && hc.indexOf(qc) >= 0) best = Math.max(best, 58);
+    }
+    return best;
+  }
+
+  function searchStocks(q) {
+    var nq = normText(q), qc = compactText(q);
+    if (!nq || !stockIndex) return [];
+    var out = [];
+    stockIndex.forEach(function (ix, idx) {
+      var sc = stockScore(ix, nq, qc);
+      if (sc > 0) out.push({ st: ix.st, sc: sc, i: idx });
+    });
+    out.sort(function (a, b) { return b.sc - a.sc || a.i - b.i; });
+    return out;
+  }
+
+  function fmtStockPrice(st, price) {
+    var cur = st.currency || 'USD';
+    if (cur === 'KRW') return S.lang === 'ko' ? fmtNum(price, 0) + '원' : '₩' + fmtNum(price, 0);
+    if (cur === 'USD') return '$' + fmtNum(price, 2);
+    if (cur === 'JPY') return '¥' + fmtNum(price, 0);
+    if (cur === 'HKD') return 'HK$' + fmtNum(price, 2);
+    return fmtNum(price, 2) + ' ' + cur;
+  }
+
+  function quoteFor(st) {
+    var lv = S.stockLive && S.stockLive[st.id];
+    if (lv) {
+      var spark = (st.spark || []).slice();
+      if (spark.length) spark[spark.length - 1] = lv.price;
+      return { price: lv.price, prev: lv.prev, pct: lv.pct, live: true, time: lv.time || '', spark: spark };
+    }
+    var tK = st.marketTimeKST || '';
+    return { price: st.price, prev: st.prevClose, pct: st.changePct, live: false, time: tK.length >= 16 ? tK.slice(5, 16) : tK, spark: st.spark || [] };
+  }
+
+  function chgPill(pct) {
+    var dir = pct > 0.0001 ? 1 : (pct < -0.0001 ? -1 : 0);
+    var cls = dir > 0 ? 'up' : (dir < 0 ? 'down' : 'flat');
+    var arrow = dir > 0 ? '▲' : (dir < 0 ? '▼' : '–');
+    var sign = dir > 0 ? '+' : '';
+    return '<span class="chg ' + cls + '">' + arrow + ' ' + sign + Math.abs(pct).toFixed(2) + '%</span>';
+  }
+
+  // mode: 'result' (검색 결과) | 'watch' (내 관심종목)
+  function stockRowHtml(st, mode, top) {
+    var nmv = stockName(st);
+    var q = quoteFor(st);
+    var inWatch = S.watch.indexOf(st.id) >= 0;
+    var tag = q.live
+      ? '<span class="stk-tag live">' + esc(t('liveBadge')) + '</span>'
+      : '<span class="stk-tag ref">' + esc(t('refTag')) + '</span>';
+    var sub = esc(st.ticker) + ' · ' + esc(st.exch) + ' ' + tag + (q.time ? ' <span class="stk-time">' + esc(q.time) + '</span>' : '');
+    var actHtml;
+    if (mode === 'watch' || inWatch) {
+      actHtml = '<button class="stk-act del" type="button" data-stock-act="remove" data-id="' + esc(st.id) + '" aria-label="' + esc(t('stockRemove') + ' — ' + nmv) + '">' + esc(t('stockRemove')) + '</button>';
+    } else {
+      actHtml = '<button class="stk-act add" type="button" data-stock-act="add" data-id="' + esc(st.id) + '" aria-label="' + esc(t('stockAdd') + ' — ' + nmv) + '">' + esc(t('stockAdd')) + '</button>';
+    }
+    return '<div class="stk-row' + (top ? ' top' : '') + '" data-id="' + esc(st.id) + '">' +
+      '<span class="stk-cc">' + esc(st.cc || '') + '</span>' +
+      '<span class="stk-id">' +
+        '<span class="stk-name">' + esc(nmv) + '</span>' +
+        '<span class="stk-sub">' + sub + '</span>' +
+      '</span>' +
+      '<span class="stk-num">' +
+        '<span class="stk-price">' + esc(fmtStockPrice(st, q.price)) + '</span>' +
+        chgPill(q.pct) +
+      '</span>' +
+      actHtml +
+    '</div>';
+  }
+
+  function renderStockExt(top) {
+    var ext = $('#stockExt'); if (!ext) return;
+    var q = String(S.stockQuery || '').trim();
+    if (!normText(q)) { ext.hidden = true; return; }
+    var tvUrl, yhUrl, nvUrl;
+    if (top) {
+      tvUrl = 'https://www.tradingview.com/chart/?symbol=' + encodeURIComponent(top.tv || top.symbol || q);
+      yhUrl = 'https://finance.yahoo.com/quote/' + encodeURIComponent(top.symbol || top.ticker || q) + '/';
+      nvUrl = (top.cc === 'KR')
+        ? 'https://m.stock.naver.com/domestic/stock/' + encodeURIComponent(top.ticker) + '/total'
+        : 'https://m.stock.naver.com/search?query=' + encodeURIComponent(top.ticker);
+    } else {
+      tvUrl = 'https://www.tradingview.com/chart/?symbol=' + encodeURIComponent(q.toUpperCase());
+      yhUrl = 'https://finance.yahoo.com/lookup/?s=' + encodeURIComponent(q);
+      nvUrl = 'https://m.stock.naver.com/search?query=' + encodeURIComponent(q);
+    }
+    var links = [
+      { id: 'tv', href: tvUrl, label: t('linkTV'), ico: '📊' },
+      { id: 'yahoo', href: yhUrl, label: t('linkYahoo'), ico: '🌐' },
+      { id: 'naver', href: nvUrl, label: t('linkNaver'), ico: '📱' }
+    ];
+    var linksEl = $('#stockExtLinks');
+    if (linksEl) {
+      linksEl.innerHTML = links.map(function (l) {
+        return '<a class="ext-link" id="stockExt_' + l.id + '" href="' + esc(l.href) + '" target="_blank" rel="noopener noreferrer">' +
+          '<span aria-hidden="true">' + l.ico + '</span> ' + esc(l.label) + ' <span class="ext-arrow" aria-hidden="true">↗</span></a>';
+      }).join('');
+    }
+    ext.hidden = false;
+  }
+
+  function renderStockResults() {
+    var box = $('#stockResults');
+    var clearBtn = $('#stockClear');
+    var q = normText(S.stockQuery || '');
+    if (clearBtn) clearBtn.hidden = !(S.stockQuery && String(S.stockQuery).length);
+    if (!box) return;
+    if (!q) {
+      box.innerHTML = '';
+      renderStockExt(null);
+      return;
+    }
+    if (!stockIndex) {
+      box.innerHTML = '<p class="stk-nomatch">' + esc(t(S.stocksErr ? 'stockLoadFail' : 'loading')) + '</p>';
+      renderStockExt(null);
+      return;
+    }
+    var res = searchStocks(q);
+    var shown = res.slice(0, STOCK_RESULT_MAX);
+    var html = '';
+    if (!shown.length) {
+      html += '<p class="stk-nomatch">' + esc(t('stockNoMatch')) + '</p>';
+    } else {
+      html += '<div class="stk-count">' + esc(t('stockResultsCount', { n: res.length })) + '</div>';
+      shown.forEach(function (r, i) { html += stockRowHtml(r.st, 'result', i === 0); });
+    }
+    box.innerHTML = html;
+    renderStockExt(shown.length ? shown[0].st : null);
+  }
+
+  function renderWatchRecs() {
+    var box = $('#watchRecs'); if (!box) return;
+    var recs = STOCK_RECS.map(findStock).filter(function (st) { return !!st && S.watch.indexOf(st.id) < 0; });
+    if (!recs.length) { box.innerHTML = ''; return; }
+    box.innerHTML = '<div class="watch-rec-title">' + esc(t('watchRecTitle')) + '</div>' +
+      '<div class="watch-recs-row">' + recs.map(function (st) {
+        return '<button class="watch-rec" type="button" data-stock-act="add" data-id="' + esc(st.id) + '">' +
+          esc(stockName(st)) + ' <span class="wr-t">' + esc(st.ticker) + '</span></button>';
+      }).join('') + '</div>';
+  }
+
+  function renderWatch() {
+    var list = $('#watchList'), empty = $('#watchEmpty'), cnt = $('#watchCount');
+    if (!list) return;
+    if (cnt) cnt.textContent = t('watchCount', { n: S.watch.length, max: WATCH_MAX });
+    var html = '';
+    S.watch.forEach(function (id) { var st = findStock(id); if (st) html += stockRowHtml(st, 'watch'); });
+    list.innerHTML = html;
+    if (empty) empty.hidden = html !== '';
+    renderWatchRecs();
+    var msg = $('#watchMsg');
+    if (msg) { msg.textContent = S.watchMsg || ''; msg.className = 'watch-msg' + (S.watchMsgErr ? ' err' : ''); }
+    var stt = $('#stockLiveStatus');
+    if (stt) { stt.textContent = S.stockLiveMsg || ''; stt.className = 'stock-live-status' + (S.stockLiveErr ? ' err' : ''); }
+    var asof = $('#stockAsOf');
+    if (asof) asof.textContent = (S.stocks && S.stocks.asOf) ? t('stockSnapNote', { date: S.stocks.asOf }) : '';
+  }
+
+  var watchMsgT = 0;
+  function setWatchMsg(text, err) {
+    S.watchMsg = text; S.watchMsgErr = !!err;
+    clearTimeout(watchMsgT);
+    if (text) watchMsgT = setTimeout(function () { S.watchMsg = ''; S.watchMsgErr = false; renderWatch(); }, 3200);
+  }
+
+  function addWatch(id) {
+    var st = findStock(id); if (!st) return;
+    if (S.watch.indexOf(id) >= 0) return;
+    if (S.watch.length >= WATCH_MAX) {
+      setWatchMsg(t('watchFull', { n: WATCH_MAX }), true);
+      renderWatch();
+      return;
+    }
+    S.watch.push(id);
+    LS.set(WATCH_KEY, S.watch);
+    setWatchMsg(t('stockAdded', { name: stockName(st) }), false);
+    renderStockResults();
+    renderWatch();
+    if (S.liveCfg && S.liveCfg.key) fetchStockLive();
+  }
+
+  function removeWatch(id) {
+    var i = S.watch.indexOf(id); if (i < 0) return;
+    var st = findStock(id);
+    S.watch.splice(i, 1);
+    LS.set(WATCH_KEY, S.watch);
+    if (S.stockLive) delete S.stockLive[id];
+    if (S.stockLiveDone) delete S.stockLiveDone[id];
+    setWatchMsg(t('stockRemoved', { name: st ? stockName(st) : id }), false);
+    renderStockResults();
+    renderWatch();
+  }
+
+  function stockLiveSymbols(provider, st) {
+    if (provider === 'twelvedata') {
+      if (st.cc === 'KR') return [st.ticker + ':KRX', st.symbol, st.ticker];
+      if (st.ticker === 'BRK-B') return ['BRK.B', 'BRK-B'];
+      return [st.symbol || st.ticker];
+    }
+    // finnhub
+    if (st.cc === 'KR') return [st.symbol, st.ticker + '.KS'];
+    if (st.ticker === 'BRK-B') return ['BRK.B', 'BRK-B'];
+    return [st.ticker];
+  }
+
+  // 이미 저장된 Twelve Data / Finnhub 키가 있으면 관심종목 티커도 실시간으로 올려 본다.
+  // 실패한 종목은 그대로 스냅샷(지연 참고)으로 남고, 출처 배지는 종목별로 정직하게 표시된다.
+  async function fetchStockLive() {
+    var cfg = S.liveCfg;
+    if (!cfg || !cfg.key || !cfg.provider || !stockIndex) return;
+    if (S.stockLiveBusy) { S.stockLiveAgain = true; return; }
+    var todo = S.watch.filter(function (id) { return !!findStock(id) && !S.stockLive[id] && !S.stockLiveDone[id]; });
+    if (!todo.length) { renderWatch(); return; }
+    S.stockLiveBusy = true;
+    S.stockLiveMsg = t('stockLiveWait'); S.stockLiveErr = false; renderWatch();
+    var got = 0;
+    try {
+      for (var i = 0; i < todo.length; i++) {
+        var st = findStock(todo[i]); if (!st) continue;
+        var cands = stockLiveSymbols(cfg.provider, st);
+        for (var c = 0; c < cands.length; c++) {
+          try { var q = await fetchLiveOne(cfg.provider, cfg.key, cands[c]); S.stockLive[st.id] = q; got++; break; } catch (e) { /* next candidate */ }
+        }
+      }
+    } finally {
+      S.stockLiveBusy = false;
+    }
+    todo.forEach(function (id) { S.stockLiveDone[id] = true; });
+    if (got > 0) { S.stockLiveMsg = t('stockLiveOk', { n: got }); S.stockLiveErr = false; }
+    else { S.stockLiveMsg = t('stockLiveFail'); S.stockLiveErr = true; }
+    renderStockResults();
+    renderWatch();
+    if (S.stockLiveAgain) { S.stockLiveAgain = false; fetchStockLive(); }
+  }
+
+  async function loadStocks() {
+    try {
+      var res = await fetch('data/stocks.json', { cache: 'no-store' });
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      S.stocks = await res.json();
+      S.stocksErr = false;
+    } catch (e) {
+      S.stocksErr = true;
+    }
+    buildStockIndex();
+    // 목록에 없는(더 이상 수록되지 않은) 저장 id는 정리
+    if (stockIndex && stockIndex.length) {
+      var clean = S.watch.filter(function (id) { return !!findStock(id); });
+      if (clean.length !== S.watch.length) { S.watch = clean; LS.set(WATCH_KEY, S.watch); }
+    }
+    renderStockResults();
+    renderWatch();
   }
 
   // ───────────────────────── overview cards (한눈에) ─────────────────────────
@@ -1062,6 +1384,7 @@
     else if (S.weatherErr) renderWeatherError();
     else renderOvWeather();
     renderIndices();
+    renderStockResults(); renderWatch();
     closeLangMenu();
     requestAnimationFrame(centerActiveChip);
   }
@@ -1069,6 +1392,15 @@
   // ───────────────────────── events ─────────────────────────
   function bindEvents() {
     document.addEventListener('click', function (e) {
+      // v6: 검색 결과 / 관심종목의 [+ 관심종목] · [삭제] 버튼
+      var stockAct = e.target.closest('[data-stock-act]');
+      if (stockAct) {
+        var sa = stockAct.getAttribute('data-stock-act');
+        var sid = stockAct.getAttribute('data-id');
+        if (sa === 'add') addWatch(sid); else if (sa === 'remove') removeWatch(sid);
+        return;
+      }
+
       var tabBtn = e.target.closest('.tab-btn');
       if (tabBtn) { go(tabBtn.getAttribute('data-tab')); return; }
 
@@ -1143,10 +1475,31 @@
     });
 
     document.addEventListener('keydown', function (e) {
-      if (e.key !== 'Escape') return;
+      if (e.key !== 'Escape' || e.defaultPrevented) return;
       var m = $('#langMenu');
       if (m && !m.hidden) { closeLangMenu(); return; }
       if (S.route !== 'overview') go('overview');
+    });
+
+    // v6: 종목 검색 입력 (타이핑 즉시 자동완성)
+    var ss = $('#stockSearch');
+    if (ss) {
+      ss.addEventListener('input', function () { S.stockQuery = ss.value; renderStockResults(); });
+      ss.addEventListener('search', function () { S.stockQuery = ss.value; renderStockResults(); });
+      ss.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          var res = searchStocks(S.stockQuery);
+          if (res.length === 1 && S.watch.indexOf(res[0].st.id) < 0) addWatch(res[0].st.id);
+        } else if (e.key === 'Escape' && ss.value) {
+          e.preventDefault();
+          ss.value = ''; S.stockQuery = ''; renderStockResults();
+        }
+      });
+    }
+    var scBtn = $('#stockClear');
+    if (scBtn) scBtn.addEventListener('click', function () {
+      if (ss) { ss.value = ''; S.stockQuery = ''; renderStockResults(); ss.focus(); }
     });
 
     window.addEventListener('popstate', function () { applyRoute(cleanRoute(location.hash), false); });
@@ -1187,14 +1540,18 @@
     $('#liveSave').addEventListener('click', function () {
       S.liveCfg = { provider: $('#liveProvider').value, key: ($('#liveKey').value || '').trim() };
       LS.set('mp_live', S.liveCfg);
+      S.stockLive = {}; S.stockLiveDone = {}; S.stockLiveMsg = ''; S.stockLiveErr = false;
       fetchLive();
+      if (!S.watch.length) { renderStockResults(); renderWatch(); }
     });
     $('#liveClear').addEventListener('click', function () {
       S.liveCfg = { provider: $('#liveProvider').value, key: '' };
       LS.set('mp_live', S.liveCfg);
       $('#liveKey').value = '';
       S.live = []; S.liveMode = 'snapshot'; S.liveStatus = ''; S.liveStatusErr = false;
+      S.stockLive = {}; S.stockLiveDone = {}; S.stockLiveMsg = ''; S.stockLiveErr = false;
       renderIndices();
+      renderStockResults(); renderWatch();
     });
 
     // v3: ▲ / ▼ 카드 이동 버튼 — 직접 리스너에서 stopPropagation 해서 카드 열기 클릭과 절대 섞이지 않게 한다
@@ -1246,7 +1603,12 @@
 
     await loadWeather();
     await loadSnapshot();
-    if (S.liveCfg && S.liveCfg.key) fetchLive();
+    await loadStocks();
+    if (S.liveCfg && S.liveCfg.key) {
+      // 관심종목(적은 수)을 먼저 시도해 무료 키의 분당 호출 한도를 아끼고, 그 다음 지수 7개를 부른다.
+      if (S.watch.length && stockIndex) await fetchStockLive();
+      fetchLive();
+    }
     setInterval(function () { if (document.visibilityState === 'visible') loadWeather(); }, 10 * 60 * 1000);
     document.addEventListener('visibilitychange', function () {
       if (document.visibilityState === 'visible' && Date.now() - S.weatherAt > 10 * 60 * 1000) loadWeather();

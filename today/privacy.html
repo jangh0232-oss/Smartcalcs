@@ -29,6 +29,7 @@
       <li><b>날씨:</b> 선택한 도시의 좌표를 Open-Meteo(api.open-meteo.com) 무료 API로 보내 날씨를 불러옵니다. 기기의 '내 위치'를 직접 누른 경우에만 현재 위치 좌표를 같은 목적으로 사용하며, 위치 권한은 그때 한 번 요청합니다.</li>
       <li><b>운세:</b> 오늘 날짜와 선택한 별자리·띠로 기기 안에서만 계산합니다. 생년월일을 입력하면 별자리·띠·타고난 오행·라이프패스와 하루·올해·평생 운세도 기기 안에서만 계산합니다.</li>
       <li><b>세계 지수:</b> 기본은 앱에 포함된 마지막 확인 종가 스냅샷을 보여 주며, 사용자가 직접 무료 API 키를 넣은 경우에만 그 키로 외부 시세 서비스(Twelve Data 또는 Finnhub)에 요청합니다. 키는 기기에만 저장됩니다.</li>
+      <li><b>종목 검색·내 관심종목:</b> 종목 검색은 앱에 포함된 인기 종목 스냅샷(지연 참고용) 안에서만 찾으며, 검색어를 서버로 보내지 않습니다. [+ 관심종목]으로 저장한 종목 목록은 사용자 기기(localStorage)에만 저장되어 서버로 전송되지 않으며, [삭제]로 언제든 지울 수 있습니다. 목록에 없는 종목을 확인할 때 누르는 TradingView·Yahoo Finance·네이버 증권 링크는 새 창에서 해당 사이트로 이동하며, 검색어가 그 사이트 주소에 포함됩니다.</li>
     </ul>
 
     <h2>1-1. 생년월일 정보 안내</h2>
@@ -42,13 +43,13 @@
     <p>웹 버전은 Google AdSense(게시자 ca-pub-5508814616565309), 안드로이드 앱은 Google AdMob 광고를 표시할 수 있습니다. 광고가 켜지면 Google과 그 파트너가 광고 제공을 위해 쿠키·기기 식별자·대략적인 위치·앱 사용 정보를 자체 정책에 따라 처리할 수 있습니다. 자세한 내용은 <a href="https://policies.google.com/privacy" rel="noopener">Google 개인정보처리방침</a>을 참고하세요. 앱에서는 동의(UMP) 절차를 거친 뒤에만 광고를 요청하며, 거부해도 모든 기능을 무료로 쓸 수 있습니다. 홈 화면 위젯에는 광고가 없습니다.</p>
 
     <h2>3. 보관 및 제3자 제공</h2>
-    <p>도시·언어·별자리·띠 선택, 입력한 생년월일, 마지막으로 본 날씨·시세, 선택적 API 키는 사용자의 기기(브라우저 로컬 저장소 / 앱 SharedPreferences)에만 저장되며 운영자 서버로 전송되지 않습니다. 특히 생년월일은 운세 계산에만 쓰이고 외부 서버로 전송·수집·제3자 제공되지 않으며, 운세 화면의 [초기화] 버튼으로 언제든 지울 수 있습니다. 운영자는 별도의 서버를 운영하지 않으며 개인정보를 판매·제공하지 않습니다.</p>
+    <p>도시·언어·별자리·띠 선택, 입력한 생년월일, 저장한 관심종목 목록, 마지막으로 본 날씨·시세, 선택적 API 키는 사용자의 기기(브라우저 로컬 저장소 / 앱 SharedPreferences)에만 저장되며 운영자 서버로 전송되지 않습니다. 특히 생년월일은 운세 계산에만 쓰이고 외부 서버로 전송·수집·제3자 제공되지 않으며, 운세 화면의 [초기화] 버튼으로 언제든 지울 수 있습니다. 운영자는 별도의 서버를 운영하지 않으며 개인정보를 판매·제공하지 않습니다.</p>
 
     <h2>4. 이용자의 권리</h2>
     <p>브라우저 설정에서 사이트 데이터를 지우거나, 앱 설정에서 앱 데이터를 삭제하거나 앱을 삭제하면 저장된 모든 값이 즉시 지워집니다. 위치 권한은 기기 설정에서 언제든지 끌 수 있습니다.</p>
 
     <h2>5. 면책</h2>
-    <p>세계 주가지수 정보는 지연·참고용이며 투자 자문이나 권유가 아닙니다. 투자 판단의 책임은 이용자 본인에게 있습니다. 운세는 재미로만 봐 주세요. 날씨 데이터 출처: Open-Meteo.</p>
+    <p>세계 주가지수·개별 종목 정보는 지연·참고용 스냅샷이며 투자 자문이나 권유가 아닙니다. 투자 판단의 책임은 이용자 본인에게 있습니다. 운세는 재미로만 봐 주세요. 날씨 데이터 출처: Open-Meteo, 지수·종목 스냅샷 출처: Yahoo Finance.</p>
 
     <h2>6. 변경 고지</h2>
     <p>이 방침이 바뀌면 이 페이지를 통해 시행일과 함께 알립니다.</p>
@@ -56,7 +57,7 @@
     <hr>
     <h1 lang="en">Privacy Policy (English)</h1>
     <p lang="en"><b>Effective 2027-01-01 · Operator: Hyungmin Jang · Contact: jangh0232@gmail.com</b></p>
-    <p lang="en">DaySnap (HoyEnUno / 今日ひとめ / 今日一览) has no account and does not collect or store names, phone numbers, emails, or birth dates on any server. Weather uses the Open-Meteo free API with the selected city's coordinates (or your device location only when you tap "My location"). Fortune readings are computed on-device from today's date and your chosen sign; a birth date you enter, if any, is stored only on your device (localStorage), is never sent to, collected by, or shared with any external server or third party, and can be deleted at any time with [Reset]. Your selection stays in local storage. Fortune results are for entertainment and reference only. World indices are shown from the bundled last-verified closing snapshot, unless you enter your own free API key (Twelve Data / Finnhub), which is stored on-device only. The web version may show Google AdSense ads and the Android app may show Google AdMob ads (banner, interstitial, never inside the home-screen widget); once ads are enabled, Google and its partners may process cookies, device identifiers, coarse location and app usage under their own policies — see <a href="https://policies.google.com/privacy" rel="noopener">Google's Privacy Policy</a>. Ads are requested only after the UMP consent flow, and all features stay free without consent. You can erase all stored data by clearing site data / app data or uninstalling. Index data is delayed reference only and not investment advice.</p>
+    <p lang="en">DaySnap (HoyEnUno / 今日ひとめ / 今日一览) has no account and does not collect or store names, phone numbers, emails, or birth dates on any server. Weather uses the Open-Meteo free API with the selected city's coordinates (or your device location only when you tap "My location"). Fortune readings are computed on-device from today's date and your chosen sign; a birth date you enter, if any, is stored only on your device (localStorage), is never sent to, collected by, or shared with any external server or third party, and can be deleted at any time with [Reset]. Your selection stays in local storage. Fortune results are for entertainment and reference only. World indices are shown from the bundled last-verified closing snapshot, unless you enter your own free API key (Twelve Data / Finnhub), which is stored on-device only. Stock search looks only inside the bundled popular-stock snapshot (delayed reference) and never sends your query to a server; the watchlist you save with [+ Watchlist] stays on your device (localStorage) only, is never sent to a server, and can be removed at any time with [Remove]. TradingView / Yahoo Finance / Naver Finance links open those sites in a new tab with your search term in the address. The web version may show Google AdSense ads and the Android app may show Google AdMob ads (banner, interstitial, never inside the home-screen widget); once ads are enabled, Google and its partners may process cookies, device identifiers, coarse location and app usage under their own policies — see <a href="https://policies.google.com/privacy" rel="noopener">Google's Privacy Policy</a>. Ads are requested only after the UMP consent flow, and all features stay free without consent. You can erase all stored data by clearing site data / app data or uninstalling. Index data is delayed reference only and not investment advice.</p>
 
     <a class="back" href="index.html">← 오늘한눈으로 돌아가기</a>
   </main>
