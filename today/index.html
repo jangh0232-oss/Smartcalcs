@@ -73,9 +73,10 @@
     </div>
 
     <main id="main">
-      <!-- 0) 한눈에 (Overview) — 날씨·뉴스·운세·지수 요약 카드 4장 (동일 높이). 카드를 누르면 전체 화면 상세로 열립니다.
+      <!-- 0) 한눈에 (Overview) — 날씨·운세·세계 지수·오늘의 뉴스 요약 카드 4장 (동일 높이). 카드를 누르면 전체 화면 상세로 열립니다.
            v3: 큰 글씨 + 카드 순서 변경 버튼(▲/▼, localStorage 저장).
-           v10: 날씨와 운세 사이에 '오늘의 뉴스' 카드(ovCardNews) — 헤드라인 1~2줄 미리보기, 누르면 #view-news 전체 화면. -->
+           v10: '오늘의 뉴스' 카드(ovCardNews) — 헤드라인 1~2줄 미리보기, 누르면 #view-news 전체 화면.
+           v13: 기본 순서 날씨 → 운세 → 세계 지수 → 뉴스, 4장 모두 첫 화면(390×844)에 스크롤 없이. -->
       <section class="view overview active" id="view-overview" data-view="overview" aria-label="Overview">
         <div class="ov-cards" id="ovCards">
           <article class="ov-card ov-weather" id="ovCardWeather" data-card="weather">
@@ -85,15 +86,6 @@
             <div class="ovc-move" role="group" data-i18n-aria="reorderCards">
               <button class="ov-move ov-move-up" type="button" data-move="up" data-card="weather" data-i18n-title="moveUp"><span aria-hidden="true">▲</span></button>
               <button class="ov-move ov-move-down" type="button" data-move="down" data-card="weather" data-i18n-title="moveDown"><span aria-hidden="true">▼</span></button>
-            </div>
-          </article>
-          <article class="ov-card ov-news" id="ovCardNews" data-card="news">
-            <button class="ov-open" type="button" id="ovOpenNews" data-open="news">
-              <span class="ov-in" id="ovNews"></span>
-            </button>
-            <div class="ovc-move" role="group" data-i18n-aria="reorderCards">
-              <button class="ov-move ov-move-up" type="button" data-move="up" data-card="news" data-i18n-title="moveUp"><span aria-hidden="true">▲</span></button>
-              <button class="ov-move ov-move-down" type="button" data-move="down" data-card="news" data-i18n-title="moveDown"><span aria-hidden="true">▼</span></button>
             </div>
           </article>
           <article class="ov-card ov-fortune" id="ovCardFortune" data-card="fortune">
@@ -112,6 +104,15 @@
             <div class="ovc-move" role="group" data-i18n-aria="reorderCards">
               <button class="ov-move ov-move-up" type="button" data-move="up" data-card="indices" data-i18n-title="moveUp"><span aria-hidden="true">▲</span></button>
               <button class="ov-move ov-move-down" type="button" data-move="down" data-card="indices" data-i18n-title="moveDown"><span aria-hidden="true">▼</span></button>
+            </div>
+          </article>
+          <article class="ov-card ov-news" id="ovCardNews" data-card="news">
+            <button class="ov-open" type="button" id="ovOpenNews" data-open="news">
+              <span class="ov-in" id="ovNews"></span>
+            </button>
+            <div class="ovc-move" role="group" data-i18n-aria="reorderCards">
+              <button class="ov-move ov-move-up" type="button" data-move="up" data-card="news" data-i18n-title="moveUp"><span aria-hidden="true">▲</span></button>
+              <button class="ov-move ov-move-down" type="button" data-move="down" data-card="news" data-i18n-title="moveDown"><span aria-hidden="true">▼</span></button>
             </div>
           </article>
         </div>

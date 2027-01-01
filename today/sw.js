@@ -1,11 +1,12 @@
-/* 오늘한눈 / DaySnap — service worker (offline app shell) · v12
+/* 오늘한눈 / DaySnap — service worker (offline app shell) · v13
+ * v13: 첫 화면에 4장 카드(날씨 → 운세 → 세계 지수 → 오늘의 뉴스)가 스크롤 없이 한눈에 · 카드 순서 키 v13과 v12 순서 마이그레이션.
  * v12: 라이트(밝은) 테마 전면 전환 · 슬림 헤더 + '모두 무료' 배지(9개 언어) · 뉴스 카드 확대 · 타로 일러스트 · 지수 미니 스파크라인.
  * v11: index.html에 공용 평가·의견 위젯(../feedback.js) 스크립트 태그 추가
  * v10: '오늘의 뉴스' 카드 + #view-news 화면 · data/news.json(GitHub Pages의 Google News RSS 헤드라인, 9개 언어)을
  *      SHELL에 넣어 오프라인 첫 실행에도 미리보기가 뜨게 함 · 9개 언어(KO·EN·ES·JA·ZH·FR·DE·RU·HI) · 기기 언어 자동 선택.
  * v9: 날씨 화면에 시간별·주간(오늘~7일) 강수 확률(%) 배지 + 히어로 오늘 최대 강수 확률 칩 (Open-Meteo precipitation_probability).
  * v8: data/history/{id}.json 일봉 히스토리는 SHELL에 넣지 않고(설치 용량 0) 아래 /data/ 런타임 캐시(네트워크 우선)로 받는다. */
-var CACHE = 'morning-pulse-v12';
+var CACHE = 'morning-pulse-v13';
 var SHELL = [
   './', './index.html', './privacy.html', './manifest.json',
   './css/style.css', './js/fortune.js', './js/fortune5.js', './js/i18n.js', './js/app.js',

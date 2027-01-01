@@ -175,24 +175,46 @@
     S.kind = 'zodiac';
   }
 
-  // ───────────────────────── overview card order (v3 · v10: news added) ─────────────────────────
-  var CARD_KEYS = ['weather', 'news', 'fortune', 'indices'];
+  // ───────────────────────── overview card order (v3 · v10: news added · v13: 4 cards, default 날씨 → 운세 → 지수 → 뉴스) ─────────────────────────
+  var CARD_KEYS = ['weather', 'fortune', 'indices', 'news'];
   var CARD_IDS = { weather: 'ovCardWeather', news: 'ovCardNews', fortune: 'ovCardFortune', indices: 'ovCardIndices' };
   var CARD_CONTENT_IDS = { weather: 'ovWeather', news: 'ovNews', fortune: 'ovFortune', indices: 'ovIndices' };
   var CARD_OPEN_IDS = { weather: 'ovOpenWeather', news: 'ovOpenNews', fortune: 'ovOpenFortune', indices: 'ovOpenIndices' };
   var CARD_TITLE_KEYS = { weather: 'ovWeatherLabel', news: 'ovNewsLabel', fortune: 'fortuneTitle', indices: 'ovIndicesLabel' };
-  var CARD_ORDER_KEY = 'morning_pulse_card_order';
+  var CARD_ORDER_KEY = 'morning_pulse_card_order_v13';
+  var CARD_ORDER_KEY_V12 = 'morning_pulse_card_order';
+  var CARD_ORDER_V12_DEFAULT = ['weather', 'news', 'fortune', 'indices'];
 
-  function normalizeOrder(o) {
-    if (!Array.isArray(o) || o.length !== CARD_KEYS.length) return CARD_KEYS.slice();
+  function isValidOrder(o) {
+    if (!Array.isArray(o) || o.length !== CARD_KEYS.length) return false;
     var seen = {};
     for (var i = 0; i < o.length; i++) {
-      if (CARD_KEYS.indexOf(o[i]) < 0 || seen[o[i]]) return CARD_KEYS.slice();
+      if (CARD_KEYS.indexOf(o[i]) < 0 || seen[o[i]]) return false;
       seen[o[i]] = true;
     }
-    return o.slice();
+    return true;
   }
-  S.order = normalizeOrder(LS.get(CARD_ORDER_KEY, CARD_KEYS));
+  function normalizeOrder(o) { return isValidOrder(o) ? o.slice() : CARD_KEYS.slice(); }
+
+  // v13: 카드 순서를 새 키(morning_pulse_card_order_v13)에 저장한다. v12의 옛 키가 남아 있으면 한 번만 옮긴다.
+  //  - 옛 값이 v12 기본값(날씨·뉴스·운세·지수)이면 → v13 새 기본 순서(날씨·운세·지수·뉴스)로 넘긴다.
+  //  - 사용자가 ▲▼로 직접 바꾼 순서면 → 그 순서를 새 키로 옮겨 그대로 지킨다.
+  function loadCardOrder() {
+    var cur = LS.get(CARD_ORDER_KEY, null);
+    if (isValidOrder(cur)) return cur.slice();
+    var old = LS.get(CARD_ORDER_KEY_V12, null);
+    if (isValidOrder(old)) {
+      try { localStorage.removeItem(CARD_ORDER_KEY_V12); } catch (e) {}
+      if (old.join('|') === CARD_ORDER_V12_DEFAULT.join('|')) {
+        LS.set(CARD_ORDER_KEY, CARD_KEYS);
+        return CARD_KEYS.slice();
+      }
+      LS.set(CARD_ORDER_KEY, old);
+      return old.slice();
+    }
+    return CARD_KEYS.slice();
+  }
+  S.order = loadCardOrder();
 
   // ───────────────────────── i18n helpers ─────────────────────────
   function t(k, vars) {
@@ -2030,8 +2052,8 @@
   // 좁은 화면·긴 문구에서도 카드 높이가 1:1:1 로 같고 내용이 잘리지 않게 한다.
   // (넓은 화면은 첫 화면 높이를 flex 로 채우므로 내용이 작으면 그대로 균등 분할된다.)
   var fitRaf = 0;
-  // v12: '오늘의 뉴스' 카드를 다른 카드보다 22% 크게 (flex-grow 비중). CSS .ov-news{flex-grow:1.22} 와 같은 값.
-  var OV_CARD_WEIGHTS = { weather: 1, news: 1.22, fortune: 1, indices: 1 };
+  // v13: 네 카드 모두 같은 비중(1:1:1:1) — 한 화면(390×844)에 4장이 고르게 들어간다.
+  var OV_CARD_WEIGHTS = { weather: 1, fortune: 1, indices: 1, news: 1 };
   function fitOvCards() {
     if (fitRaf) cancelAnimationFrame(fitRaf);
     fitRaf = requestAnimationFrame(function () {
