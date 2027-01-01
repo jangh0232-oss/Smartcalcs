@@ -1,0 +1,262 @@
+{
+  "generatedAt": "2027-01-01T13:01:23Z",
+  "date": "2027-01-01",
+  "region": "kr",
+  "keywords": [
+    "초등학생책가방",
+    "롱패딩",
+    "화장대",
+    "마스크팩"
+  ],
+  "picks": [
+    {
+      "keyword": "초등학생책가방",
+      "cid": "50000005",
+      "category": "출산/육아",
+      "rate": 0.03,
+      "rankRecent": 1,
+      "rankPrev": 3,
+      "rankBase": 3,
+      "medianPrice": 80500,
+      "sampleCount": 4,
+      "expectedCommission": 2415,
+      "momentum": 1.25,
+      "trend": "up",
+      "score": 1.943,
+      "tags": [
+        "seasonal",
+        "rising",
+        "top3"
+      ],
+      "slot": "seasonal",
+      "rank": 1
+    },
+    {
+      "keyword": "롱패딩",
+      "cid": "50000007",
+      "category": "스포츠/레저",
+      "rate": 0.03,
+      "rankRecent": 2,
+      "rankPrev": 2,
+      "rankBase": 3,
+      "medianPrice": 195500,
+      "sampleCount": 4,
+      "expectedCommission": 5865,
+      "momentum": 1.0,
+      "trend": "flat",
+      "score": 1.225,
+      "tags": [
+        "seasonal",
+        "top3"
+      ],
+      "slot": "top-score",
+      "rank": 2
+    },
+    {
+      "keyword": "화장대",
+      "cid": "50000004",
+      "category": "가구/인테리어",
+      "rate": 0.03,
+      "rankRecent": 2,
+      "rankPrev": 2,
+      "rankBase": 2,
+      "medianPrice": 173500,
+      "sampleCount": 4,
+      "expectedCommission": 5205,
+      "momentum": 1.0,
+      "trend": "flat",
+      "score": 1.225,
+      "tags": [
+        "top3"
+      ],
+      "slot": "top-score",
+      "rank": 3
+    },
+    {
+      "keyword": "마스크팩",
+      "cid": "50000002",
+      "category": "화장품/미용",
+      "rate": 0.03,
+      "rankRecent": 3,
+      "rankPrev": 4,
+      "rankBase": 4,
+      "medianPrice": 29400,
+      "sampleCount": 4,
+      "expectedCommission": 882,
+      "momentum": 1.125,
+      "trend": "up",
+      "score": 0.61,
+      "tags": [
+        "steady",
+        "top3"
+      ],
+      "slot": "steady",
+      "rank": 4
+    }
+  ],
+  "method": {
+    "name": "shop-keywords-v1",
+    "rankSource": "naver datalab shoppingInsight categoryKeywordRank (recent 2026-12-26~2027-01-01, prev 2026-12-19~2026-12-25, base 2026-12-05~2027-01-01)",
+    "priceSource": "naver search price-compare (median of listed prices)",
+    "commissionSource": "coupang partners: default 3%, samsung/apple phone 1%, gift card 0%; category table (fashion/beauty/sports/kids/furniture 3%, food/living/health 2%, digital/appliance 1%) per 2026 공개 자료 — 실제 정산 요율과 다를 수 있음",
+    "minPrice": 20000,
+    "minExpectedCommission": 600,
+    "expectedCap": 3000,
+    "priceTtlDays": 7,
+    "slots": [
+      "steady: 늘 잘 나가는 화이트리스트 1개",
+      "seasonal: 이번 달 계절 사전 최고점 1개",
+      "top-score: 점수순 2개(분야 중복 금지)"
+    ],
+    "score": "1/sqrt(rank_recent) * sqrt(min(price*rate, cap)/1000) * momentum"
+  },
+  "alternatives": [
+    {
+      "keyword": "키즈패딩",
+      "category": "출산/육아",
+      "rankRecent": 2,
+      "rankPrev": 4,
+      "medianPrice": 64900,
+      "expectedCommission": 1947,
+      "score": 1.233,
+      "tags": [
+        "seasonal",
+        "rising",
+        "top3"
+      ]
+    },
+    {
+      "keyword": "가습기",
+      "category": "디지털/가전",
+      "rankRecent": 1,
+      "rankPrev": 1,
+      "medianPrice": 138000,
+      "expectedCommission": 1380,
+      "score": 1.175,
+      "tags": [
+        "seasonal",
+        "top3"
+      ]
+    },
+    {
+      "keyword": "행거",
+      "category": "가구/인테리어",
+      "rankRecent": 1,
+      "rankPrev": 1,
+      "medianPrice": 43500,
+      "expectedCommission": 1305,
+      "score": 1.142,
+      "tags": [
+        "top3"
+      ]
+    },
+    {
+      "keyword": "패딩",
+      "category": "스포츠/레저",
+      "rankRecent": 3,
+      "rankPrev": 3,
+      "medianPrice": 188250,
+      "expectedCommission": 5648,
+      "score": 1.0,
+      "tags": [
+        "seasonal",
+        "top3"
+      ]
+    },
+    {
+      "keyword": "책상",
+      "category": "가구/인테리어",
+      "rankRecent": 4,
+      "rankPrev": 6,
+      "medianPrice": 75450,
+      "expectedCommission": 2264,
+      "score": 0.878,
+      "tags": [
+        "rising"
+      ]
+    },
+    {
+      "keyword": "과메기",
+      "category": "식품",
+      "rankRecent": 1,
+      "rankPrev": 1,
+      "medianPrice": 34900,
+      "expectedCommission": 698,
+      "score": 0.835,
+      "tags": [
+        "top3"
+      ]
+    },
+    {
+      "keyword": "방한화",
+      "category": "패션잡화",
+      "rankRecent": 3,
+      "rankPrev": 17,
+      "medianPrice": 37350,
+      "expectedCommission": 1120,
+      "score": 0.764,
+      "tags": [
+        "seasonal",
+        "rising",
+        "top3"
+      ]
+    },
+    {
+      "keyword": "퍼자켓",
+      "category": "패션의류",
+      "rankRecent": 4,
+      "rankPrev": 3,
+      "medianPrice": 100590,
+      "expectedCommission": 3018,
+      "score": 0.721,
+      "tags": [
+        "seasonal"
+      ]
+    },
+    {
+      "keyword": "쇼파",
+      "category": "가구/인테리어",
+      "rankRecent": 5,
+      "rankPrev": 4,
+      "medianPrice": 597500,
+      "expectedCommission": 17925,
+      "score": 0.678,
+      "tags": []
+    },
+    {
+      "keyword": "식탁의자",
+      "category": "가구/인테리어",
+      "rankRecent": 3,
+      "rankPrev": 3,
+      "medianPrice": 43745,
+      "expectedCommission": 1312,
+      "score": 0.661,
+      "tags": [
+        "top3"
+      ]
+    },
+    {
+      "keyword": "등산화",
+      "category": "스포츠/레저",
+      "rankRecent": 5,
+      "rankPrev": 5,
+      "medianPrice": 68500,
+      "expectedCommission": 2055,
+      "score": 0.641,
+      "tags": []
+    },
+    {
+      "keyword": "경량패딩",
+      "category": "패션의류",
+      "rankRecent": 2,
+      "rankPrev": 1,
+      "medianPrice": 40350,
+      "expectedCommission": 1210,
+      "score": 0.583,
+      "tags": [
+        "seasonal",
+        "top3"
+      ]
+    }
+  ]
+}

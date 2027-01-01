@@ -543,6 +543,23 @@
     S.newsBusy = false;
     renderNews();
   }
+  /* ───────────────────────── 인기 검색어 자동 갱신 (매일 05:30) ─────────────────────────
+   * ../data/shop_keywords.json — 매일 05:30 스케줄 작업이 갱신·푸시하는 파일(라이브: /Smartcalcs/data/shop_keywords.json).
+   * 성공하면 REGIONS.kr.keywords 를 그 값으로 바꾸고, 지금 kr 판이면 인기 검색어 칩을 다시 그린다.
+   * 실패·형식 오류(region!=='kr' · 4개 아님 · 길이 2~12 아님)면 portal.js 에 적힌 기본 keywords 를 그대로 둔다.
+   * KR 판 위치 기준으로 상대 경로는 portal/ 의 한 단계 위 ../data/ . */
+  async function loadShopKeywords() {
+    try {
+      var res = await fetch('../data/shop_keywords.json', { cache: 'no-store' });
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      var data = await res.json();
+      if (data && data.region === 'kr' && Array.isArray(data.keywords) && data.keywords.length === 4 &&
+          data.keywords.every(function (k) { return typeof k === 'string' && k.trim().length >= 2 && k.trim().length <= 12; })) {
+        REGIONS.kr.keywords = data.keywords.map(function (k) { return k.trim(); }).slice(0, 4);
+        if (S.region === 'kr') renderShopDest();
+      }
+    } catch (e) { /* 실패하면 기본 keywords 4개를 그대로 둔다 */ }
+  }
   function renderNews() {
     var ul = $('#newsList'); if (!ul) return;
     var pill = $('#newsPill');
@@ -750,6 +767,7 @@
     bindEvents();
     renderAll();
     loadNews();
+    loadShopKeywords();
     loadWeather();
     loadIndices();
     autoGeoIfGranted();

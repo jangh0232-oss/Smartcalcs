@@ -65,13 +65,16 @@
           </div>
         </article>
 
-        <!-- ② 쇼핑 — 한 줄: [🛒 쇼핑] [입력칸] [→] + 아래 줄에 쇼핑몰 버튼·인기 검색어 칩 -->
+        <!-- ② 쇼핑 — 한 줄: [🛒 쇼핑] [⠶ 입력칸 + → 버튼을 한 테두리 상자 안에 ] + 아래 줄에 쇼핑몰 버튼·인기 검색어 칩
+             v8: 밝은 하늘색 2px 테두리 상자(.shop-box) 하나가 입력줄 오른쪽 끝까지 뻗고, 그 안에 입력칸(테두리 0)과 주황 → 버튼을 둔다 -->
         <article class="card c-shop" id="cardShop">
           <div class="go-row has-title">
             <h2 class="row-title"><span class="rt-ico" aria-hidden="true">🛒</span><span class="rt-tx" data-i18n="pShop">쇼핑</span></h2>
             <form class="go-inline" id="shopForm" role="search" autocomplete="off">
-              <input class="go-input" id="shopInput" type="search" enterkeyhint="search" autocomplete="off" autocapitalize="off" spellcheck="false" data-i18n-ph="pShopPh" data-i18n-aria="pShopAria" placeholder="찾는 상품을 입력하세요" aria-label="상품 검색어">
-              <button class="go-btn" id="shopGoBtn" type="submit" data-i18n-aria="pSearchBtn" aria-label="검색하기"><span aria-hidden="true">→</span></button>
+              <div class="shop-box" id="shopBox">
+                <input class="shop-input" id="shopInput" type="search" enterkeyhint="search" autocomplete="off" autocapitalize="off" spellcheck="false" data-i18n-ph="pShopPh" data-i18n-aria="pShopAria" placeholder="찾는 상품을 입력하세요" aria-label="상품 검색어">
+                <button class="shop-go" id="shopGoBtn" type="submit" data-i18n-aria="pSearchBtn" aria-label="검색하기"><span aria-hidden="true">→</span></button>
+              </div>
             </form>
           </div>
           <div class="dst-row">

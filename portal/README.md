@@ -10,16 +10,19 @@
 
 | 파일 | 역할 |
 |---|---|
-| `index.html` | 6카드 뼈대(검색→쇼핑→뉴스→날씨→운세→지수), 상단 지역/언어 메뉴. 검색은 `[🔎 검색][입력칸][Google][네이버]` 한 줄, 쇼핑은 `[🛒 쇼핑][입력칸][→]` 한 줄 + 쇼핑몰 버튼·인기 검색어 칩 |
+| `index.html` | 6카드 뼈대(검색→쇼핑→뉴스→날씨→운세→지수), 상단 지역/언어 메뉴. 검색은 `[🔎 검색][입력칸][Google][네이버]` 한 줄, 쇼핑은 `[🛒 쇼핑][⠶ 입력칸 + → 버튼이 한 테두리 상자 안에]` 한 줄 + 쇼핑몰 버튼·인기 검색어 칩 |
 | `css/portal.css` | 오늘한눈 v14와 같은 어두운 진청(네이비) + 카드별 컬러 틴트 |
 | `js/portal.js` | 지역/언어 자동 감지·전환, 날씨(Open-Meteo), 운세, 뉴스, 지수, 검색·쇼핑 링크, **AFFILIATE 상수** |
 | `js/portal-i18n.js` | 포털 전용 9개 언어 문자열 |
 | `js/fortune.js` · `js/fortune5.js` · `js/i18n.js` | `today/js/` 에서 복사한 운세 엔진·기본 9개 언어 문자열 |
 | `data/indices-extra.json` | today 지수 7종 외 보충 스냅샷(다우·센섹스·니프티·FTSE·CAC·IBEX·유로스톡스·상하이) — 생성: `work/morning_pulse/build_portal_indices.py` |
-| `manifest.json` · `sw.js` | PWA(설치·오프라인 셸). 캐시 이름 `today-portal-v7` |
+| `manifest.json` · `sw.js` | PWA(설치·오프라인 셸). 캐시 이름 `today-portal-v8` |
 | `icons/` | `today/icons/` 와 같은 아이콘 |
 
-데이터: `../today/data/news.json`(9개 언어 헤드라인 — 제목·원문 링크만), `../today/data/indices.json` + `data/indices-extra.json`.
+데이터: `../today/data/news.json`(9개 언어 헤드라인 — 제목·원문 링크만), `../today/data/indices.json` + `data/indices-extra.json`,
+`../data/shop_keywords.json`(한국판 인기 검색어 4개 — 매일 05:30 스케줄 작업이 `scripts/refresh_shop_keywords.py` 로 갱신·푸시).
+한국(`kr`) 판은 `js/portal.js` 의 `loadShopKeywords()` 가 이 JSON 을 `no-store` 로 읽어 인기 검색어 칩을 바꾸고,
+실패하거나 형식이 맞지 않으면 `REGIONS.kr.keywords` 의 기본값 4개를 그대로 씁니다. 다른 지역판 인기 검색어는 아직 고정값입니다.
 `today/` 폴더는 수정하지 않습니다. 카드의 "더 보기 ›" 는 `../today/#news|#weather|#fortune|#indices` 상세 화면으로 갑니다.
 
 ## 지역(나라)판
