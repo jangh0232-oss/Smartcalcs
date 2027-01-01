@@ -27,15 +27,20 @@
    * 지금은 계정이 없어 비워 둡니다(일반 검색·쇼핑 URL 그대로).
    * 계정이 생기면 아래 값만 채우면 모든 쇼핑 링크에 자동으로 붙습니다.
    *  - coupangPartnersCode: 쿠팡파트너스 추적 코드 (예: 'AF1234567') → 쿠팡 링크에 &lptag=<코드>
-   *  - amazonAssociateTag: 아마존 어소시에이트 태그 (예: 'todaylook-20') → 아마존 링크에 &tag=<태그>
+   *  - amazonAssociateTag: 아마존 어소시에이트 태그 (예: 'todaylook-20') → amazonTagHosts 에 적은 도메인 링크에만 &tag=<태그>
+   *  - amazonTagHosts: 그 태그가 유효한 아마존 도메인. 어소시에이트 계정은 나라(도메인)마다 따로 가입해야 하므로
+   *    태그를 가진 도메인만 여기에 둔다(지금은 미국 amazon.com 계정 'daysnap0c-20' 뿐 → 다른 나라 아마존은 태그 없이 일반 링크).
    * Google 쇼핑은 제휴 프로그램이 따로 없어 일반 링크로 둔다.
    */
   var AFFILIATE = {
     coupangPartnersCode: '',
-    amazonAssociateTag: ''
+    amazonAssociateTag: 'daysnap0c-20',
+    amazonTagHosts: ['www.amazon.com']
   };
   function affCoupang() { return AFFILIATE.coupangPartnersCode ? '&lptag=' + encodeURIComponent(AFFILIATE.coupangPartnersCode) : ''; }
-  function affAmazon() { return AFFILIATE.amazonAssociateTag ? '&tag=' + encodeURIComponent(AFFILIATE.amazonAssociateTag) : ''; }
+  function affAmazon(host) {
+    return (AFFILIATE.amazonAssociateTag && AFFILIATE.amazonTagHosts.indexOf(host) >= 0) ? '&tag=' + encodeURIComponent(AFFILIATE.amazonAssociateTag) : '';
+  }
 
   /* ───────────────────────── 검색·쇼핑 목적지 (URL 템플릿) ───────────────────────── */
   function u(q) { return encodeURIComponent(q); }
@@ -48,13 +53,13 @@
     yandex:        { name: { ko: '얀덱스', en: 'Yandex', ru: 'Яндекс' }, badge: 'Я', cls: 'b-yandex', url: function (q) { return 'https://yandex.ru/search/?text=' + u(q); } },
     googleShopping:{ name: { ko: 'Google 쇼핑', en: 'Google Shopping', es: 'Google Shopping', ja: 'Google ショッピング', zh: 'Google 购物', fr: 'Google Shopping', de: 'Google Shopping', ru: 'Google Покупки', hi: 'Google शॉपिंग' }, badge: 'G', cls: 'b-google', url: function (q) { return 'https://www.google.com/search?tbm=shop&q=' + u(q); } },
     coupang:       { name: { ko: '쿠팡', en: 'Coupang', ja: 'Coupang', zh: 'Coupang' }, badge: '🛒', cls: 'b-coupang', url: function (q) { return 'https://www.coupang.com/np/search?q=' + u(q) + affCoupang(); } },
-    amazon:        { name: { ko: 'Amazon.com', en: 'Amazon.com' }, badge: '🛒', cls: 'b-amazon', url: function (q) { return 'https://www.amazon.com/s?k=' + u(q) + affAmazon(); } },
-    amazonJP:      { name: { ko: 'Amazon.co.jp', en: 'Amazon.co.jp' }, badge: '🛒', cls: 'b-amazon', url: function (q) { return 'https://www.amazon.co.jp/s?k=' + u(q) + affAmazon(); } },
-    amazonIN:      { name: { ko: 'Amazon.in', en: 'Amazon.in' }, badge: '🛒', cls: 'b-amazon', url: function (q) { return 'https://www.amazon.in/s?k=' + u(q) + affAmazon(); } },
-    amazonDE:      { name: { ko: 'Amazon.de', en: 'Amazon.de' }, badge: '🛒', cls: 'b-amazon', url: function (q) { return 'https://www.amazon.de/s?k=' + u(q) + affAmazon(); } },
-    amazonFR:      { name: { ko: 'Amazon.fr', en: 'Amazon.fr' }, badge: '🛒', cls: 'b-amazon', url: function (q) { return 'https://www.amazon.fr/s?k=' + u(q) + affAmazon(); } },
-    amazonES:      { name: { ko: 'Amazon.es', en: 'Amazon.es' }, badge: '🛒', cls: 'b-amazon', url: function (q) { return 'https://www.amazon.es/s?k=' + u(q) + affAmazon(); } },
-    amazonUK:      { name: { ko: 'Amazon.co.uk', en: 'Amazon.co.uk' }, badge: '🛒', cls: 'b-amazon', url: function (q) { return 'https://www.amazon.co.uk/s?k=' + u(q) + affAmazon(); } },
+    amazon:        { name: { ko: 'Amazon.com', en: 'Amazon.com' }, badge: '🛒', cls: 'b-amazon', url: function (q) { return 'https://www.amazon.com/s?k=' + u(q) + affAmazon('www.amazon.com'); } },
+    amazonJP:      { name: { ko: 'Amazon.co.jp', en: 'Amazon.co.jp' }, badge: '🛒', cls: 'b-amazon', url: function (q) { return 'https://www.amazon.co.jp/s?k=' + u(q) + affAmazon('www.amazon.co.jp'); } },
+    amazonIN:      { name: { ko: 'Amazon.in', en: 'Amazon.in' }, badge: '🛒', cls: 'b-amazon', url: function (q) { return 'https://www.amazon.in/s?k=' + u(q) + affAmazon('www.amazon.in'); } },
+    amazonDE:      { name: { ko: 'Amazon.de', en: 'Amazon.de' }, badge: '🛒', cls: 'b-amazon', url: function (q) { return 'https://www.amazon.de/s?k=' + u(q) + affAmazon('www.amazon.de'); } },
+    amazonFR:      { name: { ko: 'Amazon.fr', en: 'Amazon.fr' }, badge: '🛒', cls: 'b-amazon', url: function (q) { return 'https://www.amazon.fr/s?k=' + u(q) + affAmazon('www.amazon.fr'); } },
+    amazonES:      { name: { ko: 'Amazon.es', en: 'Amazon.es' }, badge: '🛒', cls: 'b-amazon', url: function (q) { return 'https://www.amazon.es/s?k=' + u(q) + affAmazon('www.amazon.es'); } },
+    amazonUK:      { name: { ko: 'Amazon.co.uk', en: 'Amazon.co.uk' }, badge: '🛒', cls: 'b-amazon', url: function (q) { return 'https://www.amazon.co.uk/s?k=' + u(q) + affAmazon('www.amazon.co.uk'); } },
     taobao:        { name: { ko: '타오바오', en: 'Taobao', ja: 'タオバオ', zh: '淘宝', ru: 'Taobao' }, badge: '🛒', cls: 'b-taobao', url: function (q) { return 'https://s.taobao.com/search?q=' + u(q); } },
     ozon:          { name: { ko: 'Ozon', en: 'Ozon' }, badge: '🛒', cls: 'b-ozon', url: function (q) { return 'https://www.ozon.ru/search/?text=' + u(q); } }
   };
