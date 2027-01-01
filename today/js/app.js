@@ -12,7 +12,13 @@
  *     + a horizontally scrolling ticker strip of every stock (name/ticker · price · ▲/▼ change), and an
  *     "all stocks" card list below the indices (no search needed) with flag · name · ticker · exchange · price ·
  *     change · ref badge · time · [+ watchlist]/[remove] · chart link. Tapping a ticker chip scrolls to and
- *     highlights that stock's card in the list. */
+ *     highlights that stock's card in the list.
+ * v8: stock detail screen (#stock/<id>) — brokerage-style daily candlestick chart (candle/line toggle),
+ *     MA5/20/60 overlay (legend toggle), right price axis + dashed grid + high/low markers, volume bars
+ *     with max tick, touch/mouse crosshair readout (date · O · H · L · C · volume), 1M/3M/6M/1Y periods,
+ *     6 key stats, honest daily-history source note + 3 live links. Entry from ticker chips, search results,
+ *     watchlist rows and the all-stocks list. The 3rd home card gets a [Indices | My stocks] toggle that shows
+ *     up to 4 watchlist stocks in the 2x2 grid (localStorage['morning_pulse_home_market_mode']). */
 (function () {
   'use strict';
 
@@ -24,6 +30,10 @@
   var LOCALE = { ko: 'ko-KR', en: 'en-US', es: 'es-ES', ja: 'ja-JP', zh: 'zh-CN' };
   var HTML_LANG = { ko: 'ko', en: 'en', es: 'es', ja: 'ja', zh: 'zh-CN' };
   var DETAIL_ROUTES = ['weather', 'fortune', 'indices'];
+  var SD_PERIODS = ['1M', '3M', '6M', '1Y'];
+  var SD_MA_DEFS = [{ k: 5, cls: 'ma5', color: '#f2c14e', label: 'MA5' }, { k: 20, cls: 'ma20', color: '#22c58b', label: 'MA20' }, { k: 60, cls: 'ma60', color: '#a78bfa', label: 'MA60' }];
+  var SD_UP = '#ef4444', SD_DOWN = '#3b82f6', SD_FLAT = '#8fa5ba';
+  var HOME_MODE_KEY = 'morning_pulse_home_market_mode';
 
   var LS = {
     get: function (k, d) { try { var v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
@@ -111,7 +121,11 @@
     // v6: single-stock search + watchlist
     stocks: null, stocksErr: false, stockQuery: '', watch: [], stockLive: {}, stockLiveDone: {}, stockLiveMsg: '', stockLiveErr: false, watchMsg: '', watchMsgErr: false, stockLiveBusy: false, stockLiveAgain: false,
     // v7: 시장 필터 ('all' | 'kr' | 'us') — 상단 종목 바·전체 종목 목록에 함께 적용
-    stockFilter: 'all'
+    stockFilter: 'all',
+    // v8: 종목 상세(#stock/<id>) · 일봉 히스토리 lazy-load · 차트 설정 · 메인 3번째 카드 모드('indices'|'watch')
+    stockId: null, sdDetailId: null, sdPeriod: '1M', sdChartMode: 'candle', sdShowMA: true, sdLayout: null, sdHover: 0,
+    stockHist: {}, stockHistErr: {}, stockHistBusy: {},
+    homeMode: LS.get(HOME_MODE_KEY, 'indices') === 'watch' ? 'watch' : 'indices'
   };
   if (!S.stockLiveDone) S.stockLiveDone = {};
   if (!S.fid || typeof S.fid !== 'object') S.fid = { zodiac: 'capricorn', animal: 'dog' };
@@ -219,34 +233,65 @@
     $('#todayLabel').textContent = text;
   }
 
-  // ───────────────────────── routing (hash: #weather / #fortune / #indices) ─────────────────────────
+  // ───────────────────────── routing (hash: #weather / #fortune / #indices / #stock/<id>) ─────────────────────────
   function cleanRoute(r) {
     r = String(r || '').replace(/^#\/?/, '').split('?')[0].toLowerCase();
-    return DETAIL_ROUTES.indexOf(r) >= 0 ? r : 'overview';
+    return (DETAIL_ROUTES.indexOf(r) >= 0 || r === 'stock') ? r : 'overview';
+  }
+  function parseHash(h) {
+    var s = String(h || '').replace(/^#\/?/, '').split('?')[0];
+    var m = /^stock\/(.+)$/i.exec(s);
+    if (m) {
+      var id = m[1];
+      try { id = decodeURIComponent(id); } catch (e) {}
+      return { route: 'stock', id: String(id || '').trim().toUpperCase() };
+    }
+    return { route: cleanRoute(s), id: null };
   }
   function hashFor(route) { return route === 'overview' ? '' : '#' + route; }
+  function hashForRoute(route, id) {
+    if (route === 'stock') return '#stock/' + encodeURIComponent(String(id || '').toUpperCase());
+    return hashFor(route);
+  }
 
-  function applyRoute(route, silent) {
+  function applyRoute(route, silent, stockId) {
+    if (route === 'stock') {
+      stockId = String(stockId || '').trim().toUpperCase();
+      if (!stockId) route = 'indices';
+    }
     route = cleanRoute(route);
     var prev = S.route;
-    var changed = prev !== route;
+    var changed = prev !== route || (route === 'stock' && S.stockId !== stockId);
     S.route = route;
+    if (route === 'stock') S.stockId = stockId;
     $$('.view').forEach(function (v) { v.classList.toggle('active', v.id === 'view-' + route); });
+    var tabRoute = route === 'stock' ? 'indices' : route;
     $$('.tab-btn').forEach(function (b) {
-      var on = b.getAttribute('data-tab') === route;
+      var on = b.getAttribute('data-tab') === tabRoute;
       b.classList.toggle('active', on);
       if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
     });
     document.body.setAttribute('data-route', route);
     if (route === 'fortune') requestAnimationFrame(centerActiveChip);
     if (route === 'overview') fitOvCards();
-    if (route === 'indices') requestAnimationFrame(measureChrome);
+    if (route === 'indices') {
+      requestAnimationFrame(measureChrome);
+      if (changed && S.stockId) {
+        var backId = S.stockId;
+        requestAnimationFrame(function () { scrollTickChipIntoView(backId); });
+      }
+    }
+    if (route === 'stock') {
+      renderStockDetail(stockId);
+      var sdst = findStockLoose(stockId);
+      if (sdst) loadStockHistory(sdst.id);
+    }
     if (changed) {
       window.scrollTo(0, 0);
       if (!silent) {
         // Native ad hook (Android): a section (detail) was opened from the overview.
         if (route !== 'overview') {
-          try { if (window.AndroidBridge && AndroidBridge.onTabChanged) AndroidBridge.onTabChanged(route); } catch (e) {}
+          try { if (window.AndroidBridge && AndroidBridge.onTabChanged) AndroidBridge.onTabChanged(tabRoute); } catch (e) {}
         }
         if (route === 'weather' && S.weather && Date.now() - S.weatherAt > 10 * 60 * 1000) loadWeather();
       }
@@ -255,19 +300,35 @@
 
   function go(route) {
     route = cleanRoute(route);
+    if (route === 'stock') route = 'indices';
     if (S.route === route) { window.scrollTo({ top: 0, behavior: 'smooth' }); return; }
     var url = location.pathname + location.search + hashFor(route);
-    try { history.pushState({ route: route }, '', url); } catch (e) { location.hash = hashFor(route); }
-    applyRoute(route, false);
+    try { history.pushState({ route: route, id: null, from: S.route }, '', url); } catch (e) { location.hash = hashFor(route); return; }
+    applyRoute(route, false, null);
+  }
+
+  // v8: 종목 상세 화면 열기 — 해시 #stock/<id> 로 딥링크 가능
+  function goStock(id) {
+    id = String(id || '').trim().toUpperCase();
+    if (!id) return;
+    var from = S.route === 'stock' ? 'indices' : S.route;
+    var url = location.pathname + location.search + hashForRoute('stock', id);
+    try { history.pushState({ route: 'stock', id: id, from: from }, '', url); } catch (e) { location.hash = hashForRoute('stock', id); }
+    applyRoute('stock', false, id);
+  }
+
+  function stockBack() {
+    if (history.state && history.state.route === 'stock' && history.state.from === 'indices') { history.back(); return; }
+    go('indices');
   }
 
   function initialRoute() {
-    var h = cleanRoute(location.hash);
-    if (h !== 'overview') return h;
+    var p = parseHash(location.hash);
+    if (p.route !== 'overview') return p;
     var qt = '';
     try { qt = (new URLSearchParams(location.search).get('tab') || '').toLowerCase(); } catch (e) {}
-    if (DETAIL_ROUTES.indexOf(qt) >= 0) return qt; // legacy ./?tab=weather links (old PWA shortcuts)
-    return 'overview';
+    if (DETAIL_ROUTES.indexOf(qt) >= 0) return { route: qt, id: null }; // legacy ./?tab=weather links (old PWA shortcuts)
+    return { route: 'overview', id: null };
   }
 
   // ───────────────────────── weather ─────────────────────────
@@ -1090,7 +1151,7 @@
   function setWatchMsg(text, err) {
     S.watchMsg = text; S.watchMsgErr = !!err;
     clearTimeout(watchMsgT);
-    if (text) watchMsgT = setTimeout(function () { S.watchMsg = ''; S.watchMsgErr = false; renderWatch(); }, 3200);
+    if (text) watchMsgT = setTimeout(function () { S.watchMsg = ''; S.watchMsgErr = false; renderWatch(); var sm = document.getElementById('sdMsg'); if (sm) sm.textContent = ''; }, 3200);
   }
 
   function addWatch(id) {
@@ -1099,6 +1160,7 @@
     if (S.watch.length >= WATCH_MAX) {
       setWatchMsg(t('watchFull', { n: WATCH_MAX }), true);
       renderWatch();
+      if (S.route === 'stock') renderStockDetail(S.stockId);
       return;
     }
     S.watch.push(id);
@@ -1108,6 +1170,8 @@
     renderWatch();
     renderStockBar();
     renderAllStocks();
+    if (S.homeMode === 'watch') renderOvIndices();
+    if (S.route === 'stock') renderStockDetail(S.stockId);
     if (S.liveCfg && S.liveCfg.key) fetchStockLive();
   }
 
@@ -1123,6 +1187,8 @@
     renderWatch();
     renderStockBar();
     renderAllStocks();
+    if (S.homeMode === 'watch') renderOvIndices();
+    if (S.route === 'stock') renderStockDetail(S.stockId);
   }
 
   function stockLiveSymbols(provider, st) {
@@ -1166,6 +1232,8 @@
     renderWatch();
     renderStockBar();
     renderAllStocks();
+    if (S.route === 'stock') renderStockDetail(S.stockId);
+    if (S.homeMode === 'watch') renderOvIndices();
     if (S.stockLiveAgain) { S.stockLiveAgain = false; fetchStockLive(); }
   }
 
@@ -1188,6 +1256,12 @@
     renderWatch();
     renderStockBar();
     renderAllStocks();
+    renderOvIndices();
+    if (S.route === 'stock') {
+      renderStockDetail(S.stockId);
+      var sdl = findStockLoose(S.stockId);
+      if (sdl) loadStockHistory(sdl.id);
+    }
   }
 
   // ───────────────────────── v7: sticky stock bar + all-stocks list ─────────────────────────
@@ -1341,6 +1415,511 @@
     card.classList.add('flash');
     clearTimeout(flashT);
     flashT = setTimeout(function () { card.classList.remove('flash'); }, 1800);
+  }
+
+  // ───────────────────────── v8: 종목 상세 — 증권사 스타일 일봉 차트 ─────────────────────────
+  function findStockLoose(id) {
+    if (!id) return null;
+    var up = String(id).trim().toUpperCase();
+    var st = findStock(up);
+    if (st) return st;
+    var items = stockItems();
+    for (var i = 0; i < items.length; i++) if (String(items[i].id).toUpperCase() === up) return items[i];
+    return null;
+  }
+
+  // 일봉 히스토리는 종목별 data/history/<id>.json 을 열 때만 받는다(lazy-load, 초기 로딩 0손실)
+  function loadStockHistory(id) {
+    id = String(id || '').toUpperCase();
+    if (!id || S.stockHist[id] || S.stockHistBusy[id]) return;
+    S.stockHistBusy[id] = true;
+    fetch('data/history/' + encodeURIComponent(id) + '.json', { cache: 'no-store' })
+      .then(function (res) { if (!res.ok) throw new Error('HTTP ' + res.status); return res.json(); })
+      .then(function (data) {
+        if (!data || !data.t || !data.o || !data.c || data.t.length < 2) throw new Error('bad history');
+        S.stockHist[id] = data; S.stockHistErr[id] = false;
+      })
+      .catch(function () { S.stockHistErr[id] = true; })
+      .then(function () {
+        S.stockHistBusy[id] = false;
+        if (S.route === 'stock' && S.stockId === id) renderStockDetail(id);
+      });
+  }
+
+  function sdPeriodLabel(p) { return t('sdP' + p); }
+
+  function sdPad2(n) { return (n < 10 ? '0' : '') + n; }
+  function sdDateFull(iso) {
+    var p = String(iso).split('-'); if (p.length < 3) return iso;
+    if (S.lang === 'ko') return p[0] + '.' + p[1] + '.' + p[2];
+    if (S.lang === 'ja') return p[0] + '/' + p[1] + '/' + p[2];
+    if (S.lang === 'zh') return p[0] + '-' + p[1] + '-' + p[2];
+    try { return new Intl.DateTimeFormat(LOCALE[S.lang], { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' }).format(new Date(Date.UTC(+p[0], +p[1] - 1, +p[2]))); } catch (e) { return iso; }
+  }
+  function sdDateShort(iso) {
+    var p = String(iso).split('-'); if (p.length < 3) return iso;
+    if (S.lang === 'ko') return p[1] + '.' + p[2];
+    if (S.lang === 'ja') return p[1] + '/' + p[2];
+    if (S.lang === 'zh') return p[1] + '-' + p[2];
+    try { return new Intl.DateTimeFormat(LOCALE[S.lang], { month: 'short', day: 'numeric', timeZone: 'UTC' }).format(new Date(Date.UTC(+p[0], +p[1] - 1, +p[2]))); } catch (e) { return p[1] + '-' + p[2]; }
+  }
+
+  function sdTrimNum(s) { return String(s).replace(/\.0$/, ''); }
+  function sdFmtVol(v) {
+    v = Number(v) || 0;
+    var a = Math.abs(v);
+    if (S.lang === 'en' || S.lang === 'es') {
+      if (a >= 1e9) return sdTrimNum((v / 1e9).toFixed(1)) + 'B';
+      if (a >= 1e6) return sdTrimNum((v / 1e6).toFixed(1)) + 'M';
+      if (a >= 1e3) return sdTrimNum((v / 1e3).toFixed(1)) + 'K';
+      return fmtNum(v, 0);
+    }
+    if (a >= 1e8) return sdTrimNum((v / 1e8).toFixed(1)) + (S.lang === 'zh' ? '亿' : '억');
+    if (a >= 1e4) {
+      if (S.lang === 'ko') return fmtNum(Math.round(v / 1e4), 0) + '만';
+      var man = v / 1e4;
+      return (man >= 100 ? fmtNum(Math.round(man), 0) : sdTrimNum(man.toFixed(1))) + '万';
+    }
+    return fmtNum(v, 0);
+  }
+  function sdPricePlain(st, v) { return fmtNum(v, (st && st.currency === 'KRW') ? 0 : 2); }
+  function sdSignedPrice(st, diff) {
+    var sign = diff > 0.0001 ? '+' : (diff < -0.0001 ? '-' : '');
+    return sign + fmtStockPrice(st, Math.abs(diff));
+  }
+
+  function sdSubMonths(iso, months) {
+    var p = iso.split('-'); var y = +p[0], m = +p[1] - 1 - months, d = +p[2];
+    y += Math.floor(m / 12); m = ((m % 12) + 12) % 12;
+    var dim = new Date(Date.UTC(y, m + 1, 0)).getUTCDate();
+    if (d > dim) d = dim;
+    return y + '-' + sdPad2(m + 1) + '-' + sdPad2(d);
+  }
+  function sdSliceInfo(hist, period) {
+    var T_ = hist.t, n0 = T_.length;
+    if (period === '1Y') return { from: 0, to: n0 - 1, n: n0 };
+    var months = period === '1M' ? 1 : (period === '3M' ? 3 : 6);
+    var cut = sdSubMonths(hist.asOf, months);
+    var from = 0;
+    while (from < n0 - 1 && T_[from] < cut) from++;
+    if (n0 - 1 - from < 4) from = Math.max(0, n0 - 5);
+    return { from: from, to: n0 - 1, n: n0 - from };
+  }
+  function sdNiceStep(raw) {
+    if (!(raw > 0)) return 1;
+    var p = Math.pow(10, Math.floor(Math.log10(raw)));
+    var f = raw / p;
+    var m = f <= 1 ? 1 : (f <= 2 ? 2 : (f <= 2.5 ? 2.5 : (f <= 5 ? 5 : 10)));
+    return m * p;
+  }
+  function sdAxisPrice(val, step, curDec) {
+    var dec = 0;
+    if (curDec > 0) dec = step >= 1 ? (Math.abs(step % 1) < 1e-9 ? 0 : 1) : (step >= 0.1 ? 1 : 2);
+    return fmtNum(val, dec);
+  }
+  function sdMA(hist) {
+    if (hist._ma) return hist._ma;
+    var c = hist.c, n = c.length, res = {};
+    [5, 20, 60].forEach(function (k) {
+      var arr = new Array(n), sum = 0, cnt = 0;
+      for (var i = 0; i < n; i++) {
+        sum += c[i]; cnt++;
+        if (cnt > k) { sum -= c[i - k]; cnt = k; }
+        arr[i] = cnt === k ? sum / k : null;
+      }
+      res[k] = arr;
+    });
+    hist._ma = res;
+    return res;
+  }
+
+  function sdReadoutHtml(L, k) {
+    var hist = L.hist, j = L.from + k, dec = L.curDec;
+    var items = [
+      { c: 'rd-date', k: t('rdDate'), v: sdDateFull(hist.t[j]) },
+      { c: 'rd-o', k: t('rdOpen'), v: fmtNum(hist.o[j], dec) },
+      { c: 'rd-h', k: t('rdHigh'), v: fmtNum(hist.h[j], dec) },
+      { c: 'rd-l', k: t('rdLow'), v: fmtNum(hist.l[j], dec) },
+      { c: 'rd-c', k: t('rdClose'), v: fmtNum(hist.c[j], dec) },
+      { c: 'rd-v', k: t('rdVol'), v: sdFmtVol(hist.v[j]) }
+    ];
+    return items.map(function (it) {
+      return '<span class="rd ' + it.c + '"><span class="rd-k">' + esc(it.k) + '</span> <b>' + esc(it.v) + '</b></span>';
+    }).join('<span class="rd-sep" aria-hidden="true"> · </span>');
+  }
+
+  function sdCrossInner(k) {
+    var L = S.sdLayout; if (!L) return '';
+    k = Math.max(0, Math.min(L.n - 1, k));
+    var j = L.from + k, hist = L.hist;
+    var cx = L.xc(k), cy = L.y(hist.c[j]);
+    var o = hist.o[j], c = hist.c[j], pc = j > 0 ? hist.c[j - 1] : o;
+    var up = c > o || (c === o && c >= pc);
+    var col = S.sdChartMode === 'line' ? L.areaCol : (up ? SD_UP : SD_DOWN);
+    var s = '';
+    s += '<line class="sd-cross-v" x1="' + cx.toFixed(1) + '" x2="' + cx.toFixed(1) + '" y1="' + L.priceTop + '" y2="' + L.volBot + '" stroke="rgba(255,255,255,.55)" stroke-width="1" stroke-dasharray="3 3"/>';
+    s += '<line class="sd-cross-h" x1="' + L.x0 + '" x2="' + L.x1 + '" y1="' + cy.toFixed(1) + '" y2="' + cy.toFixed(1) + '" stroke="rgba(255,255,255,.45)" stroke-width="1" stroke-dasharray="3 3"/>';
+    s += '<circle class="sd-cross-dot" cx="' + cx.toFixed(1) + '" cy="' + cy.toFixed(1) + '" r="3.2" fill="' + col + '" stroke="#07121e" stroke-width="1.3"/>';
+    var tagY = Math.max(L.priceTop, Math.min(L.priceBot - 17, cy - 8.5));
+    s += '<rect x="' + (L.x1 + 2) + '" y="' + tagY.toFixed(1) + '" width="' + (L.axisW - 4) + '" height="17" rx="4" fill="' + col + '"/>';
+    s += '<text class="sd-cross-pt" x="' + (L.W - 4) + '" y="' + (tagY + 12).toFixed(1) + '" text-anchor="end" font-size="' + L.axisFont + '" font-weight="800" fill="#ffffff">' + esc(sdPricePlain(L.st, c)) + '</text>';
+    var dlab = sdDateShort(hist.t[j]);
+    var tw = Math.max(34, dlab.length * (L.axisFont * 0.62) + 10);
+    var tx = Math.max(L.x0, Math.min(L.x1 - tw, cx - tw / 2));
+    s += '<rect x="' + tx.toFixed(1) + '" y="' + (L.volBot + 3) + '" width="' + tw.toFixed(1) + '" height="15" rx="4" fill="#f2c14e"/>';
+    s += '<text class="sd-cross-dt" x="' + (tx + tw / 2).toFixed(1) + '" y="' + (L.volBot + 14) + '" text-anchor="middle" font-size="' + (L.axisFont - 0.5) + '" font-weight="800" fill="#04231a">' + esc(dlab) + '</text>';
+    return s;
+  }
+
+  function sdHover(k) {
+    var L = S.sdLayout; if (!L) return;
+    k = Math.max(0, Math.min(L.n - 1, k));
+    S.sdHover = k;
+    var g = $('#sdCross'); if (g) { g.style.display = ''; g.innerHTML = sdCrossInner(k); }
+    var ro = $('#sdReadout'); if (ro) ro.innerHTML = sdReadoutHtml(L, k);
+  }
+  function sdResetHover() {
+    var L = S.sdLayout; if (!L) return;
+    S.sdHover = L.n - 1;
+    var g = $('#sdCross'); if (g) { g.style.display = 'none'; g.innerHTML = ''; }
+    var ro = $('#sdReadout'); if (ro) ro.innerHTML = sdReadoutHtml(L, L.n - 1);
+  }
+
+  // 터치/마우스 크로스헤어 — 차트 위를 누르거나 드래그·마우스오버하면 그 날짜의 시·고·저·종·거래량이 따라옴
+  function sdBindChartEvents() {
+    var wrap = $('#sdChartWrap'); if (!wrap) return;
+    var svg = wrap.querySelector('svg'); if (!svg) return;
+    var dragging = false;
+    function toIdx(e) {
+      var L = S.sdLayout; if (!L) return 0;
+      var r = svg.getBoundingClientRect();
+      if (!r.width) return 0;
+      var sx = (e.clientX - r.left) * (L.W / r.width);
+      var rel = (sx - L.x0) / L.plotW;
+      rel = Math.max(0, Math.min(1, rel));
+      return Math.round(rel * (L.n - 1));
+    }
+    svg.addEventListener('pointerdown', function (e) {
+      dragging = true;
+      try { if (svg.setPointerCapture) svg.setPointerCapture(e.pointerId); } catch (er) {}
+      if (e.pointerType === 'mouse') e.preventDefault();
+      sdHover(toIdx(e));
+    });
+    svg.addEventListener('pointermove', function (e) {
+      if (e.pointerType === 'mouse' || dragging) sdHover(toIdx(e));
+    });
+    svg.addEventListener('pointerup', function () { dragging = false; });
+    svg.addEventListener('pointercancel', function () { dragging = false; });
+    svg.addEventListener('pointerleave', function (e) {
+      if (e.pointerType === 'mouse' && !dragging) sdResetHover();
+    });
+  }
+
+  // 증권사 앱 스타일 차트: 일봉 캔들(기본)/선 토글 · MA5/20/60 · 우측 가격 축 + 점선 그리드 · 최고/최저 마커 · 거래량 막대
+  function sdUpdateChart() {
+    var st = findStockLoose(S.sdDetailId);
+    var hist = st ? S.stockHist[st.id] : null;
+    var wrap = $('#sdChartWrap'); if (!wrap || !st || !hist) return;
+    var slice = sdSliceInfo(hist, S.sdPeriod);
+    var W = Math.max(280, Math.floor(wrap.clientWidth || wrap.parentNode.clientWidth || 316));
+    var isDesktop = W >= 600;
+    var axisW = isDesktop ? 72 : 60, axisFont = isDesktop ? 10.5 : 9.5;
+    var x0 = 2, x1 = W - axisW - 2, plotW = Math.max(80, x1 - x0);
+    var priceTop = 10, priceH = isDesktop ? 250 : 186, priceBot = priceTop + priceH;
+    var volTop = priceBot + 16, volH = isDesktop ? 64 : 50, volBot = volTop + volH;
+    var H = volBot + 22;
+    var n = slice.n, from = slice.from, to = slice.to, slot = plotW / n;
+    var bw = Math.max(1, Math.min(isDesktop ? 14 : 11, slot * 0.66));
+    var wickW = bw > 4 ? 1.3 : 1;
+    var curDec = st.currency === 'KRW' ? 0 : 2;
+
+    var hi = -Infinity, lo = Infinity, maxV = 0, hiJ = from, loJ = from;
+    for (var i = from; i <= to; i++) {
+      if (hist.h[i] > hi) { hi = hist.h[i]; hiJ = i; }
+      if (hist.l[i] < lo) { lo = hist.l[i]; loJ = i; }
+      if (hist.v[i] > maxV) maxV = hist.v[i];
+    }
+    if (!isFinite(hi) || !isFinite(lo)) { hi = 1; lo = 0; }
+    var span = hi - lo; if (!(span > 0)) span = Math.abs(hi) * 0.02 || 1;
+    var padY = span * 0.07, yHi = hi + padY, yLo = lo - padY;
+    var y = function (v) { return priceTop + (yHi - v) / (yHi - yLo) * priceH; };
+    var xc = function (k) { return x0 + (k + 0.5) * slot; };
+    var base = hist.c[from], last = hist.c[to];
+    var ret = base ? (last - base) / base * 100 : 0;
+    var areaCol = ret >= 0 ? SD_UP : SD_DOWN;
+
+    var L = { W: W, H: H, x0: x0, x1: x1, plotW: plotW, priceTop: priceTop, priceBot: priceBot, volTop: volTop, volBot: volBot,
+      axisW: axisW, axisFont: axisFont, n: n, from: from, to: to, hist: hist, st: st, y: y, xc: xc, bw: bw,
+      areaCol: areaCol, ret: ret, base: base, hi: hi, lo: lo, maxV: maxV, hiJ: hiJ, loJ: loJ, isDesktop: isDesktop, curDec: curDec };
+    S.sdLayout = L;
+
+    var out = [];
+    out.push('<svg xmlns="http://www.w3.org/2000/svg" width="' + W + '" height="' + H + '" viewBox="0 0 ' + W + ' ' + H + '" role="img" class="sd-svg" data-mode="' + S.sdChartMode + '" data-period="' + S.sdPeriod + '" data-bars="' + n + '" data-from="' + from + '" data-n="' + n + '" data-x0="' + x0 + '" data-x1="' + x1 + '" data-w="' + W + '" data-top="' + priceTop + '" data-bottom="' + volBot + '" aria-label="' + esc(t('sdChartAria', { name: stockName(st), period: sdPeriodLabel(S.sdPeriod) })) + '">');
+    out.push('<defs><linearGradient id="sdAreaGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + areaCol + '" stop-opacity="0.34"/><stop offset="1" stop-color="' + areaCol + '" stop-opacity="0"/></linearGradient></defs>');
+
+    // 가로 점선 그리드 + 우측 가격 눈금
+    var step = sdNiceStep(span / 4);
+    if (Math.floor(hi / step) - Math.ceil(lo / step) < 2) step = step / 2;
+    var g0 = Math.ceil(lo / step - 1e-9) * step;
+    for (var tv = g0; tv <= hi + step * 1e-6; tv += step) {
+      var val = Math.round(tv / step) * step;
+      var yy = y(val);
+      if (yy < priceTop + 5 || yy > priceBot - 3) continue;
+      out.push('<line class="sd-grid" x1="' + x0 + '" x2="' + x1 + '" y1="' + yy.toFixed(1) + '" y2="' + yy.toFixed(1) + '" stroke="rgba(255,255,255,.10)" stroke-width="1" stroke-dasharray="3 4"/>');
+      out.push('<text class="sd-axis-lbl" x="' + (W - 2) + '" y="' + (yy + 3.2).toFixed(1) + '" text-anchor="end" font-size="' + axisFont + '" fill="#8fa5ba">' + esc(sdAxisPrice(val, step, curDec)) + '</text>');
+    }
+    out.push('<line class="sd-sep" x1="' + (x1 + 1) + '" x2="' + (x1 + 1) + '" y1="' + priceTop + '" y2="' + volBot + '" stroke="rgba(255,255,255,.16)" stroke-width="1"/>');
+
+    // 기준가(기간 시작 종가) 점선
+    var yb = y(base);
+    if (yb >= priceTop && yb <= priceBot) {
+      out.push('<line class="sd-base-line" x1="' + x0 + '" x2="' + x1 + '" y1="' + yb.toFixed(1) + '" y2="' + yb.toFixed(1) + '" stroke="rgba(242,193,78,.58)" stroke-width="1" stroke-dasharray="5 3"/>');
+    }
+
+    // 캔들 or 선(에어리어)
+    if (S.sdChartMode === 'candle') {
+      var cs = [];
+      for (var k = 0; k < n; k++) {
+        var j = from + k; var cx = xc(k);
+        var o = hist.o[j], h = hist.h[j], l = hist.l[j], c = hist.c[j];
+        var prevC = j > 0 ? hist.c[j - 1] : o;
+        var isFlat = c === o && c === prevC;
+        var up = !isFlat && (c > o || (c === o && c >= prevC));
+        var col = isFlat ? SD_FLAT : (up ? SD_UP : SD_DOWN);
+        var dirCls = isFlat ? 'flat' : (up ? 'up' : 'down');
+        var yH = y(h), yL = y(l), yO = y(o), yC = y(c);
+        var bt = Math.min(yO, yC), bh = Math.max(1, Math.abs(yO - yC));
+        cs.push('<g class="sd-candle ' + dirCls + '" data-i="' + k + '">' +
+          '<line x1="' + cx.toFixed(2) + '" x2="' + cx.toFixed(2) + '" y1="' + yH.toFixed(2) + '" y2="' + yL.toFixed(2) + '" stroke="' + col + '" stroke-width="' + wickW + '"/>' +
+          '<rect x="' + (cx - bw / 2).toFixed(2) + '" y="' + bt.toFixed(2) + '" width="' + bw.toFixed(2) + '" height="' + bh.toFixed(2) + '" fill="' + col + '" rx="' + (bw > 3 ? 0.6 : 0) + '"/></g>');
+      }
+      out.push('<g class="sd-candles" id="sdCandles">' + cs.join('') + '</g>');
+    } else {
+      var pts = [];
+      for (var k2 = 0; k2 < n; k2++) pts.push(xc(k2).toFixed(2) + ' ' + y(hist.c[from + k2]).toFixed(2));
+      var lineD = 'M' + pts.join(' L');
+      var areaD = lineD + ' L' + xc(n - 1).toFixed(2) + ' ' + priceBot + ' L' + xc(0).toFixed(2) + ' ' + priceBot + ' Z';
+      out.push('<g class="sd-line-grp" id="sdLineGrp">' +
+        '<path class="sd-area" d="' + areaD + '" fill="url(#sdAreaGrad)" stroke="none"/>' +
+        '<path class="sd-line" d="' + lineD + '" fill="none" stroke="' + areaCol + '" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>' +
+        '<circle cx="' + xc(n - 1).toFixed(2) + '" cy="' + y(last).toFixed(2) + '" r="3" fill="' + areaCol + '" stroke="#0d1e31" stroke-width="1.2"/></g>');
+    }
+
+    // 이동평균선 MA5 · MA20 · MA60
+    if (S.sdShowMA) {
+      var maCache = sdMA(hist);
+      var mh = '';
+      SD_MA_DEFS.forEach(function (d) {
+        var arr = maCache[d.k], first = true, path = '';
+        for (var k3 = 0; k3 < n; k3++) {
+          var v3 = arr[from + k3];
+          if (v3 == null) continue;
+          path += (first ? 'M' : 'L') + xc(k3).toFixed(2) + ' ' + y(v3).toFixed(2) + ' ';
+          first = false;
+        }
+        if (path) mh += '<path class="sd-ma sd-' + d.cls + '" data-ma="' + d.k + '" d="' + path.trim() + '" fill="none" stroke="' + d.color + '" stroke-width="' + (isDesktop ? 1.5 : 1.3) + '" stroke-linejoin="round" stroke-linecap="round" opacity="0.95"/>';
+      });
+      out.push('<g class="sd-mas" id="sdMas">' + mh + '</g>');
+    }
+
+    // 최고가 / 최저가 지시 마커
+    function marker(j2, isHigh) {
+      var kk = j2 - from, cx2 = xc(kk);
+      var v2 = isHigh ? hist.h[j2] : hist.l[j2];
+      var cy = y(v2);
+      var txt = isHigh ? t('sdHighMark', { v: sdPricePlain(st, v2) }) : t('sdLowMark', { v: sdPricePlain(st, v2) });
+      var anchor = cx2 < x0 + plotW * 0.30 ? 'start' : (cx2 > x0 + plotW * 0.70 ? 'end' : 'middle');
+      var tx = anchor === 'start' ? cx2 + 5 : (anchor === 'end' ? cx2 - 5 : cx2);
+      var ty = isHigh ? Math.max(priceTop + 9, cy - 8) : Math.min(priceBot - 2, cy + 14);
+      return '<circle class="' + (isHigh ? 'sd-hi-dot' : 'sd-lo-dot') + '" cx="' + cx2.toFixed(2) + '" cy="' + cy.toFixed(2) + '" r="2.6" fill="none" stroke="' + (isHigh ? '#ff8b8b' : '#7cc8ff') + '" stroke-width="1.4"/>' +
+        '<text class="' + (isHigh ? 'sd-hi-lbl' : 'sd-lo-lbl') + '" x="' + tx.toFixed(2) + '" y="' + ty.toFixed(2) + '" text-anchor="' + anchor + '" font-size="' + (isDesktop ? 11.5 : 10.2) + '" font-weight="800" fill="' + (isHigh ? '#ff9c9c' : '#7cc8ff') + '" stroke="#0d1e31" stroke-width="3" paint-order="stroke">' + esc(txt) + '</text>';
+    }
+    out.push('<g class="sd-markers" id="sdMarkers">' + marker(hiJ, true) + marker(loJ, false) + '</g>');
+
+    // 거래량 막대 (같은 X축, 상승 빨강 / 하락 파랑 반투명) + 우측 최대값 눈금
+    var vs = [];
+    vs.push('<line class="sd-grid" x1="' + x0 + '" x2="' + x1 + '" y1="' + volTop + '" y2="' + volTop + '" stroke="rgba(255,255,255,.08)" stroke-width="1" stroke-dasharray="3 4"/>');
+    vs.push('<line x1="' + x0 + '" x2="' + x1 + '" y1="' + volBot + '" y2="' + volBot + '" stroke="rgba(255,255,255,.16)" stroke-width="1"/>');
+    vs.push('<text class="sd-vol-max" x="' + (W - 2) + '" y="' + (volTop + 10) + '" text-anchor="end" font-size="' + axisFont + '" font-weight="700" fill="#8fa5ba">' + esc(sdFmtVol(maxV)) + '</text>');
+    for (var k4 = 0; k4 < n; k4++) {
+      var j4 = from + k4, v4 = hist.v[j4] || 0;
+      var o4 = hist.o[j4], c4 = hist.c[j4], pc4 = j4 > 0 ? hist.c[j4 - 1] : o4;
+      var up4 = c4 > o4 || (c4 === o4 && c4 >= pc4);
+      var bh4 = maxV > 0 ? (v4 / maxV) * (volH - 2) : 0;
+      var yy4 = volBot - Math.max(bh4, v4 > 0 ? 1 : 0);
+      vs.push('<rect class="sd-vol-bar ' + (up4 ? 'up' : 'down') + '" data-i="' + k4 + '" x="' + (xc(k4) - bw / 2).toFixed(2) + '" y="' + yy4.toFixed(2) + '" width="' + bw.toFixed(2) + '" height="' + Math.max(v4 > 0 ? 1 : 0, volBot - yy4).toFixed(2) + '" fill="' + (up4 ? 'rgba(239,68,68,.58)' : 'rgba(59,130,246,.58)') + '"/>');
+    }
+    out.push('<g class="sd-vols" id="sdVols">' + vs.join('') + '</g>');
+
+    // X축 날짜 (처음 · 가운데 · 끝)
+    var ax = '';
+    var idxs = n >= 3 ? [0, Math.floor((n - 1) / 2), n - 1] : [0, n - 1];
+    idxs.forEach(function (k5) {
+      var anchor5 = k5 === 0 ? 'start' : (k5 === n - 1 ? 'end' : 'middle');
+      var tx5 = k5 === 0 ? x0 : (k5 === n - 1 ? x1 : xc(k5));
+      ax += '<text class="sd-x-lbl" x="' + tx5.toFixed(1) + '" y="' + (volBot + 14.5).toFixed(1) + '" text-anchor="' + anchor5 + '" font-size="' + axisFont + '" fill="#8fa5ba">' + esc(sdDateShort(hist.t[from + k5])) + '</text>';
+    });
+    out.push('<g class="sd-x-axis">' + ax + '</g>');
+
+    out.push('<rect class="sd-hit" x="' + x0 + '" y="' + priceTop + '" width="' + plotW + '" height="' + (volBot - priceTop) + '" fill="rgba(0,0,0,0)" pointer-events="all"/>');
+    out.push('<g class="sd-cross" id="sdCross" pointer-events="none" style="display:none"></g>');
+    out.push('</svg>');
+    wrap.innerHTML = out.join('');
+
+    // 컨트롤 상태 동기화
+    $$('#sdPeriod .sd-p-btn').forEach(function (b) { var on = b.getAttribute('data-sd-period') === S.sdPeriod; b.classList.toggle('active', on); b.setAttribute('aria-selected', on ? 'true' : 'false'); });
+    $$('#sdMode .sd-mode-btn').forEach(function (b) { var on = b.getAttribute('data-sd-mode') === S.sdChartMode; b.classList.toggle('active', on); b.setAttribute('aria-selected', on ? 'true' : 'false'); });
+    $$('#sdLegend .sd-lg').forEach(function (b) { var on = !!S.sdShowMA; b.classList.toggle('active', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); });
+    var leg = $('#sdLegend'); if (leg) leg.setAttribute('aria-pressed', S.sdShowMA ? 'true' : 'false');
+    var retEl = $('#sdReturn');
+    if (retEl) {
+      var rdir = ret > 0.005 ? 'up' : (ret < -0.005 ? 'down' : 'flat');
+      retEl.className = 'sd-ret ' + rdir;
+      retEl.innerHTML = '<b>' + esc(sdPeriodLabel(S.sdPeriod)) + '</b> <span>' + (rdir === 'up' ? '▲ +' : (rdir === 'down' ? '▼ ' : '– ')) + Math.abs(ret).toFixed(2) + '%</span>';
+    }
+    var baseEl = $('#sdBase'); if (baseEl) baseEl.textContent = t('sdBase', { v: fmtStockPrice(st, base) });
+    S.sdHover = n - 1;
+    var ro = $('#sdReadout'); if (ro) ro.innerHTML = sdReadoutHtml(L, n - 1);
+    sdBindChartEvents();
+  }
+
+  function sdStatHtml(k, v, key) {
+    return '<div class="sd-stat" data-k="' + key + '"><div class="k">' + esc(k) + '</div><div class="v">' + esc(v) + '</div></div>';
+  }
+  function sdExtHrefs(st, rawId) {
+    if (st) {
+      return {
+        tv: 'https://www.tradingview.com/chart/?symbol=' + encodeURIComponent(st.tv || st.symbol || st.ticker),
+        yahoo: 'https://finance.yahoo.com/quote/' + encodeURIComponent(st.symbol || st.ticker) + '/',
+        naver: (st.cc === 'KR')
+          ? 'https://m.stock.naver.com/domestic/stock/' + encodeURIComponent(st.ticker) + '/total'
+          : 'https://m.stock.naver.com/search?query=' + encodeURIComponent(st.ticker)
+      };
+    }
+    var q = String(rawId || '').toUpperCase();
+    return {
+      tv: 'https://www.tradingview.com/chart/?symbol=' + encodeURIComponent(q),
+      yahoo: 'https://finance.yahoo.com/lookup/?s=' + encodeURIComponent(q),
+      naver: 'https://m.stock.naver.com/search?query=' + encodeURIComponent(q)
+    };
+  }
+  function sdLinksInner(st, rawId) {
+    var h = sdExtHrefs(st, rawId);
+    var links = [
+      { id: 'tv', href: h.tv, label: t('sdLinkTV'), ico: '📊' },
+      { id: 'yahoo', href: h.yahoo, label: t('linkYahoo'), ico: '🌐' },
+      { id: 'naver', href: h.naver, label: t('linkNaver'), ico: '📱' }
+    ];
+    return links.map(function (l) {
+      return '<a class="ext-link sd-link" id="sdLink_' + l.id + '" href="' + esc(l.href) + '" target="_blank" rel="noopener noreferrer"><span aria-hidden="true">' + l.ico + '</span> ' + esc(l.label) + ' <span class="ext-arrow" aria-hidden="true">↗</span></a>';
+    }).join('');
+  }
+  function sdLinksHtml(st, rawId) {
+    return '<div class="sd-links" id="sdLinks">' + sdLinksInner(st, rawId) + '</div>';
+  }
+
+  function renderStockDetailUnknown(id) {
+    var titleEl = $('#sdTitleName'), badgeEl = $('#sdBadge'), body = $('#sdBody');
+    if (titleEl) titleEl.textContent = id;
+    if (badgeEl) { badgeEl.textContent = t('refTag'); badgeEl.className = 'pill muted'; }
+    if (!body) return;
+    body.innerHTML =
+      '<p class="stk-nomatch sd-unknown-msg">' + esc(t('stockNoMatch')) + '</p>' +
+      '<div class="stock-ext sd-ext">' +
+        '<div class="stock-ext-title">' + esc(t('stockLiveLinks')) + '</div>' +
+        sdLinksHtml(null, id) +
+      '</div>';
+  }
+
+  function renderStockDetail(id) {
+    id = String(id || '').trim().toUpperCase();
+    S.sdDetailId = id;
+    var body = $('#sdBody'); if (!body) return;
+    var titleEl = $('#sdTitleName'), badgeEl = $('#sdBadge');
+    if (!S.stocks && !S.stocksErr) {
+      if (titleEl) titleEl.textContent = id;
+      if (badgeEl) { badgeEl.textContent = t('refTag'); badgeEl.className = 'pill muted'; }
+      body.innerHTML = '<div class="skeleton">' + esc(t('loading')) + '</div>';
+      return;
+    }
+    var st = findStockLoose(id);
+    if (!st) { renderStockDetailUnknown(id); return; }
+    var nmv = stockName(st);
+    if (titleEl) titleEl.textContent = nmv;
+    var q = quoteFor(st);
+    if (badgeEl) { badgeEl.textContent = q.live ? t('liveBadge') : t('refTag'); badgeEl.className = q.live ? 'pill' : 'pill muted'; }
+    var hist = S.stockHist[st.id] || null;
+    var herr = !!S.stockHistErr[st.id];
+    var inWatch = S.watch.indexOf(st.id) >= 0;
+    var dir = q.pct > 0.0001 ? 1 : (q.pct < -0.0001 ? -1 : 0);
+    var cls = dir > 0 ? 'up' : (dir < 0 ? 'down' : 'flat');
+    var arrow = dir > 0 ? '▲' : (dir < 0 ? '▼' : '–');
+    var sign = dir > 0 ? '+' : '';
+    var watchBtn = inWatch
+      ? '<button class="stk-act del sd-watch" id="sdWatch" type="button" data-stock-act="remove" data-id="' + esc(st.id) + '">' + esc(t('stockRemove')) + '</button>'
+      : '<button class="stk-act add sd-watch" id="sdWatch" type="button" data-stock-act="add" data-id="' + esc(st.id) + '">' + esc(t('stockAdd')) + '</button>';
+    var html = '';
+    html += '<div class="sd-head">' +
+      '<div class="sd-id"><div class="sd-tick-row"><span class="sd-ticker" id="sdTicker">' + esc(st.ticker) + '</span><span class="sd-dot" aria-hidden="true">·</span><span class="sd-exch" id="sdExch">' + esc(st.exch) + '</span>' +
+        (q.time ? '<span class="sd-time" id="sdTime">' + esc(q.time) + '</span>' : '') + '</div></div>' +
+      watchBtn +
+    '</div>';
+    html += '<div class="sd-quote">' +
+      '<span class="sd-price" id="sdPrice">' + esc(fmtStockPrice(st, q.price)) + '</span>' +
+      '<span class="chg sd-chg ' + cls + '" id="sdChg">' + arrow + ' ' + sign + Math.abs(q.pct).toFixed(2) + '%</span>' +
+      '<span class="sd-chg-abs ' + cls + '" id="sdChgAbs">' + esc(sdSignedPrice(st, q.price - q.prev)) + '</span>' +
+      '<span class="sd-prev" id="sdPrev">' + esc(t('prevClose')) + ' ' + esc(fmtStockPrice(st, q.prev)) + '</span>' +
+    '</div>';
+    html += '<div class="seg sd-period" id="sdPeriod" role="tablist" aria-label="' + esc(t('sdPeriodLabel')) + '">' +
+      SD_PERIODS.map(function (p) {
+        var on = p === S.sdPeriod;
+        return '<button class="seg-btn sd-p-btn' + (on ? ' active' : '') + '" type="button" role="tab" aria-selected="' + (on ? 'true' : 'false') + '" data-sd-period="' + p + '">' + esc(sdPeriodLabel(p)) + '</button>';
+      }).join('') + '</div>';
+    if (hist) {
+      var maOn = !!S.sdShowMA;
+      html += '<div class="sd-tools">' +
+        '<div class="sd-legend" id="sdLegend" role="group" aria-label="' + esc(t('sdMAToggle')) + '" aria-pressed="' + (maOn ? 'true' : 'false') + '">' +
+          SD_MA_DEFS.map(function (d) {
+            return '<button class="sd-lg ' + d.cls + (maOn ? ' active' : '') + '" type="button" data-sd-ma="toggle" aria-pressed="' + (maOn ? 'true' : 'false') + '" title="' + esc(t('sdMAToggle')) + '">' + esc(d.label) + '</button>';
+          }).join('') +
+        '</div>' +
+        '<div class="seg sd-mode" id="sdMode" role="tablist" aria-label="' + esc(t('sdChartType')) + '">' +
+          '<button class="seg-btn sd-mode-btn' + (S.sdChartMode === 'candle' ? ' active' : '') + '" type="button" role="tab" aria-selected="' + (S.sdChartMode === 'candle' ? 'true' : 'false') + '" data-sd-mode="candle">' + esc(t('sdCandle')) + '</button>' +
+          '<button class="seg-btn sd-mode-btn' + (S.sdChartMode === 'line' ? ' active' : '') + '" type="button" role="tab" aria-selected="' + (S.sdChartMode === 'line' ? 'true' : 'false') + '" data-sd-mode="line">' + esc(t('sdLine')) + '</button>' +
+        '</div>' +
+      '</div>';
+      html += '<div class="sd-chart-card">' +
+        '<div class="sd-readout" id="sdReadout" aria-live="off"></div>' +
+        '<div class="sd-ret-row"><span class="sd-ret" id="sdReturn"></span><span class="sd-base" id="sdBase"></span></div>' +
+        '<div class="sd-chart-wrap" id="sdChartWrap"></div>' +
+      '</div>';
+      html += '<div class="sd-stats" id="sdStats">' +
+        sdStatHtml(t('sdOpen'), fmtStockPrice(st, hist.open), 'sdOpen') +
+        sdStatHtml(t('sdHigh'), fmtStockPrice(st, hist.high), 'sdHigh') +
+        sdStatHtml(t('sdLow'), fmtStockPrice(st, hist.low), 'sdLow') +
+        sdStatHtml(t('sdVol'), sdFmtVol(hist.volume), 'sdVol') +
+        sdStatHtml(t('sdW52H'), fmtStockPrice(st, hist.high52), 'sdW52H') +
+        sdStatHtml(t('sdW52L'), fmtStockPrice(st, hist.low52), 'sdW52L') +
+      '</div>';
+      html += '<p class="sd-src" id="sdSrc">' + esc(t('sdSrcNote', { date: hist.asOf })) + '</p>';
+    } else if (herr) {
+      html += '<div class="error-box sd-hist-err" id="sdHistErr">' + esc(t('sdHistFail')) + '<br><button class="btn small" type="button" data-action="sd-retry">' + esc(t('retry')) + '</button></div>';
+    } else {
+      html += '<div class="sd-chart-card"><div class="skeleton" id="sdHistLoading">' + esc(t('sdHistLoading')) + '</div></div>';
+    }
+    html += sdLinksHtml(st, null);
+    html += '<p class="sd-msg" id="sdMsg" role="status">' + esc(S.watchMsg || '') + '</p>';
+    body.innerHTML = html;
+    if (hist) sdUpdateChart();
+  }
+
+  // ───────────────────────── v8: 메인 3번째 카드 [지수 | 내 종목] 모드 ─────────────────────────
+  function setHomeMode(mode) {
+    mode = mode === 'watch' ? 'watch' : 'indices';
+    if (S.homeMode === mode) return;
+    S.homeMode = mode;
+    LS.set(HOME_MODE_KEY, mode);
+    renderOvIndices();
   }
 
   // ───────────────────────── overview cards (한눈에) ─────────────────────────
@@ -1497,14 +2076,59 @@
     fitOvCards();
   }
 
+  // v8: 카드 하단(풋) 오른쪽의 작은 2단 토글 [지수 | 내 종목]
+  function homeModeToggleHtml() {
+    var watchOn = S.homeMode === 'watch';
+    return '<span class="ov-mode" id="ovMode" role="tablist" aria-label="' + esc(t('ovModeLabel')) + '">' +
+      '<span class="ov-mode-btn' + (watchOn ? '' : ' active') + '" role="tab" tabindex="0" aria-selected="' + (watchOn ? 'false' : 'true') + '" data-home-mode="indices">' + esc(t('ovModeIndices')) + '</span>' +
+      '<span class="ov-mode-btn' + (watchOn ? ' active' : '') + '" role="tab" tabindex="0" aria-selected="' + (watchOn ? 'true' : 'false') + '" data-home-mode="watch">' + esc(t('ovModeWatch')) + '</span>' +
+    '</span>';
+  }
+
   function renderOvIndices() {
     var el = $('#ovIndices'); if (!el) return;
     var btn = document.getElementById(CARD_OPEN_IDS.indices);
+    // v8: '내 종목' 모드 — 관심종목(localStorage) 최대 4개를 기존 2×2 칸에 그대로 표시, 칸 탭 → #stock/<id>
+    if (S.homeMode === 'watch') {
+      var wl = S.watch.map(function (id) { return findStock(id); }).filter(function (st) { return !!st; }).slice(0, 4);
+      var headW = ovHead('★', t('ovWatchLabel'), 'gold');
+      var body;
+      if (!wl.length) {
+        var guide = t(S.stocksErr ? 'stockLoadFail' : 'ovWatchEmpty');
+        body = '<span class="ov-body"><span class="ovc-ws-empty"><span class="ovc-ws-guide">' + esc(guide) + '</span>' +
+          '<span class="ovc-ws-pick" role="link" tabindex="0" data-open="indices">' + esc(t('ovWatchPick')) + ' <span aria-hidden="true">›</span></span></span></span>';
+      } else {
+        var cellsW = wl.map(function (st) {
+          var q = quoteFor(st);
+          var pct = q.pct, dir = pct > 0.0001 ? 1 : (pct < -0.0001 ? -1 : 0);
+          var cls = dir > 0 ? 'up' : (dir < 0 ? 'down' : 'flat');
+          var arrow = dir > 0 ? '▲' : (dir < 0 ? '▼' : '–');
+          var sign = dir > 0 ? '+' : '';
+          var pctTxt = arrow + ' ' + sign + Math.abs(pct).toFixed(2) + '%';
+          var priceTxt = fmtStockPrice(st, q.price);
+          var nmv = stockName(st);
+          return '<span class="ovc-idx ovc-ws" role="button" tabindex="0" data-home-stock="' + esc(st.id) + '" title="' + esc(nmv) + '" aria-label="' + esc(nmv + ' ' + priceTxt + ' ' + pctTxt + ' — ' + t('detailSee')) + '">' +
+            '<span class="ovc-idx-name"><span class="cc">' + esc(st.cc || '') + '</span><span class="nm">' + esc(nmv) + '</span></span>' +
+            '<span class="chg ' + cls + '">' + pctTxt + '</span>' +
+            '<span class="ovc-idx-val">' + esc(priceTxt) + '</span>' +
+          '</span>';
+        }).join('');
+        body = '<span class="ov-body"><span class="ovc-idx-grid ovc-ws-grid">' + cellsW + '</span></span>';
+      }
+      var liveN = wl.filter(function (st) { return quoteFor(st).live; }).length;
+      var pillW = !wl.length ? '' : (liveN === wl.length ? '<span class="pill">' + esc(t('liveBadge')) + '</span>' : '<span class="pill muted">' + esc(t('delayedBadge')) + '</span>');
+      el.innerHTML = headW + body +
+        '<span class="ovc-foot">' + pillW + '<span class="ovc-foot-r">' + homeModeToggleHtml() + '</span></span>';
+      if (btn) btn.setAttribute('aria-label', t('ovWatchOpenAria'));
+      fitOvCards();
+      return;
+    }
     var head = ovHead('📈', t('ovIndicesLabel'));
     var items = mergedIndices();
     if (!items.length) {
       var msg = S.snapshotErr ? t('indicesFailShort') : t('loading');
-      el.innerHTML = head + '<span class="ovc-empty">' + esc(msg) + '</span>';
+      el.innerHTML = head + '<span class="ovc-empty">' + esc(msg) + '</span>' +
+        '<span class="ovc-foot"><span class="ovc-foot-r">' + homeModeToggleHtml() + '</span></span>';
       if (btn) btn.setAttribute('aria-label', t('ovIndicesLabel') + ' — ' + t('detailSee'));
       fitOvCards();
       return;
@@ -1532,7 +2156,7 @@
     el.innerHTML = head +
       '<span class="ov-body"><span class="ovc-idx-grid">' + cells + '</span>' +
       '<span class="ovc-foot"><span class="' + st.cls + '">' + esc(st.text) + '</span>' +
-        '<span class="ovc-seeall">' + esc(t('seeAll', { n: items.length })) + ' <span aria-hidden="true">›</span></span></span></span>';
+        '<span class="ovc-foot-r"><span class="ovc-seeall">' + esc(t('seeAll', { n: items.length })) + ' <span aria-hidden="true">›</span></span>' + homeModeToggleHtml() + '</span></span></span>';
     if (btn) btn.setAttribute('aria-label', t('ovIndicesLabel') + ' — ' + t('seeAll', { n: items.length }));
     fitOvCards();
   }
@@ -1555,6 +2179,7 @@
     renderIndices();
     renderStockResults(); renderWatch();
     renderStockBar(); renderAllStocks();
+    if (S.route === 'stock') renderStockDetail(S.stockId);
     measureChrome();
     closeLangMenu();
     requestAnimationFrame(centerActiveChip);
@@ -1572,13 +2197,37 @@
         return;
       }
 
-      // v7: 시장 필터 칩 · 상단 티커 칩(→ 전체 목록 카드로 스크롤) · 전체 목록 행(→ 상단 바 칩으로 이동)
+      // v8: 메인 3번째 카드 [지수 | 내 종목] 토글 · 내 종목 칸(→ 종목 상세) · 종목 상세 컨트롤(기간·캔들/선·MA·뒤로)
+      var homeModeBtn = e.target.closest('[data-home-mode]');
+      if (homeModeBtn) { setHomeMode(homeModeBtn.getAttribute('data-home-mode')); return; }
+      var homeStock = e.target.closest('[data-home-stock]');
+      if (homeStock) { goStock(homeStock.getAttribute('data-home-stock')); return; }
+      var sdPeriodBtn = e.target.closest('[data-sd-period]');
+      if (sdPeriodBtn) {
+        var per = sdPeriodBtn.getAttribute('data-sd-period');
+        if (SD_PERIODS.indexOf(per) >= 0 && per !== S.sdPeriod) { S.sdPeriod = per; sdUpdateChart(); }
+        return;
+      }
+      var sdModeBtn = e.target.closest('[data-sd-mode]');
+      if (sdModeBtn) {
+        var md = sdModeBtn.getAttribute('data-sd-mode');
+        if ((md === 'candle' || md === 'line') && md !== S.sdChartMode) { S.sdChartMode = md; sdUpdateChart(); }
+        return;
+      }
+      var sdMABtn = e.target.closest('[data-sd-ma]');
+      if (sdMABtn) { S.sdShowMA = !S.sdShowMA; sdUpdateChart(); return; }
+      var sdBackBtn = e.target.closest('[data-action="stock-back"]');
+      if (sdBackBtn) { stockBack(); return; }
+
+      // v7/v8: 시장 필터 칩 · 티커 칩 탭(→ 종목 상세) · 전체 목록 행(→ 종목 상세) · 검색/관심종목 행(→ 종목 상세)
       var filterBtn = e.target.closest('[data-stk-filter]');
       if (filterBtn) { setStockFilter(filterBtn.getAttribute('data-stk-filter')); return; }
       var tickChip = e.target.closest('.tick-chip');
-      if (tickChip) { focusStockCard(tickChip.getAttribute('data-tick-id')); return; }
+      if (tickChip) { goStock(tickChip.getAttribute('data-tick-id')); return; }
       var allRow = e.target.closest('#allStocksList .stk-row');
-      if (allRow && !e.target.closest('a')) { scrollTickChipIntoView(allRow.getAttribute('data-id')); return; }
+      if (allRow) { if (e.target.closest('a')) return; goStock(allRow.getAttribute('data-id')); return; }
+      var stkRow = e.target.closest('#stockResults .stk-row, #watchList .stk-row');
+      if (stkRow) { goStock(stkRow.getAttribute('data-id')); return; }
 
       var tabBtn = e.target.closest('.tab-btn');
       if (tabBtn) { go(tabBtn.getAttribute('data-tab')); return; }
@@ -1632,6 +2281,12 @@
 
       var act = e.target.closest('[data-action]');
       if (act && act.getAttribute('data-action') === 'retry-weather') { S.weather = null; S.weatherErr = false; loadWeather(); return; }
+      if (act && act.getAttribute('data-action') === 'sd-retry') {
+        delete S.stockHistErr[S.stockId];
+        renderStockDetail(S.stockId);
+        loadStockHistory(S.stockId);
+        return;
+      }
 
       var chip = e.target.closest('.chip');
       if (chip) {
@@ -1654,7 +2309,16 @@
     });
 
     document.addEventListener('keydown', function (e) {
-      if (e.key !== 'Escape' || e.defaultPrevented) return;
+      if (e.defaultPrevented) return;
+      if (e.key === 'Enter' || e.key === ' ') {
+        var kt = e.target;
+        var khm = kt && kt.closest ? kt.closest('[data-home-mode]') : null;
+        if (khm) { e.preventDefault(); setHomeMode(khm.getAttribute('data-home-mode')); return; }
+        var khs = kt && kt.closest ? kt.closest('[data-home-stock]') : null;
+        if (khs) { e.preventDefault(); goStock(khs.getAttribute('data-home-stock')); return; }
+        return;
+      }
+      if (e.key !== 'Escape') return;
       var m = $('#langMenu');
       if (m && !m.hidden) { closeLangMenu(); return; }
       if (S.route !== 'overview') go('overview');
@@ -1681,8 +2345,8 @@
       if (ss) { ss.value = ''; S.stockQuery = ''; renderStockResults(); ss.focus(); }
     });
 
-    window.addEventListener('popstate', function () { applyRoute(cleanRoute(location.hash), false); });
-    window.addEventListener('hashchange', function () { applyRoute(cleanRoute(location.hash), false); });
+    window.addEventListener('popstate', function () { var pp = parseHash(location.hash); applyRoute(pp.route, false, pp.id); });
+    window.addEventListener('hashchange', function () { var pp = parseHash(location.hash); applyRoute(pp.route, false, pp.id); });
 
     $('#citySelect').addEventListener('change', function (e) {
       var v = e.target.value;
@@ -1722,6 +2386,8 @@
       S.stockLive = {}; S.stockLiveDone = {}; S.stockLiveMsg = ''; S.stockLiveErr = false;
       fetchLive();
       if (!S.watch.length) { renderStockResults(); renderWatch(); }
+      if (S.route === 'stock') renderStockDetail(S.stockId);
+      if (S.homeMode === 'watch') renderOvIndices();
     });
     $('#liveClear').addEventListener('click', function () {
       S.liveCfg = { provider: $('#liveProvider').value, key: '' };
@@ -1732,6 +2398,7 @@
       renderIndices();
       renderStockResults(); renderWatch();
       renderStockBar(); renderAllStocks();
+      if (S.route === 'stock') renderStockDetail(S.stockId);
     });
 
     // v3: ▲ / ▼ 카드 이동 버튼 — 직접 리스너에서 stopPropagation 해서 카드 열기 클릭과 절대 섞이지 않게 한다
@@ -1746,7 +2413,7 @@
     var resizeT = 0;
     window.addEventListener('resize', function () {
       clearTimeout(resizeT);
-      resizeT = setTimeout(function () { fitOvCards(); measureChrome(); }, 80);
+      resizeT = setTimeout(function () { fitOvCards(); measureChrome(); if (S.route === 'stock') sdUpdateChart(); }, 80);
     });
   }
 
@@ -1780,14 +2447,15 @@
       } catch (e) {}
     }
 
-    var startRoute = initialRoute();
+    var start = initialRoute();
+    var canonHash = hashForRoute(start.route, start.id);
     // Normalize legacy ./?tab=weather links (old shortcuts) to ./#weather
     var hasTabParam = false;
     try { hasTabParam = new URLSearchParams(location.search).has('tab'); } catch (e) {}
-    if (hasTabParam || (location.hash && location.hash !== hashFor(startRoute))) {
-      try { history.replaceState({ route: startRoute }, '', location.pathname + hashFor(startRoute)); } catch (e) {}
+    if (hasTabParam || (location.hash && location.hash !== canonHash)) {
+      try { history.replaceState({ route: start.route, id: start.id }, '', location.pathname + canonHash); } catch (e) {}
     }
-    applyRoute(startRoute, true);
+    applyRoute(start.route, true, start.id);
 
     await loadWeather();
     await loadSnapshot();

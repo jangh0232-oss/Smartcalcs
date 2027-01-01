@@ -1,5 +1,6 @@
-/* 오늘한눈 / DaySnap — service worker (offline app shell) · v7 */
-var CACHE = 'morning-pulse-v7';
+/* 오늘한눈 / DaySnap — service worker (offline app shell) · v8
+ * v8: data/history/{id}.json 일봉 히스토리는 SHELL에 넣지 않고(설치 용량 0) 아래 /data/ 런타임 캐시(네트워크 우선)로 받는다. */
+var CACHE = 'morning-pulse-v8';
 var SHELL = [
   './', './index.html', './privacy.html', './manifest.json',
   './css/style.css', './js/fortune.js', './js/fortune5.js', './js/i18n.js', './js/app.js',

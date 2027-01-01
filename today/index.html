@@ -241,6 +241,18 @@
           </div>
         </details>
       </section>
+
+      <!-- 4) v8: 종목 상세 — 일봉 캔들/선 차트 · 이동평균(MA5/20/60) · 거래량 · 크로스헤어 (해시 #stock/<id>) -->
+      <section class="view detail" id="view-stock" data-view="stock" aria-labelledby="h-stock">
+        <div class="detail-top">
+          <button class="back-btn" type="button" data-action="stock-back" id="sdBack" data-i18n-aria="sdBackAria">
+            <span class="back-arrow" aria-hidden="true">‹</span><span data-i18n="tabIndices">지수</span>
+          </button>
+          <h2 id="h-stock"><span class="p-ico" aria-hidden="true">📈</span><span id="sdTitleName">—</span></h2>
+          <span class="pill muted" id="sdBadge">참고</span>
+        </div>
+        <div class="sd-body" id="sdBody"></div>
+      </section>
     </main>
 
     <footer class="footer">
