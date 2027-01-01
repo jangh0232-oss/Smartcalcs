@@ -2236,7 +2236,7 @@
   var NEWS_REMOTE = 'https://jangh0232-oss.github.io/Smartcalcs/today/data/news.json';
   var NEWS_CACHE_KEY = 'mp_news_cache';
   var NEWS_SECTIONS = ['nation', 'business', 'world', 'tech', 'sports', 'ent'];
-  var NEWS_STALE_MS = 6 * 60 * 60 * 1000;   // 6시간 넘게 갱신이 없으면 '오래된 뉴스'로 솔직 표기
+  var NEWS_STALE_MS = 8 * 60 * 60 * 1000;   // 8시간 넘게 갱신이 없으면 '오래된 뉴스'로 솔직 표기 (스케줄러는 5~6시간마다 갱신)
   var NEWS_REFRESH_MS = 30 * 60 * 1000;     // 화면을 보는 동안 30분마다 다시 받아 본다
   var NEWS_CAT_KEYS = { all: 'newsCatAll', top: 'newsCatTop', nation: 'newsCatNation', business: 'newsCatBusiness', world: 'newsCatWorld', tech: 'newsCatTech', sports: 'newsCatSports', ent: 'newsCatEnt' };
 
@@ -2387,8 +2387,9 @@
       fitOvCards();
       return;
     }
+    // 미리보기 = 상세 '전체' 목록과 같은 순서(최신순 병합)의 첫 두 줄 → 카드를 누르면 그 헤드라인이 목록 맨 위에 그대로 있다.
     var all = newsAllItems(d);
-    var tops = (d.bySec.top && d.bySec.top.length) ? d.bySec.top : all;
+    var tops = all.length ? all : ((d.bySec.top && d.bySec.top.length) ? d.bySec.top : []);
     var lines = tops.slice(0, 2).map(function (it) {
       return '<span class="ovc-news-item"><span class="ovc-news-dot" aria-hidden="true"></span><span class="ovc-news-t">' + esc(it.t) + '</span></span>';
     }).join('');
