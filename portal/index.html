@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>오늘한눈 포털 — 뉴스·날씨·운세·세계지수·검색·쇼핑</title>
+  <meta name="description" content="오늘한눈 포털 시범판 — 오늘의 뉴스 헤드라인(원문 링크), 오늘 날씨, 오늘의 나의 운세, 세계 지수(지역별 대표 지수), 검색(Google·네이버·Yahoo! JAPAN 등), 쇼핑(쿠팡·Amazon·타오바오 등 지역별 쇼핑몰로 바로 연결). 9개 언어(ko·en·es·ja·zh·fr·de·ru·hi), 기기 언어·지역 자동 선택, 모두 무료.">
+  <meta name="theme-color" content="#0b1c26">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="오늘한눈">
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" type="image/png" href="icons/favicon.png">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="css/portal.css">
+</head>
+<body>
+  <div class="app" id="app">
+    <header class="topbar">
+      <div class="brand">
+        <div class="logo" aria-hidden="true">
+          <svg viewBox="0 0 48 48" width="30" height="30">
+            <defs>
+              <linearGradient id="plgBg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#12384e"/><stop offset="1" stop-color="#0a1e2c"/></linearGradient>
+              <linearGradient id="plgLine" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#34D399"/><stop offset="1" stop-color="#FBBF24"/></linearGradient>
+            </defs>
+            <rect x="1" y="1" width="46" height="46" rx="13" fill="url(#plgBg)" stroke="rgba(251,191,36,.55)" stroke-width="1.6"/>
+            <circle cx="16" cy="17" r="6.5" fill="#FBBF24"/>
+            <circle cx="26" cy="31" r="5" fill="none" stroke="#34D399" stroke-width="2.2" opacity=".9"/>
+            <path d="M8 38 L18 30 L25 34 L39 18" fill="none" stroke="url(#plgLine)" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="39" cy="18" r="2.6" fill="#FB7185"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <div class="brand-row">
+            <h1 id="appName">오늘한눈</h1>
+            <span class="pbadge" id="portalBadge" data-i18n="pTag">포털 시범판</span>
+          </div>
+          <p class="tagline" id="tagline" data-i18n="pTagline">뉴스·날씨·운세·지수·검색·쇼핑</p>
+        </div>
+      </div>
+      <div class="top-right">
+        <div class="menu-wrap">
+          <button class="pill-btn region-btn" id="regionBtn" type="button" aria-haspopup="listbox" aria-expanded="false" data-i18n-aria="pRegion"><span id="regionBtnTx">🌐 자동</span><span class="caret" aria-hidden="true">▾</span></button>
+          <div class="menu region-menu" id="regionMenu" role="listbox" aria-label="지역" data-i18n-aria="pRegion" hidden></div>
+        </div>
+        <div class="menu-wrap">
+          <button class="pill-btn lang-btn" id="langBtn" type="button" aria-haspopup="listbox" aria-expanded="false" aria-label="Language">KO <span class="caret" aria-hidden="true">▾</span></button>
+          <div class="menu lang-menu" id="langMenu" role="listbox" aria-label="Language" hidden></div>
+        </div>
+      </div>
+    </header>
+
+    <main id="main">
+      <section class="cards" id="cards" aria-label="오늘한눈 포털">
+
+        <!-- ① 오늘의 뉴스 — 헤드라인 제목 + 원문 링크만 -->
+        <article class="card c-news" id="cardNews">
+          <div class="card-head">
+            <span class="ch-ico" aria-hidden="true">📰</span>
+            <h2 class="ch-title" data-i18n="ovNewsLabel">오늘의 뉴스</h2>
+            <span class="ch-pill" id="newsPill"></span>
+            <a class="ch-more" href="../today/#news"><span data-i18n="newsSeeAll">더 보기</span> <span aria-hidden="true">›</span></a>
+          </div>
+          <ul class="news-list" id="newsList"><li class="news-empty" data-i18n="loading">불러오는 중…</li></ul>
+        </article>
+
+        <!-- ② 오늘 날씨 -->
+        <article class="card c-weather" id="cardWeather">
+          <div class="card-head">
+            <span class="ch-ico" aria-hidden="true">☀</span>
+            <h2 class="ch-title" data-i18n="ovWeatherLabel">오늘 날씨</h2>
+            <span class="ch-pill" id="wxPill"></span>
+            <button class="geo-btn" id="geoBtn" type="button" data-i18n-aria="pGeo" data-i18n-title="pGeo">◎</button>
+            <a class="ch-more" href="../today/#weather"><span data-i18n="newsSeeAll">더 보기</span> <span aria-hidden="true">›</span></a>
+          </div>
+          <div class="wx-body" id="wxBody"><span class="wx-empty" data-i18n="loading">불러오는 중…</span></div>
+        </article>
+
+        <!-- ③ 오늘의 운세 -->
+        <article class="card c-fortune" id="cardFortune">
+          <div class="card-head">
+            <span class="ch-ico gold" aria-hidden="true">✦</span>
+            <h2 class="ch-title" data-i18n="fortuneTitle">오늘의 나의 운세</h2>
+            <span class="ch-pill" id="fxPill"></span>
+            <a class="ch-more" href="../today/#fortune"><span data-i18n="newsSeeAll">더 보기</span> <span aria-hidden="true">›</span></a>
+          </div>
+          <div class="fx-body" id="fxBody"><span class="fx-empty" data-i18n="loading">불러오는 중…</span></div>
+        </article>
+
+        <!-- ④ 세계 지수 — 지역별 대표 지수 4개 -->
+        <article class="card c-indices" id="cardIndices">
+          <div class="card-head">
+            <span class="ch-ico" aria-hidden="true">📈</span>
+            <h2 class="ch-title" data-i18n="ovIndicesLabel">세계 지수</h2>
+            <span class="ch-pill muted" data-i18n="delayedBadge">지연 참고용</span>
+            <a class="ch-more" href="../today/#indices"><span data-i18n="newsSeeAll">더 보기</span> <span aria-hidden="true">›</span></a>
+          </div>
+          <div class="idx-grid" id="idxGrid"><span class="idx-empty" data-i18n="loading">불러오는 중…</span></div>
+        </article>
+
+        <!-- ⑤ 검색 — 검색어를 지역별 검색 페이지로 넘긴다 (결과는 앱에 싣지 않음) -->
+        <article class="card c-search" id="cardSearch">
+          <div class="card-head">
+            <span class="ch-ico" aria-hidden="true">🔎</span>
+            <h2 class="ch-title" data-i18n="pSearch">검색</h2>
+            <span class="ch-hint" id="searchHint"></span>
+          </div>
+          <form class="go-row" id="searchForm" role="search" autocomplete="off">
+            <input class="go-input" id="searchInput" type="search" enterkeyhint="search" autocomplete="off" autocapitalize="off" spellcheck="false" data-i18n-ph="pSearchPh" data-i18n-aria="pSearchAria" placeholder="검색어를 입력하세요" aria-label="검색어">
+            <button class="go-btn" id="searchGoBtn" type="submit" data-i18n-aria="pSearchBtn" aria-label="검색하기"><span aria-hidden="true">→</span></button>
+          </form>
+          <div class="dst-row" id="engineRow"></div>
+        </article>
+
+        <!-- ⑥ 쇼핑 — 지역별 대표 쇼핑몰로 검색어를 넘긴다 -->
+        <article class="card c-shop" id="cardShop">
+          <div class="card-head">
+            <span class="ch-ico" aria-hidden="true">🛒</span>
+            <h2 class="ch-title" data-i18n="pShop">쇼핑</h2>
+            <span class="ch-hint" id="shopHint"></span>
+          </div>
+          <form class="go-row" id="shopForm" role="search" autocomplete="off">
+            <input class="go-input" id="shopInput" type="search" enterkeyhint="search" autocomplete="off" autocapitalize="off" spellcheck="false" data-i18n-ph="pShopPh" data-i18n-aria="pShopAria" placeholder="찾는 상품을 입력하세요" aria-label="상품 검색어">
+            <button class="go-btn" id="shopGoBtn" type="submit" data-i18n-aria="pSearchBtn" aria-label="검색하기"><span aria-hidden="true">→</span></button>
+          </form>
+          <div class="dst-row">
+            <button class="dst dst-main" id="shopMainBtn" type="button"><span id="shopMainTx">🛒 쿠팡에서 찾기</span> <span aria-hidden="true">→</span></button>
+            <button class="dst dst-alt" id="shopAltBtn" type="button"><span id="shopAltTx">Google 쇼핑</span></button>
+          </div>
+          <div class="kw-row" id="kwRow"></div>
+        </article>
+
+      </section>
+    </main>
+
+    <footer class="footer">
+      <p data-i18n="footerDisclaimer">투자 자문 아님 · 시세는 지연 참고용 · 운세는 재미로만 봐 주세요.</p>
+      <p class="foot-links"><span data-i18n="pAffiliate">쇼핑 링크는 제휴 프로그램을 통해 수수료를 받을 수 있어요.</span> · <a href="../today/privacy.html" data-i18n="privacy">개인정보처리방침</a></p>
+    </footer>
+  </div>
+
+  <script src="js/fortune.js"></script>
+  <script src="js/fortune5.js"></script>
+  <script src="js/i18n.js"></script>
+  <script src="js/portal-i18n.js"></script>
+  <script src="js/portal.js"></script>
+  <script src="../feedback.js?v=1" defer data-game="today" data-mount=".app"></script>
+</body>
+</html>

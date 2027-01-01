@@ -1,0 +1,55 @@
+/* 오늘한눈 포털 시범판 (portal/) — service worker (0원 정적 호스팅·오프라인 셸) · v1
+ * 뉴스·지수 JSON 은 ../today/data/ 의 공용 데이터를 그대로 읽는다(네트워크 우선 → 실패 시 캐시). */
+var CACHE = 'today-portal-v1';
+var SHELL = [
+  './', './index.html', './manifest.json',
+  './css/portal.css',
+  './js/fortune.js', './js/fortune5.js', './js/i18n.js', './js/portal-i18n.js', './js/portal.js',
+  './data/indices-extra.json',
+  './icons/icon-192.png', './icons/icon-512.png', './icons/favicon.png', './icons/apple-touch-icon.png'
+];
+
+self.addEventListener('install', function (e) {
+  e.waitUntil(caches.open(CACHE).then(function (c) {
+    return c.addAll(SHELL.map(function (u) { return new Request(u, { cache: 'reload' }); }));
+  }).then(function () { return self.skipWaiting(); }));
+});
+
+self.addEventListener('activate', function (e) {
+  e.waitUntil(caches.keys().then(function (keys) {
+    return Promise.all(keys.filter(function (k) { return k !== CACHE; }).map(function (k) { return caches.delete(k); }));
+  }).then(function () { return self.clients.claim(); }));
+});
+
+self.addEventListener('fetch', function (e) {
+  var req = e.request;
+  if (req.method !== 'GET') return;
+  var url = new URL(req.url);
+
+  // 날씨 API(Open-Meteo): 네트워크 직행
+  if (url.hostname === 'api.open-meteo.com') {
+    e.respondWith(fetch(req).catch(function () { return new Response('{}', { status: 503, headers: { 'Content-Type': 'application/json' } }); }));
+    return;
+  }
+  if (url.origin !== self.location.origin) return; // 다른 출처(검색·쇼핑 링크 등)는 관여하지 않음
+
+  // 데이터(뉴스·지수 JSON — portal/data/ 와 today/data/ 둘 다): 네트워크 우선 → 캐시
+  if (url.pathname.indexOf('/data/') !== -1) {
+    e.respondWith(fetch(req).then(function (res) {
+      var copy = res.clone();
+      caches.open(CACHE).then(function (c) { c.put(req, copy); });
+      return res;
+    }).catch(function () { return caches.match(req); }));
+    return;
+  }
+
+  // 앱 셸: 캐시 우선 → 네트워크
+  e.respondWith(caches.match(req).then(function (hit) {
+    if (hit) return hit;
+    return fetch(req).then(function (res) {
+      var copy = res.clone();
+      caches.open(CACHE).then(function (c) { c.put(req, copy); });
+      return res;
+    });
+  }));
+});
