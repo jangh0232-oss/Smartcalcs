@@ -3,8 +3,8 @@
 window.MPI18N_PORTAL = {
   ko: {
     pTag: '포털 시범판',
-    pTagline: '뉴스·날씨·운세·지수·검색·쇼핑',
-    pTitle: '오늘한눈 포털 — 뉴스·날씨·운세·세계지수·검색·쇼핑 · 모두 무료',
+    pTagline: '검색·쇼핑·뉴스·날씨·운세·지수',
+    pTitle: '오늘한눈 포털 — 검색·쇼핑·뉴스·날씨·운세·세계지수 · 모두 무료',
     pRegion: '지역',
     pRegionAuto: '자동 (기기 설정)',
     pRegionAutoShort: '자동',
@@ -23,8 +23,8 @@ window.MPI18N_PORTAL = {
   },
   en: {
     pTag: 'Portal preview',
-    pTagline: 'News · Weather · Fortune · Markets · Search · Shopping',
-    pTitle: 'DaySnap Portal — News, Weather, Fortune, Markets, Search, Shopping · 100% FREE',
+    pTagline: 'Search · Shopping · News · Weather · Fortune · Markets',
+    pTitle: 'DaySnap Portal — Search, Shopping, News, Weather, Fortune, Markets · 100% FREE',
     pRegion: 'Region',
     pRegionAuto: 'Auto (device)',
     pRegionAutoShort: 'Auto',
@@ -43,8 +43,8 @@ window.MPI18N_PORTAL = {
   },
   es: {
     pTag: 'Portal beta',
-    pTagline: 'Noticias · Tiempo · Suerte · Índices · Búsqueda · Compras',
-    pTitle: 'HoyEnUno Portal — Noticias, Tiempo, Suerte, Índices, Búsqueda, Compras · TODO GRATIS',
+    pTagline: 'Búsqueda · Compras · Noticias · Tiempo · Suerte · Índices',
+    pTitle: 'HoyEnUno Portal — Búsqueda, Compras, Noticias, Tiempo, Suerte, Índices · TODO GRATIS',
     pRegion: 'Región',
     pRegionAuto: 'Automático (dispositivo)',
     pRegionAutoShort: 'Auto',
@@ -63,8 +63,8 @@ window.MPI18N_PORTAL = {
   },
   ja: {
     pTag: 'ポータル試作版',
-    pTagline: 'ニュース・天気・運勢・指数・検索・ショッピング',
-    pTitle: '今日ひとめ ポータル — ニュース・天気・運勢・株価・検索・ショッピング · すべて無料',
+    pTagline: '検索・ショッピング・ニュース・天気・運勢・指数',
+    pTitle: '今日ひとめ ポータル — 検索・ショッピング・ニュース・天気・運勢・株価 · すべて無料',
     pRegion: '地域',
     pRegionAuto: '自動（端末設定）',
     pRegionAutoShort: '自動',
@@ -83,8 +83,8 @@ window.MPI18N_PORTAL = {
   },
   zh: {
     pTag: '门户试版',
-    pTagline: '新闻·天气·运势·指数·搜索·购物',
-    pTitle: '今日一览 门户 — 新闻·天气·运势·全球指数·搜索·购物 · 全部免费',
+    pTagline: '搜索·购物·新闻·天气·运势·指数',
+    pTitle: '今日一览 门户 — 搜索·购物·新闻·天气·运势·全球指数 · 全部免费',
     pRegion: '地区',
     pRegionAuto: '自动（设备设置）',
     pRegionAutoShort: '自动',
@@ -103,8 +103,8 @@ window.MPI18N_PORTAL = {
   },
   fr: {
     pTag: 'Aperçu du portail',
-    pTagline: 'Actus · Météo · Horoscope · Indices · Recherche · Achats',
-    pTitle: 'DaySnap Portail — Actus, Météo, Horoscope, Indices, Recherche, Achats · TOUT GRATUIT',
+    pTagline: 'Recherche · Achats · Actus · Météo · Horoscope · Indices',
+    pTitle: 'DaySnap Portail — Recherche, Achats, Actus, Météo, Horoscope, Indices · TOUT GRATUIT',
     pRegion: 'Région',
     pRegionAuto: 'Auto (appareil)',
     pRegionAutoShort: 'Auto',
@@ -123,8 +123,8 @@ window.MPI18N_PORTAL = {
   },
   de: {
     pTag: 'Portal-Vorschau',
-    pTagline: 'News · Wetter · Glück · Indizes · Suche · Shopping',
-    pTitle: 'DaySnap Portal — News, Wetter, Glück, Indizes, Suche, Shopping · ALLES KOSTENLOS',
+    pTagline: 'Suche · Shopping · News · Wetter · Glück · Indizes',
+    pTitle: 'DaySnap Portal — Suche, Shopping, News, Wetter, Glück, Indizes · ALLES KOSTENLOS',
     pRegion: 'Region',
     pRegionAuto: 'Automatisch (Gerät)',
     pRegionAutoShort: 'Auto',
@@ -143,8 +143,8 @@ window.MPI18N_PORTAL = {
   },
   ru: {
     pTag: 'Пробный портал',
-    pTagline: 'Новости · Погода · Гороскоп · Индексы · Поиск · Покупки',
-    pTitle: 'DaySnap Портал — Новости, Погода, Гороскоп, Индексы, Поиск, Покупки · ВСЁ БЕСПЛАТНО',
+    pTagline: 'Поиск · Покупки · Новости · Погода · Гороскоп · Индексы',
+    pTitle: 'DaySnap Портал — Поиск, Покупки, Новости, Погода, Гороскоп, Индексы · ВСЁ БЕСПЛАТНО',
     pRegion: 'Регион',
     pRegionAuto: 'Авто (устройство)',
     pRegionAutoShort: 'Авто',
@@ -163,8 +163,8 @@ window.MPI18N_PORTAL = {
   },
   hi: {
     pTag: 'पोर्टल प्रीव्यू',
-    pTagline: 'समाचार · मौसम · भाग्य · सूचकांक · खोज · खरीदारी',
-    pTitle: 'DaySnap पोर्टल — समाचार, मौसम, भाग्य, सूचकांक, खोज, खरीदारी · सब कुछ मुफ़्त',
+    pTagline: 'खोज · खरीदारी · समाचार · मौसम · भाग्य · सूचकांक',
+    pTitle: 'DaySnap पोर्टल — खोज, खरीदारी, समाचार, मौसम, भाग्य, सूचकांक · सब कुछ मुफ़्त',
     pRegion: 'क्षेत्र',
     pRegionAuto: 'ऑटो (डिवाइस)',
     pRegionAutoShort: 'ऑटो',
