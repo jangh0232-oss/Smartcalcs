@@ -1,5 +1,7 @@
 /* 오늘한눈 / DaySnap — mobile-first dashboard
- * v2: "한눈에" overview (3 summary cards) + full-screen detail views (weather / fortune / indices) */
+ * v2: "한눈에" overview (3 summary cards) + full-screen detail views (weather / fortune / indices)
+ * v3: bigger type, equal-height 1:1:1 overview cards that fill the first screen,
+ *     per-card reorder buttons (▲ / ▼, saved in localStorage) */
 :root {
   --bg0: #07121e;
   --bg1: #0a1725;
@@ -54,7 +56,11 @@ button, select, input { font-family: inherit; }
   width: 100%;
   max-width: 520px;
   margin: 0 auto;
-  padding: 0 14px calc(var(--tabbar-h) + 26px + env(safe-area-inset-bottom, 0px));
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  padding: 0 14px calc(var(--tabbar-h) + 10px + env(safe-area-inset-bottom, 0px));
 }
 
 /* ── top bar ─────────────────────────────── */
@@ -107,22 +113,23 @@ button, select, input { font-family: inherit; }
 }
 
 /* ── views (overview + full-screen detail) ── */
-main { display: block; }
+main { display: flex; flex-direction: column; min-height: 0; }
+/* the overview view stretches so its 3 cards split the first screen evenly (1:1:1) */
+body[data-route="overview"] main { flex: 1 1 auto; }
 .view { display: none; min-width: 0; }
 .view.active { display: block; animation: fadeUp .26s ease both; }
+.view.overview.active { display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; }
 @keyframes fadeUp { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 
-/* ── overview (한눈에) ────────────────────── */
-.ov-cards { display: flex; flex-direction: column; gap: 10px; }
+/* ── overview (한눈에) — 3 equal cards filling the first screen ── */
+.ov-cards { display: flex; flex-direction: column; gap: 10px; flex: 1 1 auto; min-height: 0; }
 .ov-card {
-  position: relative; display: block; width: 100%; min-width: 0; text-align: left;
-  font: inherit; color: var(--text); cursor: pointer; overflow: hidden;
-  appearance: none; -webkit-appearance: none; -webkit-tap-highlight-color: transparent;
+  position: relative; display: flex; flex: 1 1 0; min-height: 0; min-width: 0; width: 100%;
+  color: var(--text); overflow: hidden;
   background: linear-gradient(160deg, rgba(18, 43, 66, .94), rgba(12, 29, 47, .94));
   border: 1px solid var(--line); border-radius: 20px;
-  padding: 11px 14px 12px;
   box-shadow: 0 12px 26px rgba(0, 0, 0, .28);
-  transition: transform .1s ease, border-color .15s ease, box-shadow .18s ease;
+  transition: border-color .15s ease, box-shadow .18s ease;
 }
 .ov-card::before {
   content: ""; position: absolute; left: 16px; right: 16px; top: 0; height: 2px;
@@ -132,54 +139,99 @@ main { display: block; }
 .ov-weather { background: linear-gradient(150deg, rgba(34, 197, 139, .20), rgba(15, 34, 54, .96) 60%); }
 .ov-fortune { background: linear-gradient(150deg, rgba(242, 193, 78, .15), rgba(15, 34, 54, .96) 60%); }
 .ov-indices { background: linear-gradient(150deg, rgba(77, 163, 255, .13), rgba(15, 34, 54, .96) 60%); }
-.ov-card:active { transform: scale(.985); }
-.ov-card:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
-.ov-in { display: block; }
+.ov-open {
+  display: flex; align-items: center; width: 100%; height: 100%; min-width: 0;
+  margin: 0; padding: 0; border: 0; background: transparent; color: inherit;
+  font: inherit; text-align: left; cursor: pointer; appearance: none; -webkit-appearance: none;
+  -webkit-tap-highlight-color: transparent; border-radius: 20px;
+}
+.ov-open:active .ov-in { transform: scale(.985); }
+.ov-open:focus-visible { outline: 2px solid var(--gold); outline-offset: -3px; }
+.ov-in { display: block; width: 100%; min-width: 0; padding: 7px 13px 8px; transition: transform .1s ease; }
+.ov-body { display: block; min-width: 0; }
 
-.ovc-head { display: flex; align-items: center; gap: 6px; margin-bottom: 7px; font-size: 12px; line-height: 1.2; }
-.ovc-ico { font-size: 13px; line-height: 1; }
+/* reorder buttons (▲ up / ▼ down) — top-right of each card, above the open button */
+.ovc-move { position: absolute; top: 8px; right: 8px; z-index: 2; display: flex; gap: 5px; }
+.ov-move {
+  display: grid; place-items: center; width: 36px; height: 36px; padding: 0; margin: 0;
+  border-radius: 11px; border: 1px solid var(--line-strong);
+  background: rgba(255, 255, 255, .09); color: var(--text);
+  font-size: 12px; line-height: 1; font-weight: 800; cursor: pointer; touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform .08s ease, background .15s ease, opacity .15s ease, color .15s ease;
+}
+.ov-move:hover:not(:disabled) { background: rgba(242, 193, 78, .22); border-color: rgba(242, 193, 78, .55); color: var(--gold); }
+.ov-move:active:not(:disabled) { transform: scale(.92); background: rgba(242, 193, 78, .3); }
+.ov-move:disabled { opacity: .26; cursor: default; }
+.ov-move:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+
+.ovc-head { display: flex; align-items: center; gap: 7px; margin-bottom: 3px; padding-right: 78px; min-height: 25px; line-height: 1.15; }
+.ovc-ico { font-size: 20px; line-height: 1; flex: none; }
 .ovc-ico.gold { color: var(--gold); }
-.ovc-label { font-weight: 800; color: var(--muted); letter-spacing: .02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.ovc-more { margin-left: auto; flex: none; font-size: 11.5px; font-weight: 800; color: var(--gold); white-space: nowrap; letter-spacing: .01em; }
-.ovc-empty { display: block; padding: 16px 0 8px; color: var(--muted); font-size: 13px; text-align: center; }
+.ovc-label { font-size: 19px; font-weight: 800; color: var(--text); letter-spacing: -.015em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ovc-chev { flex: none; font-size: 22px; font-weight: 800; color: var(--gold); line-height: 1; margin-top: -3px; }
+.ovc-empty { display: block; padding: 16px 0 8px; color: var(--muted); font-size: 14px; text-align: center; }
 
 /* weather card */
 .ovc-wx { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 .ovc-wx-main { display: flex; flex-direction: column; min-width: 0; }
-.ovc-wx-place { font-size: 12px; color: var(--muted); }
-.ovc-wx-temp { font-size: 42px; font-weight: 800; line-height: 1.02; letter-spacing: -.04em; font-variant-numeric: tabular-nums; }
-.ovc-wx-temp .deg { font-size: 22px; font-weight: 700; color: var(--muted); margin-left: 1px; letter-spacing: 0; }
-.ovc-wx-desc { font-size: 12.5px; color: var(--text); opacity: .93; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 1px; }
+.ovc-wx-place { font-size: 14.5px; font-weight: 600; color: #b9cadb; }
+.ovc-wx-temp { font-size: 54px; font-weight: 800; line-height: 1.02; letter-spacing: -.04em; font-variant-numeric: tabular-nums; }
+.ovc-wx-temp .deg { font-size: 28px; font-weight: 700; color: var(--muted); margin-left: 1px; letter-spacing: 0; }
+.ovc-wx-desc { font-size: 15px; font-weight: 600; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 1px; }
 .ovc-wx-side { display: flex; flex-direction: column; align-items: center; gap: 3px; flex: none; }
-.ovc-wx-emoji { font-size: 46px; line-height: 1.05; filter: drop-shadow(0 8px 14px rgba(0, 0, 0, .4)); }
-.ovc-wx-hl { display: flex; gap: 6px; font-size: 11px; font-weight: 800; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.ovc-wx-emoji { font-size: 56px; line-height: 1.05; filter: drop-shadow(0 8px 14px rgba(0, 0, 0, .4)); }
+.ovc-wx-hl { display: flex; gap: 7px; font-size: 14px; font-weight: 800; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .ovc-wx-hl .hi { color: #ffb07a; }
 .ovc-wx-hl .lo { color: #7cc8ff; }
 
-/* fortune card */
-.ovc-fx { display: flex; align-items: center; gap: 12px; }
-.ov-ring { position: relative; width: 64px; height: 64px; flex: none; }
-.ov-ring svg { display: block; transform: rotate(-90deg); }
-.ov-ring-num { position: absolute; inset: 0; display: grid; place-items: center; font-size: 20px; font-weight: 800; letter-spacing: -.03em; }
-.ovc-fx-main { display: flex; flex-direction: column; gap: 3px; min-width: 0; flex: 1; }
-.ovc-fx-sign { display: flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 800; color: var(--gold); white-space: nowrap; }
-.ovc-grade { font-size: 10px; font-weight: 800; padding: 1px 6px; border-radius: 999px; background: var(--emerald-dim); color: var(--emerald); border: 1px solid rgba(34, 197, 139, .3); }
-.ovc-fx-line { font-size: 13.5px; font-weight: 800; line-height: 1.3; letter-spacing: -.01em; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-.ovc-fx-meta { font-size: 10.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-variant-numeric: tabular-nums; }
+/* fortune card — v3: 점수 배지 + 콕 짚는 세 줄 (총운 · 금전운 · 애정운/건강운)
+ * mobile grid: [배지] [띠/별자리]  /  [배지] [세 줄]   · desktop: [배지][띠/별자리] / [세 줄 전체 너비] */
+.ovc-fx { display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-areas: "score sign" "score list"; align-items: center; gap: 3px 12px; }
+.ov-score { grid-area: score; align-self: center; }
+.ovc-fx-sign { grid-area: sign; display: flex; align-items: center; gap: 6px; font-size: 16.5px; font-weight: 800; color: var(--gold); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ovc-grade { flex: none; font-size: 11px; font-weight: 800; padding: 1px 7px; border-radius: 999px; background: var(--emerald-dim); color: var(--emerald); border: 1px solid rgba(34, 197, 139, .3); white-space: nowrap; }
+.ovc-fx-list { grid-area: list; align-self: start; display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.ovc-fx-item { display: block; font-size: 14px; line-height: 1.3; font-weight: 600; color: var(--text); letter-spacing: -.01em; }
+.ovc-fx-item .k { font-size: 11.5px; font-weight: 800; letter-spacing: .02em; margin-right: 4px; color: var(--gold); white-space: nowrap; }
+.ovc-fx-item .k::before { content: "•"; margin-right: 2px; }
+.ovc-fx-item.money .k { color: var(--emerald); }
+.ovc-fx-item.love .k { color: #ff9db1; }
+.ovc-fx-item.health .k { color: #7cc8ff; }
 
-/* indices card */
-.ovc-idx-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
-.ovc-idx { display: flex; flex-direction: column; gap: 2px; min-width: 0; padding: 7px 9px 8px; border-radius: 12px; background: rgba(7, 18, 30, .55); border: 1px solid var(--line); }
-.ovc-idx-name { display: flex; align-items: center; gap: 5px; font-size: 11px; font-weight: 700; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.ovc-idx-name .cc { flex: none; font-size: 8.5px; font-weight: 800; letter-spacing: .03em; padding: 1px 3px; border-radius: 5px; background: rgba(255, 255, 255, .08); color: var(--gold); border: 1px solid var(--line-strong); }
-.ovc-idx-row { display: flex; align-items: center; gap: 4px; min-width: 0; }
-.ovc-idx-val { font-size: 14px; font-weight: 800; font-variant-numeric: tabular-nums; letter-spacing: -.01em; white-space: nowrap; }
-.ovc-idx-row .chg { margin-left: auto; font-size: 9.5px; padding: 1.5px 4.5px; flex: none; }
-.ovc-foot { display: flex; align-items: center; margin-top: 8px; }
-.ovc-foot .pill { font-size: 10px; padding: 3px 8px; }
+/* v3: 깔끔한 원형 점수 배지 (균일 게이지 + '오늘 운세' 라벨 + 94점) */
+.score-badge { position: relative; flex: none; display: grid; place-items: center; }
+.score-badge svg { display: block; transform: rotate(-90deg); }
+.score-in { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; line-height: 1; }
+.score-k { font-size: 10px; font-weight: 800; color: #b9cadb; letter-spacing: .01em; white-space: nowrap; }
+.score-n { display: flex; align-items: baseline; font-size: 25px; font-weight: 800; letter-spacing: -.03em; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.score-u { font-size: 11px; font-weight: 800; color: var(--gold); margin-left: 1px; letter-spacing: 0; }
+.score-badge.ov-score { width: 80px; height: 80px; }
+.score-badge.ov-score svg { width: 80px; height: 80px; }
+.score-badge.fx-score { width: 114px; height: 114px; }
+.score-badge.fx-score svg { width: 114px; height: 114px; }
+.fx-score .score-k { font-size: 12.5px; }
+.fx-score .score-n { font-size: 34px; }
+.fx-score .score-u { font-size: 15px; }
+
+/* indices card — 2-line cell on mobile (name + change% / value), 3-line cell on desktop */
+.ovc-idx-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px; }
+.ovc-idx {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 1px 4px;
+  min-width: 0; padding: 5px 8px 5px; border-radius: 12px; background: rgba(7, 18, 30, .55); border: 1px solid var(--line);
+}
+.ovc-idx-name { display: flex; align-items: center; gap: 4px; min-width: 0; grid-area: 1 / 1; font-size: 12.5px; line-height: 1.2; font-weight: 700; color: #b9cadb; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ovc-idx-name .cc { flex: none; font-size: 9px; font-weight: 800; letter-spacing: .03em; padding: 1px 3px; border-radius: 5px; background: rgba(255, 255, 255, .08); color: var(--gold); border: 1px solid var(--line-strong); }
+.ovc-idx-name .nm { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ovc-idx .chg { grid-area: 1 / 2; justify-self: end; font-size: 10.5px; padding: 1px 4px; }
+.ovc-idx-val { grid-area: 2 / 1 / 3 / 3; font-size: 20px; font-weight: 800; font-variant-numeric: tabular-nums; letter-spacing: -.015em; white-space: nowrap; line-height: 1.05; }
+.ovc-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 5px; }
+.ovc-foot .pill { font-size: 10.5px; padding: 2px 8px; }
+.ovc-seeall { font-size: 12px; font-weight: 800; color: var(--gold); white-space: nowrap; letter-spacing: .01em; }
 
 /* ── detail views (full screen) ───────────── */
 .view.detail {
+  width: 100%;
   background: linear-gradient(165deg, rgba(18, 43, 66, .92), rgba(12, 29, 47, .92));
   border: 1px solid var(--line);
   border-radius: var(--radius);
@@ -317,15 +369,25 @@ main { display: block; }
   background: linear-gradient(150deg, rgba(34, 197, 139, .14), rgba(7, 18, 30, .35) 55%);
   padding: 14px; display: flex; align-items: center; gap: 14px;
 }
-.ring-wrap { position: relative; width: 100px; height: 100px; flex: none; }
-.ring-wrap svg { transform: rotate(-90deg); }
-.ring-center { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
-.ring-score { font-size: 27px; font-weight: 800; letter-spacing: -.03em; line-height: 1; }
-.ring-label { font-size: 10.5px; color: var(--muted); margin-top: 2px; }
 .fx-main { min-width: 0; }
-.fx-sign { font-size: 13px; color: var(--gold); font-weight: 700; }
-.fx-headline { font-size: 15.5px; font-weight: 800; margin: 3px 0 4px; line-height: 1.3; letter-spacing: -.01em; }
+.fx-sign { font-size: 14.5px; color: var(--gold); font-weight: 800; display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+.fx-headline { font-size: 16px; font-weight: 800; margin: 4px 0 4px; line-height: 1.3; letter-spacing: -.01em; }
 .fx-sub { font-size: 11.5px; color: var(--muted); }
+
+/* v3: 총운·금전운·애정운·건강운 — 콕 짚는 한 마디 */
+.fx-lines { display: flex; flex-direction: column; gap: 8px; }
+.fx-line-item {
+  border-radius: 13px; border: 1px solid var(--line); border-left: 3px solid var(--gold);
+  background: rgba(7, 18, 30, .5); padding: 10px 12px 11px; min-width: 0;
+}
+.fx-line-item.money { border-left-color: var(--emerald); }
+.fx-line-item.love { border-left-color: #ff9db1; }
+.fx-line-item.health { border-left-color: #7cc8ff; }
+.fx-line-item .lk { font-size: 11.5px; font-weight: 800; letter-spacing: .04em; color: var(--gold); margin-bottom: 3px; }
+.fx-line-item.money .lk { color: var(--emerald); }
+.fx-line-item.love .lk { color: #ff9db1; }
+.fx-line-item.health .lk { color: #7cc8ff; }
+.fx-line-item .lv { font-size: 15.5px; font-weight: 700; line-height: 1.45; letter-spacing: -.01em; }
 
 .scores { display: flex; flex-direction: column; gap: 8px; }
 .score-row { display: grid; grid-template-columns: 52px 1fr 34px; align-items: center; gap: 9px; font-size: 12.5px; }
@@ -343,12 +405,6 @@ main { display: block; }
 .lucky-num { width: 26px; height: 26px; border-radius: 50%; flex: none; display: grid; place-items: center; background: var(--gold-dim); border: 1px solid rgba(242, 193, 78, .45); color: var(--gold); font-weight: 800; font-size: 12.5px; }
 .lucky-item .lk { font-size: 10.5px; color: var(--muted); }
 .lucky-item .lv { font-size: 13px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.advice {
-  border-radius: var(--radius-sm); padding: 12px 13px; border: 1px solid rgba(242, 193, 78, .3);
-  background: rgba(242, 193, 78, .09);
-}
-.advice .ak { font-size: 10.5px; font-weight: 700; color: var(--gold); letter-spacing: .05em; margin-bottom: 3px; }
-.advice .av { font-size: 14px; font-weight: 700; line-height: 1.45; }
 
 /* ── indices ─────────────────────────────── */
 .idx-list { display: flex; flex-direction: column; gap: 8px; }
@@ -387,7 +443,7 @@ main { display: block; }
 .live-status.err { color: #ff9d9d; }
 
 /* ── footer ──────────────────────────────── */
-.footer { margin: 12px 4px 0; text-align: center; color: var(--faint); font-size: 11px; line-height: 1.55; }
+.footer { margin: 8px 4px 0; text-align: center; color: var(--faint); font-size: 11px; line-height: 1.55; }
 .footer p { margin: 2px 0; }
 .footer a { color: var(--muted); text-decoration: underline; text-underline-offset: 2px; }
 
@@ -422,33 +478,46 @@ main { display: block; }
   .ad-slot { margin: 4px 0 18px; min-height: 60px; }
   .tabbar { display: none; }
 
-  /* overview: three cards side by side, all visible without scrolling */
-  .ov-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; align-items: stretch; }
-  .ov-card { padding: 16px 18px 16px; display: flex; }
-  .ov-card:not(:disabled):hover { border-color: var(--line-strong); box-shadow: 0 18px 36px rgba(0, 0, 0, .38); }
-  .ov-in { width: 100%; }
-  .ovc-head { font-size: 13px; margin-bottom: 12px; }
-  .ovc-label { font-size: 13px; }
-  .ovc-more { font-size: 12px; }
-  .ovc-wx-temp { font-size: 56px; }
-  .ovc-wx-temp .deg { font-size: 28px; }
-  .ovc-wx-emoji { font-size: 64px; }
-  .ovc-wx-place { font-size: 13px; }
-  .ovc-wx-desc { font-size: 13.5px; }
-  .ovc-wx-hl { font-size: 12px; }
-  .ov-ring { width: 80px; height: 80px; }
-  .ov-ring svg { width: 80px; height: 80px; }
-  .ov-ring-num { font-size: 25px; }
-  .ovc-fx { gap: 14px; }
-  .ovc-fx-sign { font-size: 13.5px; }
-  .ovc-fx-line { font-size: 16.5px; }
-  .ovc-fx-meta { font-size: 11.5px; }
-  .ovc-idx-grid { gap: 9px; }
-  .ovc-idx { padding: 10px 11px 11px; }
-  .ovc-idx-name { font-size: 12px; }
-  .ovc-idx-val { font-size: 16.5px; }
-  .ovc-idx-row .chg { font-size: 10.5px; }
-  .ovc-foot .pill { font-size: 11px; padding: 4px 9px; }
+  /* overview: three equal cards side by side (same width, same height = stretch) */
+  body[data-route="overview"] main { flex: 0 0 auto; }
+  .ov-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; align-items: stretch; flex: 0 0 auto; min-height: 0 !important; }
+  .ov-card { flex: none; }
+  .ov-card:hover { border-color: var(--line-strong); box-shadow: 0 18px 36px rgba(0, 0, 0, .38); }
+  .ov-open { align-items: stretch; }
+  .ov-in { display: flex; flex-direction: column; padding: 18px 20px 18px; }
+  .ov-body { flex: 1 1 auto; display: flex; flex-direction: column; justify-content: center; min-height: 0; }
+  .ovc-head { flex: none; }
+  .ovc-move { top: 10px; right: 10px; gap: 6px; }
+  .ov-move { width: 40px; height: 40px; font-size: 13px; }
+  .ovc-head { gap: 8px; margin-bottom: 8px; padding-right: 94px; min-height: 30px; }
+  .ovc-ico { font-size: 22px; }
+  .ovc-label { font-size: 21px; }
+  .ovc-chev { font-size: 24px; }
+  .ovc-wx-place { font-size: 16px; }
+  .ovc-wx-temp { font-size: 62px; }
+  .ovc-wx-temp .deg { font-size: 32px; }
+  .ovc-wx-emoji { font-size: 66px; }
+  .ovc-wx-desc { font-size: 16px; white-space: normal; overflow: visible; text-overflow: clip; }
+  .ovc-wx-hl { font-size: 15px; gap: 8px; }
+  .score-badge.ov-score { width: 94px; height: 94px; }
+  .score-badge.ov-score svg { width: 94px; height: 94px; }
+  .ov-score .score-k { font-size: 11px; }
+  .ov-score .score-n { font-size: 30px; }
+  .ov-score .score-u { font-size: 13px; }
+  .ovc-fx { grid-template-areas: "score sign" "list list"; gap: 12px 16px; align-items: center; }
+  .ovc-fx-sign { font-size: 19px; }
+  .ovc-fx-list { align-self: stretch; gap: 4px; }
+  .ovc-grade { font-size: 12.5px; padding: 2px 8px; }
+  .ovc-fx-item { font-size: 15px; }
+  .ovc-fx-item .k { font-size: 12.5px; }
+  .ovc-idx-grid { gap: 8px; }
+  .ovc-idx { grid-template-columns: minmax(0, 1fr); gap: 3px; padding: 8px 10px 9px; }
+  .ovc-idx-name { grid-area: 1 / 1; font-size: 13.5px; }
+  .ovc-idx-val { grid-area: 2 / 1; font-size: 24px; }
+  .ovc-idx .chg { grid-area: 3 / 1; justify-self: start; font-size: 11.5px; padding: 2px 7px; margin-top: 1px; }
+  .ovc-foot { margin-top: 8px; }
+  .ovc-foot .pill { font-size: 12px; padding: 4px 10px; }
+  .ovc-seeall { font-size: 13px; }
   .footer { margin-top: 22px; }
 
   /* detail: a wide full screen sheet */
@@ -466,10 +535,14 @@ main { display: block; }
   .city-row { max-width: 560px; }
   .chips { flex-wrap: wrap; overflow: visible; padding-bottom: 12px; }
   .seg { max-width: 420px; }
-  .fx-card { padding: 18px; gap: 18px; }
-  .ring-wrap { width: 112px; height: 112px; }
-  .ring-wrap svg { width: 112px; height: 112px; }
-  .fx-headline { font-size: 18px; }
+  .fx-card { padding: 18px; gap: 20px; }
+  .score-badge.fx-score { width: 124px; height: 124px; }
+  .score-badge.fx-score svg { width: 124px; height: 124px; }
+  .fx-score .score-k { font-size: 13px; }
+  .fx-score .score-n { font-size: 38px; }
+  .fx-score .score-u { font-size: 16px; }
+  .fx-headline { font-size: 19px; }
+  .fx-line-item .lv { font-size: 17px; }
   .idx-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
   .idx-card { padding: 14px 16px; }
   .idx-val { font-size: 20px; }
@@ -480,7 +553,29 @@ main { display: block; }
   .wx-temp { font-size: 40px; }
   .wx-emoji { font-size: 46px; }
   .day-row { grid-template-columns: 38px 22px 34px 1fr 74px; gap: 6px; }
-  .ovc-wx-temp { font-size: 38px; }
-  .ovc-wx-emoji { font-size: 40px; }
-  .ovc-idx-val { font-size: 13px; }
+  .ovc-label { font-size: 17.5px; }
+  .ovc-ico { font-size: 18px; }
+  .ovc-head { padding-right: 72px; gap: 5px; }
+  .ov-move { width: 32px; height: 32px; font-size: 11px; }
+  .ovc-move { top: 8px; right: 7px; gap: 4px; }
+  .ovc-wx-temp { font-size: 46px; }
+  .ovc-wx-temp .deg { font-size: 24px; }
+  .ovc-wx-emoji { font-size: 46px; }
+  .ovc-wx-desc { font-size: 13.5px; }
+  .ovc-wx-place { font-size: 13px; }
+  .ovc-wx-hl { font-size: 13px; gap: 5px; }
+  .score-badge.ov-score { width: 70px; height: 70px; }
+  .score-badge.ov-score svg { width: 70px; height: 70px; }
+  .ov-score .score-k { font-size: 9px; }
+  .ov-score .score-n { font-size: 21px; }
+  .ov-score .score-u { font-size: 10px; }
+  .ovc-fx { gap: 2px 10px; }
+  .ovc-fx-sign { font-size: 15px; }
+  .ovc-grade { font-size: 10.5px; padding: 1px 6px; }
+  .ovc-fx-item { font-size: 13px; }
+  .ovc-fx-item .k { font-size: 10.5px; }
+  .ovc-idx-val { font-size: 17.5px; }
+  .ovc-idx { gap: 1px 3px; padding: 5px 6px; }
+  .ovc-idx-name { font-size: 11.5px; gap: 3px; }
+  .ovc-idx .chg { font-size: 9.5px; padding: 1px 3px; }
 }

@@ -66,18 +66,37 @@
     </div>
 
     <main id="main">
-      <!-- 0) 한눈에 (Overview) — 날씨·운세·지수 요약 카드 3장. 카드를 누르면 전체 화면 상세로 열립니다. -->
+      <!-- 0) 한눈에 (Overview) — 날씨·운세·지수 요약 카드 3장 (동일 높이 1:1:1). 카드를 누르면 전체 화면 상세로 열립니다.
+           v3: 큰 글씨 + 카드 순서 변경 버튼(▲/▼, localStorage 저장). -->
       <section class="view overview active" id="view-overview" data-view="overview" aria-label="Overview">
         <div class="ov-cards" id="ovCards">
-          <button class="ov-card ov-weather" type="button" id="ovCardWeather" data-open="weather">
-            <span class="ov-in" id="ovWeather"></span>
-          </button>
-          <button class="ov-card ov-fortune" type="button" id="ovCardFortune" data-open="fortune">
-            <span class="ov-in" id="ovFortune"></span>
-          </button>
-          <button class="ov-card ov-indices" type="button" id="ovCardIndices" data-open="indices">
-            <span class="ov-in" id="ovIndices"></span>
-          </button>
+          <article class="ov-card ov-weather" id="ovCardWeather" data-card="weather">
+            <button class="ov-open" type="button" id="ovOpenWeather" data-open="weather">
+              <span class="ov-in" id="ovWeather"></span>
+            </button>
+            <div class="ovc-move" role="group" data-i18n-aria="reorderCards">
+              <button class="ov-move ov-move-up" type="button" data-move="up" data-card="weather" data-i18n-title="moveUp"><span aria-hidden="true">▲</span></button>
+              <button class="ov-move ov-move-down" type="button" data-move="down" data-card="weather" data-i18n-title="moveDown"><span aria-hidden="true">▼</span></button>
+            </div>
+          </article>
+          <article class="ov-card ov-fortune" id="ovCardFortune" data-card="fortune">
+            <button class="ov-open" type="button" id="ovOpenFortune" data-open="fortune">
+              <span class="ov-in" id="ovFortune"></span>
+            </button>
+            <div class="ovc-move" role="group" data-i18n-aria="reorderCards">
+              <button class="ov-move ov-move-up" type="button" data-move="up" data-card="fortune" data-i18n-title="moveUp"><span aria-hidden="true">▲</span></button>
+              <button class="ov-move ov-move-down" type="button" data-move="down" data-card="fortune" data-i18n-title="moveDown"><span aria-hidden="true">▼</span></button>
+            </div>
+          </article>
+          <article class="ov-card ov-indices" id="ovCardIndices" data-card="indices">
+            <button class="ov-open" type="button" id="ovOpenIndices" data-open="indices">
+              <span class="ov-in" id="ovIndices"></span>
+            </button>
+            <div class="ovc-move" role="group" data-i18n-aria="reorderCards">
+              <button class="ov-move ov-move-up" type="button" data-move="up" data-card="indices" data-i18n-title="moveUp"><span aria-hidden="true">▲</span></button>
+              <button class="ov-move ov-move-down" type="button" data-move="down" data-card="indices" data-i18n-title="moveDown"><span aria-hidden="true">▼</span></button>
+            </div>
+          </article>
         </div>
       </section>
 

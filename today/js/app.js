@@ -1,6 +1,8 @@
 /* 오늘한눈 / DaySnap / HoyEnUno / 今日ひとめ / 今日一览 — app logic (vanilla JS, no external deps)
  * v2: "한눈에(Overview)" 3-card home + full-screen detail views (weather / fortune / indices)
- *     with hash routing (#weather, #fortune, #indices) so the browser back button works. */
+ *     with hash routing (#weather, #fortune, #indices) so the browser back button works.
+ * v3: larger type on the overview cards, equal-height 1:1:1 cards filling the first screen,
+ *     and ▲ / ▼ reorder buttons per card (order persisted in localStorage). */
 (function () {
   'use strict';
 
@@ -86,6 +88,25 @@
   };
   if (!S.fid || typeof S.fid !== 'object') S.fid = { zodiac: 'capricorn', animal: 'dog' };
 
+  // ───────────────────────── overview card order (v3) ─────────────────────────
+  var CARD_KEYS = ['weather', 'fortune', 'indices'];
+  var CARD_IDS = { weather: 'ovCardWeather', fortune: 'ovCardFortune', indices: 'ovCardIndices' };
+  var CARD_CONTENT_IDS = { weather: 'ovWeather', fortune: 'ovFortune', indices: 'ovIndices' };
+  var CARD_OPEN_IDS = { weather: 'ovOpenWeather', fortune: 'ovOpenFortune', indices: 'ovOpenIndices' };
+  var CARD_TITLE_KEYS = { weather: 'ovWeatherLabel', fortune: 'fortuneTitle', indices: 'ovIndicesLabel' };
+  var CARD_ORDER_KEY = 'morning_pulse_card_order';
+
+  function normalizeOrder(o) {
+    if (!Array.isArray(o) || o.length !== CARD_KEYS.length) return CARD_KEYS.slice();
+    var seen = {};
+    for (var i = 0; i < o.length; i++) {
+      if (CARD_KEYS.indexOf(o[i]) < 0 || seen[o[i]]) return CARD_KEYS.slice();
+      seen[o[i]] = true;
+    }
+    return o.slice();
+  }
+  S.order = normalizeOrder(LS.get(CARD_ORDER_KEY, CARD_KEYS));
+
   // ───────────────────────── i18n helpers ─────────────────────────
   function t(k, vars) {
     var v = (T[S.lang] && T[S.lang][k] !== undefined) ? T[S.lang][k] : (T.ko[k] !== undefined ? T.ko[k] : k);
@@ -107,6 +128,11 @@
       var v = T[S.lang][el.getAttribute('data-i18n-aria')];
       if (typeof v === 'string') el.setAttribute('aria-label', v);
     });
+    $$('[data-i18n-title]').forEach(function (el) {
+      var v = T[S.lang][el.getAttribute('data-i18n-title')];
+      if (typeof v === 'string') el.setAttribute('title', v);
+    });
+    refreshMoveButtons();
     $('#appName').textContent = t('appName');
     $('#tagline').textContent = t('tagline');
     $('#adSlotText').textContent = t('adSlot');
@@ -153,6 +179,7 @@
     });
     document.body.setAttribute('data-route', route);
     if (route === 'fortune') requestAnimationFrame(centerActiveChip);
+    if (route === 'overview') fitOvCards();
     if (changed) {
       window.scrollTo(0, 0);
       if (!silent) {
@@ -375,9 +402,6 @@
     var info = S.kind === 'zodiac' ? F.ZODIAC_INFO[item.id] : F.ANIMAL_INFO[item.id];
     var trait = S.kind === 'zodiac' ? F.ZODIAC_TRAIT[item.id] : null;
 
-    var R = 42, C = 2 * Math.PI * R;
-    var off = C * (1 - r.total / 100);
-
     var rows = [
       { k: t('money'), v: r.money },
       { k: t('love'), v: r.love },
@@ -390,20 +414,18 @@
 
     var fxCardHtml =
       '<div class="fx-card">' +
-        '<div class="ring-wrap">' +
-          '<svg width="100" height="100" viewBox="0 0 100 100" aria-hidden="true">' +
-            '<defs><linearGradient id="fxGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#22c58b"/><stop offset="1" stop-color="#f2c14e"/></linearGradient></defs>' +
-            '<circle cx="50" cy="50" r="' + R + '" fill="none" stroke="rgba(255,255,255,.09)" stroke-width="8"/>' +
-            '<circle cx="50" cy="50" r="' + R + '" fill="none" stroke="url(#fxGrad)" stroke-width="8" stroke-linecap="round" stroke-dasharray="' + C.toFixed(1) + '" stroke-dashoffset="' + off.toFixed(1) + '"/>' +
-          '</svg>' +
-          '<div class="ring-center"><span class="ring-score">' + r.total + '</span><span class="ring-label">' + esc(t('total')) + ' · ' + esc(nm(g.label)) + '</span></div>' +
-        '</div>' +
+        scoreBadge(r.total, 'fx-score', 'fxGrad') +
         '<div class="fx-main">' +
-          '<div class="fx-sign">' + item.emoji + ' ' + esc(nm(item.name)) + '</div>' +
+          '<div class="fx-sign">' + item.emoji + ' ' + esc(nm(item.name)) + '<span class="ovc-grade">' + esc(nm(g.label)) + '</span></div>' +
           '<div class="fx-headline">' + esc(nm(info)) + '</div>' +
           '<div class="fx-sub">' + esc(sub) + '</div>' +
         '</div>' +
       '</div>';
+
+    // v3: 총운·금전운·애정운·건강운 각각의 콕 짚는 한 마디
+    var linesHtml = '<div class="fx-lines">' + ['total', 'money', 'love', 'health'].map(function (k) {
+      return '<div class="fx-line-item ' + k + '"><div class="lk">' + esc(t(k)) + '</div><div class="lv">' + esc(nm(r.lines[k])) + '</div></div>';
+    }).join('') + '</div>';
 
     var luckyHtml =
       '<div class="lucky">' +
@@ -411,12 +433,10 @@
         '<div class="lucky-item"><span class="lucky-num">' + r.luckyNumber + '</span><div><div class="lk">' + esc(t('luckyNumber')) + '</div><div class="lv">' + r.luckyNumber + '</div></div></div>' +
       '</div>';
 
-    var adviceHtml = '<div class="advice"><div class="ak">' + esc(t('advice')) + '</div><div class="av">' + esc(nm(r.advice)) + '</div></div>';
-
     var html =
       '<div class="detail-cols">' +
-        '<div class="dcol stack">' + fxCardHtml + '<div class="scores">' + rows + '</div></div>' +
-        '<div class="dcol stack">' + luckyHtml + adviceHtml + '</div>' +
+        '<div class="dcol stack">' + fxCardHtml + linesHtml + '</div>' +
+        '<div class="dcol stack"><div class="scores">' + rows + '</div>' + luckyHtml + '</div>' +
       '</div>';
 
     $('#fortuneBody').innerHTML = html;
@@ -609,19 +629,94 @@
   }
 
   // ───────────────────────── overview cards (한눈에) ─────────────────────────
-  function ovHead(icon, label, more, iconCls) {
+  // v3: 카드 순서(▲/▼), 동일 높이 맞춤, 큰 글씨
+  function applyCardOrder() {
+    var box = $('#ovCards'); if (!box) return;
+    S.order.forEach(function (k) {
+      var el = document.getElementById(CARD_IDS[k]);
+      if (el) box.appendChild(el);
+    });
+  }
+
+  function refreshMoveButtons() {
+    S.order.forEach(function (k, i) {
+      var title = t(CARD_TITLE_KEYS[k]);
+      $$('.ov-move[data-card="' + k + '"]').forEach(function (b) {
+        var up = b.getAttribute('data-move') === 'up';
+        var dis = up ? (i === 0) : (i === S.order.length - 1);
+        b.disabled = dis;
+        b.setAttribute('aria-disabled', dis ? 'true' : 'false');
+        var dirLabel = t(up ? 'moveUp' : 'moveDown');
+        b.setAttribute('title', dirLabel);
+        b.setAttribute('aria-label', title + ' — ' + dirLabel);
+      });
+    });
+  }
+
+  function moveCard(key, dir) {
+    var order = S.order.slice();
+    var i = order.indexOf(key), j = i + dir;
+    if (i < 0 || j < 0 || j >= order.length) return;
+    order[i] = order[j]; order[j] = key;
+    S.order = order;
+    LS.set(CARD_ORDER_KEY, order);
+    applyCardOrder();
+    refreshMoveButtons();
+    fitOvCards();
+  }
+
+  // 세 카드가 내용상 필요한 높이 중 가장 큰 값 × 3으로 .ov-cards 의 min-height 를 잡아
+  // 좁은 화면·긴 문구에서도 카드 높이가 1:1:1 로 같고 내용이 잘리지 않게 한다.
+  // (넓은 화면은 첫 화면 높이를 flex 로 채우므로 내용이 작으면 그대로 균등 분할된다.)
+  var fitRaf = 0;
+  function fitOvCards() {
+    if (fitRaf) cancelAnimationFrame(fitRaf);
+    fitRaf = requestAnimationFrame(function () {
+      fitRaf = 0;
+      var box = $('#ovCards'); if (!box) return;
+      if (typeof window.matchMedia === 'function' && window.matchMedia('(min-width: 1024px)').matches) return; // desktop: grid stretch
+      if (S.route !== 'overview' || document.visibilityState === 'hidden') return;
+      box.style.minHeight = '';
+      var cs = getComputedStyle(box);
+      var gap = parseFloat(cs.rowGap) || parseFloat(cs.gap) || 0;
+      var maxH = 0;
+      CARD_KEYS.forEach(function (k) {
+        var el = document.getElementById(CARD_CONTENT_IDS[k]);
+        if (el) maxH = Math.max(maxH, el.getBoundingClientRect().height + 2); // + 2px card border
+      });
+      if (maxH > 0) box.style.minHeight = Math.ceil(maxH * CARD_KEYS.length + gap * (CARD_KEYS.length - 1)) + 'px';
+    });
+  }
+
+  // v3: 깔끔한 원형 점수 배지 — 큰 숫자(94점) + 작은 라벨(오늘 운세)
+  function scoreBadge(score, cls, gradId) {
+    var R = 26, C = 2 * Math.PI * R;
+    var off = C * (1 - score / 100);
+    var svg = '<svg viewBox="0 0 64 64" aria-hidden="true">' +
+      '<defs><linearGradient id="' + gradId + '" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#22c58b"/><stop offset="1" stop-color="#f2c14e"/></linearGradient></defs>' +
+      '<circle cx="32" cy="32" r="' + R + '" fill="none" stroke="rgba(255,255,255,.11)" stroke-width="6"/>' +
+      '<circle cx="32" cy="32" r="' + R + '" fill="none" stroke="url(#' + gradId + ')" stroke-width="6" stroke-linecap="round" stroke-dasharray="' + C.toFixed(1) + '" stroke-dashoffset="' + off.toFixed(1) + '"/>' +
+      '</svg>';
+    return '<span class="score-badge ' + cls + '" role="img" aria-label="' + esc(t('scoreLabel') + ' ' + score + t('scoreUnit').trim()) + '">' + svg +
+      '<span class="score-in"><span class="score-k">' + esc(t('scoreLabel')) + '</span>' +
+      '<span class="score-n">' + score + '<span class="score-u">' + esc(t('scoreUnit')) + '</span></span></span></span>';
+  }
+
+  function ovHead(icon, label, iconCls) {
     return '<span class="ovc-head"><span class="ovc-ico' + (iconCls ? ' ' + iconCls : '') + '" aria-hidden="true">' + icon + '</span>' +
       '<span class="ovc-label">' + esc(label) + '</span>' +
-      (more ? '<span class="ovc-more">' + esc(more) + ' <span aria-hidden="true">›</span></span>' : '') + '</span>';
+      '<span class="ovc-chev" aria-hidden="true">›</span></span>';
   }
 
   function renderOvWeather() {
     var el = $('#ovWeather'); if (!el) return;
-    var head = ovHead('☀', t('weatherTitle'), t('detailSee'));
+    var btn = document.getElementById(CARD_OPEN_IDS.weather);
+    var head = ovHead('☀', t('ovWeatherLabel'));
     if (!S.weather) {
       var msg = S.weatherErr ? t('weatherFailShort') : t('loading');
       el.innerHTML = head + '<span class="ovc-empty">' + esc(msg) + '</span>';
-      $('#ovCardWeather').setAttribute('aria-label', t('weatherTitle') + ' — ' + t('detailSee'));
+      if (btn) btn.setAttribute('aria-label', t('ovWeatherLabel') + ' — ' + t('detailSee'));
+      fitOvCards();
       return;
     }
     var d = S.weather, cur = d.current;
@@ -633,7 +728,7 @@
     var feels = Math.round(cur.apparent_temperature);
     var desc = wmoText(code);
     el.innerHTML = head +
-      '<span class="ovc-wx">' +
+      '<span class="ov-body"><span class="ovc-wx">' +
         '<span class="ovc-wx-main">' +
           '<span class="ovc-wx-place">' + esc(place) + '</span>' +
           '<span class="ovc-wx-temp">' + temp + '<span class="deg">°</span></span>' +
@@ -646,45 +741,47 @@
             (lo !== null ? '<span class="lo">' + esc(t('low')) + ' ' + lo + '°</span>' : '') +
           '</span>' +
         '</span>' +
-      '</span>';
-    $('#ovCardWeather').setAttribute('aria-label', t('weatherTitle') + ': ' + place + ' ' + temp + '°, ' + desc + ' — ' + t('detailSee'));
+      '</span></span>';
+    if (btn) btn.setAttribute('aria-label', t('ovWeatherLabel') + ': ' + place + ' ' + temp + '°, ' + desc + ' — ' + t('detailSee'));
+    fitOvCards();
   }
 
   function renderOvFortune() {
     var el = $('#ovFortune'); if (!el) return;
+    var btn = document.getElementById(CARD_OPEN_IDS.fortune);
     var item = fortuneItem();
     var dateKey = F.dateKeyOf(new Date());
     var r = F.compute(dateKey, S.kind, item.id);
     var g = F.grade(r.total);
-    var info = S.kind === 'zodiac' ? F.ZODIAC_INFO[item.id] : F.ANIMAL_INFO[item.id];
-    var R = 26, C = 2 * Math.PI * R;
-    var off = C * (1 - r.total / 100);
-    var ring = '<svg viewBox="0 0 64 64" width="64" height="64" aria-hidden="true">' +
-      '<defs><linearGradient id="ovFxGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#22c58b"/><stop offset="1" stop-color="#f2c14e"/></linearGradient></defs>' +
-      '<circle cx="32" cy="32" r="' + R + '" fill="none" stroke="rgba(255,255,255,.10)" stroke-width="6"/>' +
-      '<circle cx="32" cy="32" r="' + R + '" fill="none" stroke="url(#ovFxGrad)" stroke-width="6" stroke-linecap="round" stroke-dasharray="' + C.toFixed(1) + '" stroke-dashoffset="' + off.toFixed(1) + '"/>' +
-      '</svg>';
-    el.innerHTML = ovHead('✦', t('fortuneTitle'), t('detailSee'), 'gold') +
-      '<span class="ovc-fx">' +
-        '<span class="ov-ring" role="img" aria-label="' + esc(t('total') + ' ' + r.total) + '">' + ring + '<span class="ov-ring-num">' + r.total + '</span></span>' +
-        '<span class="ovc-fx-main">' +
-          '<span class="ovc-fx-sign">' + item.emoji + ' ' + esc(nm(item.name)) + '<span class="ovc-grade">' + esc(nm(g.label)) + '</span></span>' +
-          '<span class="ovc-fx-line">' + esc(nm(info)) + '</span>' +
-          '<span class="ovc-fx-meta">' + esc(t('money')) + ' ' + r.money + ' · ' + esc(t('love')) + ' ' + r.love + ' · ' + esc(t('health')) + ' ' + r.health + '</span>' +
-        '</span>' +
-      '</span>';
-    $('#ovCardFortune').setAttribute('aria-label', t('fortuneTitle') + ': ' + nm(item.name) + ' ' + r.total + ' — ' + t('detailSee'));
+    // v3: 총운 + 금전운 + (애정운 또는 건강운, 날짜 시드에 따라 교대) — 콕 짚는 세 줄
+    var thirdKey = r.third === 'health' ? 'health' : 'love';
+    var bullets = [
+      { k: 'total', label: t('total'), text: nm(r.lines.total) },
+      { k: 'money', label: t('money'), text: nm(r.lines.money) },
+      { k: thirdKey, label: t(thirdKey), text: nm(r.lines[thirdKey]) }
+    ].map(function (b) {
+      return '<span class="ovc-fx-item ' + b.k + '"><span class="k">' + esc(b.label) + '</span><span class="v">' + esc(b.text) + '</span></span>';
+    }).join('');
+    el.innerHTML = ovHead('✦', t('fortuneTitle'), 'gold') +
+      '<span class="ov-body"><span class="ovc-fx">' +
+        scoreBadge(r.total, 'ov-score', 'ovFxGrad') +
+        '<span class="ovc-fx-sign">' + item.emoji + ' ' + esc(nm(item.name)) + '<span class="ovc-grade">' + esc(nm(g.label)) + '</span></span>' +
+        '<span class="ovc-fx-list">' + bullets + '</span>' +
+      '</span></span>';
+    if (btn) btn.setAttribute('aria-label', t('fortuneTitle') + ': ' + nm(item.name) + ' ' + r.total + t('scoreUnit').trim() + ' — ' + t('detailSee'));
+    fitOvCards();
   }
 
   function renderOvIndices() {
     var el = $('#ovIndices'); if (!el) return;
-    var headBase = '<span class="ovc-head"><span class="ovc-ico" aria-hidden="true">📈</span><span class="ovc-label">' + esc(t('ovIndicesLabel')) + '</span>';
+    var btn = document.getElementById(CARD_OPEN_IDS.indices);
+    var head = ovHead('📈', t('ovIndicesLabel'));
     var items = mergedIndices();
     if (!items.length) {
       var msg = S.snapshotErr ? t('indicesFailShort') : t('loading');
-      el.innerHTML = headBase + '<span class="ovc-more">' + esc(t('detailSee')) + ' <span aria-hidden="true">›</span></span></span>' +
-        '<span class="ovc-empty">' + esc(msg) + '</span>';
-      $('#ovCardIndices').setAttribute('aria-label', t('ovIndicesLabel') + ' — ' + t('detailSee'));
+      el.innerHTML = head + '<span class="ovc-empty">' + esc(msg) + '</span>';
+      if (btn) btn.setAttribute('aria-label', t('ovIndicesLabel') + ' — ' + t('detailSee'));
+      fitOvCards();
       return;
     }
     var st = indicesStatus(items);
@@ -702,15 +799,17 @@
       var sign = dir > 0 ? '+' : '';
       var nameObj = INDEX_NAME[it.key] || { ko: it.name, en: it.name };
       return '<span class="ovc-idx">' +
-        '<span class="ovc-idx-name"><span class="cc">' + esc(it.cc || '') + '</span>' + esc(nm(nameObj)) + '</span>' +
-        '<span class="ovc-idx-row"><span class="ovc-idx-val">' + fmtNum(it.price) + '</span>' +
-          '<span class="chg ' + cls + '">' + arrow + ' ' + sign + Math.abs(pct).toFixed(2) + '%</span></span>' +
+        '<span class="ovc-idx-name"><span class="cc">' + esc(it.cc || '') + '</span><span class="nm">' + esc(nm(nameObj)) + '</span></span>' +
+        '<span class="chg ' + cls + '">' + arrow + ' ' + sign + Math.abs(pct).toFixed(2) + '%</span>' +
+        '<span class="ovc-idx-val">' + fmtNum(it.price) + '</span>' +
       '</span>';
     }).join('');
-    el.innerHTML = headBase + '<span class="ovc-more">' + esc(t('seeAll', { n: items.length })) + ' <span aria-hidden="true">›</span></span></span>' +
-      '<span class="ovc-idx-grid">' + cells + '</span>' +
-      '<span class="ovc-foot"><span class="' + st.cls + '">' + esc(st.text) + '</span></span>';
-    $('#ovCardIndices').setAttribute('aria-label', t('ovIndicesLabel') + ' — ' + t('seeAll', { n: items.length }));
+    el.innerHTML = head +
+      '<span class="ov-body"><span class="ovc-idx-grid">' + cells + '</span>' +
+      '<span class="ovc-foot"><span class="' + st.cls + '">' + esc(st.text) + '</span>' +
+        '<span class="ovc-seeall">' + esc(t('seeAll', { n: items.length })) + ' <span aria-hidden="true">›</span></span></span></span>';
+    if (btn) btn.setAttribute('aria-label', t('ovIndicesLabel') + ' — ' + t('seeAll', { n: items.length }));
+    fitOvCards();
   }
 
   // ───────────────────────── language menu ─────────────────────────
@@ -738,6 +837,14 @@
     document.addEventListener('click', function (e) {
       var tabBtn = e.target.closest('.tab-btn');
       if (tabBtn) { go(tabBtn.getAttribute('data-tab')); return; }
+
+      // v3: 카드 순서 변경 버튼은 상세 화면으로 이동하지 않는다 (stopPropagation)
+      var moveBtn = e.target.closest('.ov-move');
+      if (moveBtn) {
+        e.stopPropagation();
+        if (!moveBtn.disabled) moveCard(moveBtn.getAttribute('data-card'), moveBtn.getAttribute('data-move') === 'up' ? -1 : 1);
+        return;
+      }
 
       var openCard = e.target.closest('[data-open]');
       if (openCard) { go(openCard.getAttribute('data-open')); return; }
@@ -826,6 +933,21 @@
       S.live = []; S.liveMode = 'snapshot'; S.liveStatus = ''; S.liveStatusErr = false;
       renderIndices();
     });
+
+    // v3: ▲ / ▼ 카드 이동 버튼 — 직접 리스너에서 stopPropagation 해서 카드 열기 클릭과 절대 섞이지 않게 한다
+    $$('.ov-move').forEach(function (b) {
+      b.addEventListener('click', function (e) {
+        e.stopPropagation();
+        if (b.disabled) return;
+        moveCard(b.getAttribute('data-card'), b.getAttribute('data-move') === 'up' ? -1 : 1);
+      });
+    });
+
+    var resizeT = 0;
+    window.addEventListener('resize', function () {
+      clearTimeout(resizeT);
+      resizeT = setTimeout(fitOvCards, 80);
+    });
   }
 
   function registerSW() {
@@ -842,6 +964,8 @@
     applyI18n();
     $$('.seg-btn').forEach(function (b) { b.classList.toggle('active', b.getAttribute('data-kind') === S.kind); });
     bindEvents();
+    applyCardOrder();
+    refreshMoveButtons();
     renderFortuneChips();
     renderFortune();
     renderOvWeather();

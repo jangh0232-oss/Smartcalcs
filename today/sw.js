@@ -1,5 +1,5 @@
-/* 오늘한눈 / DaySnap — service worker (offline app shell) */
-var CACHE = 'morning-pulse-v2';
+/* 오늘한눈 / DaySnap — service worker (offline app shell) · v3 */
+var CACHE = 'morning-pulse-v3';
 var SHELL = [
   './', './index.html', './privacy.html', './manifest.json',
   './css/style.css', './js/fortune.js', './js/i18n.js', './js/app.js',
