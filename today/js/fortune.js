@@ -186,9 +186,9 @@
     return (Math.imul(state, 1664525) + 1013904223) >>> 0;
   }
 
-  /** dateKey: 'YYYY-MM-DD' (local date) */
-  function compute(dateKey, kind, id) {
-    var seed = fnv1a(dateKey + '|' + kind + ':' + id);
+  /** dateKey: 'YYYY-MM-DD' (local date) · salt(선택, v5): 생년월일 — 있으면 개인화 시드 */
+  function compute(dateKey, kind, id, salt) {
+    var seed = fnv1a(dateKey + '|' + kind + ':' + id + (salt ? '|' + salt : ''));
     var s = seed;
     function next() { s = lcg(s); return s / 4294967296; }
     next(); // warm-up

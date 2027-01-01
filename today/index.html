@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>오늘한눈 — 날씨·운세·세계지수</title>
-  <meta name="description" content="오늘한눈( DaySnap / HoyEnUno / 今日ひとめ / 今日一览 ) — 날씨, 오늘의 나의 운세, 세계 종합주가지수(KOSPI·KOSDAQ·S&P 500·NASDAQ·Nikkei 225·Hang Seng·DAX)를 한눈에 보는 5개 언어 모바일 대시보드.">
+  <meta name="description" content="오늘한눈( DaySnap / HoyEnUno / 今日ひとめ / 今日一览 ) — 날씨, 생년월일로 보는 오늘의 나의 운세(하루·올해·평생), 세계 종합주가지수(KOSPI·KOSDAQ·S&P 500·NASDAQ·Nikkei 225·Hang Seng·DAX)를 한눈에 보는 5개 언어 모바일 대시보드.">
   <meta name="theme-color" content="#0a1725">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -128,11 +128,31 @@
           <h2 id="h-fortune"><span class="p-ico gold" aria-hidden="true">✦</span><span data-i18n="fortuneTitle">오늘의 나의 운세</span></h2>
           <span class="pill gold" id="fortuneDatePill"></span>
         </div>
-        <div class="seg" id="fortuneKindSeg" role="tablist">
-          <button class="seg-btn active" type="button" data-kind="zodiac" role="tab" data-i18n="kindZodiac">별자리</button>
-          <button class="seg-btn" type="button" data-kind="animal" role="tab" data-i18n="kindAnimal">띠</button>
+        <div class="bd-box" id="bdBox">
+          <div class="bd-row">
+            <label class="bd-field" for="bdInput">
+              <span class="bd-label" data-i18n="birthdateLabel">생년월일</span>
+              <input class="input bd-input" id="bdInput" type="date" min="1900-01-01" max="2100-12-31" autocomplete="bday" aria-label="생년월일" data-i18n-aria="birthdateLabel">
+            </label>
+            <button class="btn primary small bd-btn" id="bdView" type="button" data-i18n="bdView">운세 보기</button>
+            <button class="btn ghost small bd-btn" id="bdClear" type="button" data-i18n="bdClear">초기화</button>
+          </div>
+          <div class="bd-profile" id="bdProfile" aria-live="polite"></div>
+          <p class="bd-note" id="bdNote"><span class="bd-lock" aria-hidden="true">🔒</span><span data-i18n="bdNote">내 기기에만 저장 · 서버 전송 없음</span></p>
+          <p class="bd-rule" data-i18n="bdRule">띠·년주는 양력 기준이며 입춘(2월 4일 무렵) 이전 출생은 전년도 기준으로 계산합니다.</p>
         </div>
-        <div class="chips" id="fortuneChips" role="listbox"></div>
+        <div class="seg span-seg" id="fortuneSpanSeg" role="tablist" aria-label="Fortune range">
+          <button class="seg-btn span-tab active" type="button" data-span="day" role="tab" aria-selected="true" data-i18n="spanDay">오늘</button>
+          <button class="seg-btn span-tab" type="button" data-span="year" role="tab" aria-selected="false" id="spanYearBtn">올해 (2027)</button>
+          <button class="seg-btn span-tab" type="button" data-span="life" role="tab" aria-selected="false" data-i18n="spanLife">평생</button>
+        </div>
+        <div id="fortunePick">
+          <div class="seg" id="fortuneKindSeg" role="tablist">
+            <button class="seg-btn active" type="button" data-kind="zodiac" role="tab" data-i18n="kindZodiac">별자리</button>
+            <button class="seg-btn" type="button" data-kind="animal" role="tab" data-i18n="kindAnimal">띠</button>
+          </div>
+          <div class="chips" id="fortuneChips" role="listbox"></div>
+        </div>
         <div id="fortuneBody" class="stack"></div>
         <p class="src-note" data-i18n="fortuneNote"></p>
       </section>
@@ -199,6 +219,7 @@
   </div>
 
   <script src="js/fortune.js"></script>
+  <script src="js/fortune5.js"></script>
   <script src="js/i18n.js"></script>
   <script src="js/app.js"></script>
 </body>

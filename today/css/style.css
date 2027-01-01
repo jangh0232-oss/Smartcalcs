@@ -579,3 +579,124 @@ body[data-route="overview"] main { flex: 1 1 auto; }
   .ovc-idx-name { font-size: 11.5px; gap: 3px; }
   .ovc-idx .chg { font-size: 9.5px; padding: 1px 3px; }
 }
+
+/* ══════════════════════════════════════════════════════════════
+ * v5 — 생년월일 입력 바 · 별자리/띠/오행/라이프패스 배지 · 3단 서브탭(오늘·올해·평생)
+ * ══════════════════════════════════════════════════════════════ */
+.bd-box {
+  border-radius: var(--radius-sm); border: 1px solid var(--line);
+  background: linear-gradient(150deg, rgba(242, 193, 78, .10), rgba(7, 18, 30, .45) 60%);
+  padding: 11px 12px 10px; margin-bottom: 10px;
+}
+.bd-row { display: flex; align-items: flex-end; gap: 7px; flex-wrap: wrap; }
+.bd-field { display: flex; flex-direction: column; gap: 3px; flex: 1 1 150px; min-width: 0; }
+.bd-label { font-size: 11px; font-weight: 800; letter-spacing: .03em; color: var(--gold); }
+.bd-input {
+  color-scheme: dark; min-height: 40px; padding: 8px 10px; font-size: 14.5px; font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.bd-btn { flex: none; min-height: 40px; padding: 9px 12px; }
+.bd-profile { margin-top: 9px; }
+.bd-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.bd-chip {
+  display: inline-flex; align-items: center; gap: 4px; padding: 5px 9px; border-radius: 999px;
+  font-size: 12px; font-weight: 800; letter-spacing: -.005em; white-space: nowrap;
+  background: rgba(255, 255, 255, .06); border: 1px solid var(--line-strong); color: var(--text);
+}
+.bd-chip .bce { font-size: 13px; line-height: 1; }
+.bd-chip.zod { color: var(--gold); border-color: rgba(242, 193, 78, .45); background: rgba(242, 193, 78, .12); }
+.bd-chip.ani { color: #ffd9a0; border-color: rgba(255, 176, 122, .4); background: rgba(255, 176, 122, .10); }
+.bd-chip.el-wood { color: #34d399; border-color: rgba(34, 197, 139, .5); background: rgba(34, 197, 139, .13); }
+.bd-chip.el-fire { color: #ff9078; border-color: rgba(255, 122, 107, .5); background: rgba(255, 122, 107, .13); }
+.bd-chip.el-earth { color: var(--gold); border-color: rgba(242, 193, 78, .5); background: rgba(242, 193, 78, .13); }
+.bd-chip.el-metal { color: #dbe6f0; border-color: rgba(203, 213, 225, .5); background: rgba(203, 213, 225, .13); }
+.bd-chip.el-water { color: #6cc0ff; border-color: rgba(77, 163, 255, .5); background: rgba(77, 163, 255, .13); }
+.bd-chip.lp { color: #c4b5fd; border-color: rgba(167, 139, 250, .5); background: rgba(167, 139, 250, .13); }
+.bd-sub { margin-top: 6px; font-size: 11.5px; color: var(--muted); line-height: 1.4; font-weight: 600; }
+.bd-empty { margin: 0; font-size: 11.5px; color: var(--muted); line-height: 1.5; }
+.bd-note { display: flex; align-items: center; gap: 4px; margin: 7px 0 0; font-size: 11.5px; font-weight: 700; color: #7fe0b8; line-height: 1.35; }
+.bd-note .bd-lock { font-size: 11px; line-height: 1; }
+.bd-rule { margin: 3px 0 0; font-size: 10.5px; color: var(--faint); line-height: 1.45; }
+
+.span-seg { margin-bottom: 8px; }
+.span-seg .seg-btn { font-size: 13.5px; font-weight: 800; }
+#fortunePick[hidden] { display: none; }
+
+/* 메인 카드 — 생년월일 저장 시 개인화 배지(염소자리 · 개띠) */
+.ovc-sign-pair { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ovc-fx-sign.has-bd { font-size: 15.5px; gap: 5px; }
+.ovc-fx-sign.has-bd .ovc-grade { font-size: 10.5px; padding: 1px 6px; }
+
+/* 올해 — 상반기 / 하반기 흐름 */
+.fx-halves { display: flex; flex-direction: column; gap: 8px; }
+.fx-half {
+  border-radius: 13px; border: 1px solid var(--line); border-left: 3px solid var(--gold);
+  background: rgba(7, 18, 30, .5); padding: 10px 12px 11px; min-width: 0;
+}
+.fx-half.h2 { border-left-color: var(--emerald); }
+.fx-half .lk { font-size: 11.5px; font-weight: 800; letter-spacing: .04em; color: var(--gold); margin-bottom: 3px; }
+.fx-half.h2 .lk { color: var(--emerald); }
+.fx-half .lv { font-size: 15px; font-weight: 700; line-height: 1.45; letter-spacing: -.01em; }
+.yr-card .fx-sign { row-gap: 4px; }
+
+/* 평생 — 오행 인장 · 인생 흐름 3단계 */
+.lf-seal {
+  width: 84px; height: 84px; border-radius: 50%; flex: none; display: grid; place-items: center;
+  font-size: 38px; font-weight: 800; line-height: 1; letter-spacing: 0;
+  border: 2px solid var(--line-strong); background: rgba(7, 18, 30, .55);
+  box-shadow: inset 0 0 0 4px rgba(255, 255, 255, .04), 0 8px 18px rgba(0, 0, 0, .3);
+}
+.lf-seal.el-wood, .lf-el.el-wood { color: #34d399; }
+.lf-seal.el-fire, .lf-el.el-fire { color: #ff9078; }
+.lf-seal.el-earth, .lf-el.el-earth { color: var(--gold); }
+.lf-seal.el-metal, .lf-el.el-metal { color: #dbe6f0; }
+.lf-seal.el-water, .lf-el.el-water { color: #6cc0ff; }
+.lf-seal.el-wood { border-color: rgba(34, 197, 139, .6); background: rgba(34, 197, 139, .14); }
+.lf-seal.el-fire { border-color: rgba(255, 122, 107, .6); background: rgba(255, 122, 107, .14); }
+.lf-seal.el-earth { border-color: rgba(242, 193, 78, .6); background: rgba(242, 193, 78, .14); }
+.lf-seal.el-metal { border-color: rgba(203, 213, 225, .6); background: rgba(203, 213, 225, .14); }
+.lf-seal.el-water { border-color: rgba(77, 163, 255, .6); background: rgba(77, 163, 255, .14); }
+.ovc-grade.yy { background: var(--gold-dim); color: var(--gold); border-color: rgba(242, 193, 78, .35); }
+.lf-stages { display: flex; flex-direction: column; gap: 8px; }
+.lf-stage {
+  border-radius: 13px; border: 1px solid var(--line); border-left: 3px solid var(--gold);
+  background: rgba(7, 18, 30, .5); padding: 10px 12px 11px; min-width: 0;
+}
+.lf-stage.mid { border-left-color: var(--emerald); }
+.lf-stage.late { border-left-color: #7cc8ff; }
+.lf-stage-head { display: flex; align-items: center; gap: 6px; margin-bottom: 3px; }
+.lf-num {
+  width: 18px; height: 18px; border-radius: 50%; display: grid; place-items: center;
+  font-size: 10.5px; font-weight: 800; background: var(--gold-dim); color: var(--gold); flex: none;
+}
+.lf-stage.mid .lf-num { background: var(--emerald-dim); color: var(--emerald); }
+.lf-stage.late .lf-num { background: var(--down-dim); color: #7cc8ff; }
+.lf-stage .lk { font-size: 11.5px; font-weight: 800; letter-spacing: .04em; color: var(--gold); }
+.lf-stage.mid .lk { color: var(--emerald); }
+.lf-stage.late .lk { color: #7cc8ff; }
+.lf-stage .lv { font-size: 15px; font-weight: 700; line-height: 1.45; letter-spacing: -.01em; }
+.lf-hint { margin: 0; font-size: 11.5px; color: var(--muted); line-height: 1.5; }
+
+@media (max-width: 370px) {
+  .bd-box { padding: 10px 10px 9px; }
+  .bd-btn { padding: 9px 10px; font-size: 12px; }
+  .ovc-fx-sign.has-bd { font-size: 14px; gap: 4px; }
+  .ovc-fx-sign.has-bd .ovc-grade { font-size: 9.5px; padding: 1px 5px; }
+  .lf-seal { width: 70px; height: 70px; font-size: 31px; }
+}
+
+@media (min-width: 1024px) {
+  .bd-box { padding: 14px 16px 12px; max-width: 760px; }
+  .bd-profile { margin-top: 11px; }
+  .bd-chip { font-size: 13px; padding: 6px 11px; }
+  .bd-note { font-size: 12.5px; }
+  .bd-rule { font-size: 11px; }
+  .span-seg { max-width: 480px; }
+  .span-seg .seg-btn { font-size: 14.5px; }
+  .ovc-fx-sign.has-bd { font-size: 18px; gap: 8px; flex-wrap: wrap; white-space: normal; }
+  .ovc-fx-sign.has-bd .ovc-sign-pair { white-space: normal; overflow: visible; text-overflow: clip; }
+  .ovc-fx-sign.has-bd .ovc-grade { font-size: 12px; padding: 2px 8px; }
+  .fx-half .lv { font-size: 16.5px; }
+  .lf-seal { width: 100px; height: 100px; font-size: 46px; }
+  .lf-stage .lv { font-size: 16.5px; }
+}

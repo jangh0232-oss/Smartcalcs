@@ -1,8 +1,8 @@
-/* 오늘한눈 / DaySnap — service worker (offline app shell) · v4 */
-var CACHE = 'morning-pulse-v4';
+/* 오늘한눈 / DaySnap — service worker (offline app shell) · v5 */
+var CACHE = 'morning-pulse-v5';
 var SHELL = [
   './', './index.html', './privacy.html', './manifest.json',
-  './css/style.css', './js/fortune.js', './js/i18n.js', './js/app.js',
+  './css/style.css', './js/fortune.js', './js/fortune5.js', './js/i18n.js', './js/app.js',
   './data/indices.json',
   './icons/icon-192.png', './icons/icon-512.png', './icons/favicon.png', './icons/apple-touch-icon.png'
 ];

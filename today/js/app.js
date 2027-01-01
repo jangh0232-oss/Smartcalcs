@@ -2,11 +2,13 @@
  * v2: "한눈에(Overview)" 3-card home + full-screen detail views (weather / fortune / indices)
  *     with hash routing (#weather, #fortune, #indices) so the browser back button works.
  * v3: larger type on the overview cards, equal-height 1:1:1 cards filling the first screen,
- *     and ▲ / ▼ reorder buttons per card (order persisted in localStorage). */
+ *     and ▲ / ▼ reorder buttons per card (order persisted in localStorage).
+ * v5: birth date (localStorage only, never sent) → 3-range fortune tabs (today / this year / lifetime)
+ *     with auto zodiac · birth animal · natal five-element · life-path badges. */
 (function () {
   'use strict';
 
-  var F = window.MPFortune, T = window.MPI18N;
+  var F = window.MPFortune, F5 = window.MPFortune5, T = window.MPI18N;
   var $ = function (s, r) { return (r || document).querySelector(s); };
   var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
 
@@ -73,6 +75,18 @@
     }
   };
 
+  var BD_KEY = 'morning_pulse_birthdate';
+  function readBirthdate() {
+    try {
+      var v = localStorage.getItem(BD_KEY);
+      if (v && F5 && F5.parseBirth(v)) return v;
+    } catch (e) {}
+    return null;
+  }
+  function writeBirthdate(v) {
+    try { if (v) localStorage.setItem(BD_KEY, v); else localStorage.removeItem(BD_KEY); } catch (e) {}
+  }
+
   var storedLang = LS.get('mp_lang', 'ko');
   var S = {
     lang: LANGS.indexOf(storedLang) >= 0 ? storedLang : 'ko',
@@ -84,9 +98,21 @@
     weather: null, weatherAt: 0, fromCache: false, weatherKey: '', weatherErr: false,
     snapshot: null, snapshotErr: false,
     live: [], liveMode: 'snapshot', liveCfg: LS.get('mp_live', { provider: 'twelvedata', key: '' }) || { provider: 'twelvedata', key: '' },
-    liveStatus: '', liveStatusErr: false, liveAt: 0
+    liveStatus: '', liveStatusErr: false, liveAt: 0,
+    span: 'day', birthdate: null, profile: null, manualFid: null, manualKind: null
   };
   if (!S.fid || typeof S.fid !== 'object') S.fid = { zodiac: 'capricorn', animal: 'dog' };
+
+  // v5: 생년월일(localStorage에만 저장, 서버 전송 없음) → 별자리·띠·오행·라이프패스
+  S.birthdate = readBirthdate();
+  S.profile = S.birthdate ? F5.profileOf(S.birthdate) : null;
+  if (S.profile) {
+    S.manualFid = { zodiac: S.fid.zodiac, animal: S.fid.animal };
+    S.manualKind = S.kind;
+    S.fid.zodiac = S.profile.zodiac;
+    S.fid.animal = S.profile.animal;
+    S.kind = 'zodiac';
+  }
 
   // ───────────────────────── overview card order (v3) ─────────────────────────
   var CARD_KEYS = ['weather', 'fortune', 'indices'];
@@ -145,6 +171,14 @@
     $('#view-overview').setAttribute('aria-label', t('tabOverview'));
     renderHeaderDate();
     buildCitySelect();
+    applyFortuneStaticLabels();
+  }
+
+  // v5: 탭 라벨의 연도({y})와 날짜 입력 max를 해마다 맞춤
+  function applyFortuneStaticLabels() {
+    var y = new Date().getFullYear();
+    var sy = $('#spanYearBtn'); if (sy) sy.textContent = t('spanYear', { y: y });
+    var inp = $('#bdInput'); if (inp) inp.setAttribute('max', F.dateKeyOf(new Date()));
   }
 
   function renderHeaderDate() {
@@ -394,23 +428,127 @@
     centerActiveChip();
   }
 
-  function renderFortune() {
-    var item = fortuneItem();
-    var dateKey = F.dateKeyOf(new Date());
-    var r = F.compute(dateKey, S.kind, item.id);
-    var g = F.grade(r.total);
-    var info = S.kind === 'zodiac' ? F.ZODIAC_INFO[item.id] : F.ANIMAL_INFO[item.id];
-    var trait = S.kind === 'zodiac' ? F.ZODIAC_TRAIT[item.id] : null;
+  // ───────────────────────── v5: birth date helpers ─────────────────────────
+  function zodiacObj(id) {
+    for (var i = 0; i < F.ZODIACS.length; i++) if (F.ZODIACS[i].id === id) return F.ZODIACS[i];
+    return F.ZODIACS[9];
+  }
+  function animalObj(id) {
+    for (var i = 0; i < F.ANIMALS.length; i++) if (F.ANIMALS[i].id === id) return F.ANIMALS[i];
+    return F.ANIMALS[10];
+  }
+  function animalLabel(id) { return nm(animalObj(id).name) + (t('animalSuffix') || ''); }
+  function elementName(el) { return (F5.ELEMENT_NAME[el] && (F5.ELEMENT_NAME[el][S.lang] || F5.ELEMENT_NAME[el].en)) || el; }
+  function yinYangName(yy) { return (F5.YINYANG[yy] && (F5.YINYANG[yy][S.lang] || F5.YINYANG[yy].en)) || yy; }
 
-    var rows = [
-      { k: t('money'), v: r.money },
-      { k: t('love'), v: r.love },
-      { k: t('health'), v: r.health }
-    ].map(function (x) {
+  function currentFortuneItem() { return S.profile ? zodiacObj(S.profile.zodiac) : fortuneItem(); }
+  function currentFortuneKind() { return S.profile ? 'zodiac' : S.kind; }
+  function dailyResult(item) {
+    var dateKey = F.dateKeyOf(new Date());
+    if (S.profile) return F.compute(dateKey, 'zodiac', S.profile.zodiac, S.birthdate);
+    return F.compute(dateKey, S.kind, item.id);
+  }
+
+  function syncKindSeg() {
+    $$('#fortuneKindSeg .seg-btn').forEach(function (b) { b.classList.toggle('active', b.getAttribute('data-kind') === S.kind); });
+  }
+
+  function renderBirthProfile() {
+    var box = $('#bdProfile'); if (!box) return;
+    if (S.profile) {
+      var p = S.profile, z = zodiacObj(p.zodiac), a = animalObj(p.animal);
+      var lpKey = F5.lifepathText(p.lifePath);
+      box.innerHTML =
+        '<div class="bd-chips">' +
+          '<span class="bd-chip zod"><span class="bce" aria-hidden="true">' + z.emoji + '</span>' + esc(nm(z.name)) + '</span>' +
+          '<span class="bd-chip ani"><span class="bce" aria-hidden="true">' + a.emoji + '</span>' + esc(animalLabel(p.animal)) + '</span>' +
+          '<span class="bd-chip el el-' + p.element + '">' + esc(elementName(p.element)) + ' · ' + esc(yinYangName(p.yinYang)) + '</span>' +
+          '<span class="bd-chip lp">' + esc(t('lifePathLabel')) + ' ' + p.lifePath + '</span>' +
+        '</div>' +
+        '<div class="bd-sub">' + esc(S.lang === 'ko' ? p.ganjiKo + '년' : p.ganjiHanja) + (lpKey ? ' · ' + esc(nm(lpKey)) : '') + '</div>';
+    } else {
+      box.innerHTML = '<p class="bd-empty">' + esc(t('bdEmpty')) + '</p>';
+    }
+    var pick = $('#fortunePick'); if (pick) pick.hidden = !!S.profile;
+    var inp = $('#bdInput'); if (inp && document.activeElement !== inp) inp.value = S.birthdate || '';
+  }
+
+  function applyBirthdate(v) {
+    var p = F5.profileOf(v);
+    if (!p) return false;
+    if (!S.manualFid) { S.manualFid = { zodiac: S.fid.zodiac, animal: S.fid.animal }; S.manualKind = S.kind; }
+    S.birthdate = v; S.profile = p;
+    writeBirthdate(v);
+    S.fid.zodiac = p.zodiac; S.fid.animal = p.animal; S.kind = 'zodiac';
+    LS.set('mp_fid', S.fid); LS.set('mp_fkind', 'zodiac');
+    syncKindSeg();
+    renderFortuneChips();
+    renderFortune();
+    return true;
+  }
+
+  function clearBirthdate() {
+    S.birthdate = null; S.profile = null;
+    writeBirthdate(null);
+    if (S.manualFid) { S.fid.zodiac = S.manualFid.zodiac; S.fid.animal = S.manualFid.animal; }
+    if (S.manualKind) S.kind = S.manualKind;
+    S.manualFid = null; S.manualKind = null;
+    LS.set('mp_fid', S.fid); LS.set('mp_fkind', S.kind);
+    var inp = $('#bdInput'); if (inp) inp.value = '';
+    syncKindSeg();
+    renderFortuneChips();
+    renderFortune();
+  }
+
+  function renderFortune() {
+    renderBirthProfile();
+    var span = S.span || 'day';
+    $$('#fortuneSpanSeg .span-tab').forEach(function (b) {
+      var on = b.getAttribute('data-span') === span;
+      b.classList.toggle('active', on);
+      b.setAttribute('aria-selected', on ? 'true' : 'false');
+    });
+    if (span === 'year') renderFortuneYear();
+    else if (span === 'life') renderFortuneLife();
+    else renderFortuneDay();
+    var pillFmt = new Intl.DateTimeFormat(LOCALE[S.lang], { month: 'short', day: 'numeric' });
+    $('#fortuneDatePill').textContent = pillFmt.format(new Date());
+    renderOvFortune();
+    syncNativeFortune();
+    requestAnimationFrame(centerActiveChip);
+  }
+
+  function fxLinesHtml(items) {
+    return '<div class="fx-lines">' + items.map(function (x) {
+      return '<div class="fx-line-item ' + x.k + '"><div class="lk">' + esc(x.label) + '</div><div class="lv">' + esc(x.text) + '</div></div>';
+    }).join('') + '</div>';
+  }
+
+  function scoreRowsHtml(items) {
+    return items.map(function (x) {
       return '<div class="score-row"><span class="k">' + esc(x.k) + '</span><span class="bar"><i style="width:' + x.v + '%"></i></span><span class="v">' + x.v + '</span></div>';
     }).join('');
+  }
 
-    var sub = nm(item.name) + (trait ? ' · ' + t('keyword') + ' ' + nm(trait) : '') + ' · ' + dateKey;
+  // v5: 오늘 — 생년월일이 있으면 생년월일+날짜 시드로 개인화
+  function renderFortuneDay() {
+    var item = currentFortuneItem();
+    var kind = currentFortuneKind();
+    var dateKey = F.dateKeyOf(new Date());
+    var r = dailyResult(item);
+    var g = F.grade(r.total);
+    var info = kind === 'zodiac' ? F.ZODIAC_INFO[item.id] : F.ANIMAL_INFO[item.id];
+    var trait = kind === 'zodiac' ? F.ZODIAC_TRAIT[item.id] : null;
+
+    var rows = scoreRowsHtml([
+      { k: t('money'), v: r.money }, { k: t('love'), v: r.love }, { k: t('health'), v: r.health }
+    ]);
+
+    var subParts = [nm(item.name)];
+    if (S.profile) subParts.push(animalLabel(S.profile.animal));
+    if (trait) subParts.push(t('keyword') + ' ' + nm(trait));
+    subParts.push(dateKey);
+    var sub = subParts.join(' · ');
 
     var fxCardHtml =
       '<div class="fx-card">' +
@@ -422,10 +560,9 @@
         '</div>' +
       '</div>';
 
-    // v3: 총운·금전운·애정운·건강운 각각의 콕 짚는 한 마디
-    var linesHtml = '<div class="fx-lines">' + ['total', 'money', 'love', 'health'].map(function (k) {
-      return '<div class="fx-line-item ' + k + '"><div class="lk">' + esc(t(k)) + '</div><div class="lv">' + esc(nm(r.lines[k])) + '</div></div>';
-    }).join('') + '</div>';
+    var linesHtml = fxLinesHtml(['total', 'money', 'love', 'health'].map(function (k) {
+      return { k: k, label: t(k), text: nm(r.lines[k]) };
+    }));
 
     var luckyHtml =
       '<div class="lucky">' +
@@ -433,22 +570,109 @@
         '<div class="lucky-item"><span class="lucky-num">' + r.luckyNumber + '</span><div><div class="lk">' + esc(t('luckyNumber')) + '</div><div class="lv">' + r.luckyNumber + '</div></div></div>' +
       '</div>';
 
-    var html =
+    $('#fortuneBody').innerHTML =
       '<div class="detail-cols">' +
         '<div class="dcol stack">' + fxCardHtml + linesHtml + '</div>' +
         '<div class="dcol stack"><div class="scores">' + rows + '</div>' + luckyHtml + '</div>' +
       '</div>';
+  }
 
-    $('#fortuneBody').innerHTML = html;
-    var pillFmt = new Intl.DateTimeFormat(LOCALE[S.lang], { month: 'short', day: 'numeric' });
-    $('#fortuneDatePill').textContent = pillFmt.format(new Date());
-    renderOvFortune();
-    syncNativeFortune();
+  // v5: 올해 — 연간 점수 + 올해의 한 줄 + 총운·재물/사업·관계/애정·건강 + 상반기/하반기
+  function renderFortuneYear() {
+    var year = new Date().getFullYear();
+    var item = currentFortuneItem();
+    var salt = S.profile ? (S.birthdate + '|' + S.profile.zodiac + '|' + S.profile.animal) : (S.kind + ':' + item.id);
+    var r = F5.computeYear(year, salt);
+    var g = F.grade(r.total);
+    var yrLabel = F5.yearLabel(year, S.lang);
+
+    var rows = scoreRowsHtml([
+      { k: t('yearWealth'), v: r.wealth }, { k: t('yearBond'), v: r.bond }, { k: t('health'), v: r.health }
+    ]);
+
+    var subParts = [item.emoji + ' ' + nm(item.name)];
+    if (S.profile) subParts.push(animalLabel(S.profile.animal));
+    subParts.push(String(year));
+
+    var fxCardHtml =
+      '<div class="fx-card yr-card">' +
+        scoreBadge(r.total, 'fx-score', 'fxGrad', t('scoreYear')) +
+        '<div class="fx-main">' +
+          '<div class="fx-sign">' + esc(yrLabel) + '<span class="ovc-grade">' + esc(nm(g.label)) + '</span></div>' +
+          '<div class="fx-headline">' + esc(nm(r.core)) + '</div>' +
+          '<div class="fx-sub">' + esc(subParts.join(' · ')) + '</div>' +
+        '</div>' +
+      '</div>';
+
+    var linesHtml = fxLinesHtml([
+      { k: 'total', label: t('total'), text: nm(r.totalLine) },
+      { k: 'money', label: t('yearWealth'), text: nm(r.wealthLine) },
+      { k: 'love', label: t('yearBond'), text: nm(r.bondLine) },
+      { k: 'health', label: t('health'), text: nm(r.healthLine) }
+    ]);
+
+    var halvesHtml =
+      '<div class="fx-halves">' +
+        '<div class="fx-half h1"><div class="lk">' + esc(t('half1')) + '</div><div class="lv">' + esc(nm(r.h1)) + '</div></div>' +
+        '<div class="fx-half h2"><div class="lk">' + esc(t('half2')) + '</div><div class="lv">' + esc(nm(r.h2)) + '</div></div>' +
+      '</div>';
+
+    $('#fortuneBody').innerHTML =
+      '<div class="detail-cols">' +
+        '<div class="dcol stack">' + fxCardHtml + linesHtml + '</div>' +
+        '<div class="dcol stack"><div class="scores">' + rows + '</div>' + halvesHtml + '</div>' +
+      '</div>';
+  }
+
+  // v5: 평생 — 타고난 오행·기질 + 재물 그릇 + 인연/가정 + 건강 체질 + 초년·중년·말년
+  function renderFortuneLife() {
+    var fallbackAnimal = S.profile ? S.profile.animal : S.fid.animal;
+    var lp = F5.lifeProfile(S.profile, fallbackAnimal);
+    var tx = F5.lifeTexts(lp);
+    var el = lp.element;
+    var lpKey = lp.lifePath ? F5.lifepathText(lp.lifePath) : null;
+    var subParts = [];
+    if (lp.hasBirth) {
+      subParts.push(S.lang === 'ko' ? lp.ganjiKo + '년' : lp.ganjiHanja);
+      subParts.push(t('lifePathLabel') + ' ' + lp.lifePath + (lpKey ? ' — ' + nm(lpKey) : ''));
+    }
+    var a = animalObj(lp.animal);
+    subParts.push(a.emoji + ' ' + animalLabel(lp.animal));
+
+    var fxCardHtml =
+      '<div class="fx-card lf-card">' +
+        '<span class="lf-seal el-' + el + '" aria-hidden="true">' + F5.ELEMENT_HANJA[el] + '</span>' +
+        '<div class="fx-main">' +
+          '<div class="fx-sign"><span class="lf-el el-' + el + '">' + esc(elementName(el)) + '</span>' +
+            (lp.yinYang ? '<span class="ovc-grade yy">' + esc(yinYangName(lp.yinYang)) + '</span>' : '') + '</div>' +
+          '<div class="fx-headline">' + esc(nm(tx.title)) + '</div>' +
+          '<div class="fx-sub">' + esc(subParts.join(' · ')) + '</div>' +
+        '</div>' +
+      '</div>';
+
+    var linesHtml = fxLinesHtml([
+      { k: 'total', label: t('lifeNatal'), text: nm(tx.personality) },
+      { k: 'money', label: t('lifeWealth'), text: nm(tx.wealth) },
+      { k: 'love', label: t('lifeBond'), text: nm(tx.bond) },
+      { k: 'health', label: t('lifeHealth'), text: nm(tx.health) }
+    ]);
+
+    var stages = ['early', 'mid', 'late'].map(function (k, i) {
+      return '<div class="lf-stage ' + k + '"><div class="lf-stage-head"><span class="lf-num">' + (i + 1) + '</span><span class="lk">' + esc(t('life' + k.charAt(0).toUpperCase() + k.slice(1))) + '</span></div><div class="lv">' + esc(nm(tx[k])) + '</div></div>';
+    }).join('');
+
+    var hint = lp.hasBirth ? '' : '<p class="lf-hint">' + esc(t('lifeDefaultNote')) + '</p>';
+
+    $('#fortuneBody').innerHTML =
+      '<div class="detail-cols">' +
+        '<div class="dcol stack">' + fxCardHtml + linesHtml + '</div>' +
+        '<div class="dcol stack"><div class="sub-title">' + esc(t('lifeStages')) + '</div><div class="lf-stages">' + stages + '</div>' + hint + '</div>' +
+      '</div>';
   }
 
   function syncNativeFortune() {
     try {
-      if (window.AndroidBridge && AndroidBridge.setFortuneSign) AndroidBridge.setFortuneSign(S.kind, S.fid[S.kind]);
+      if (window.AndroidBridge && AndroidBridge.setFortuneSign) AndroidBridge.setFortuneSign(currentFortuneKind(), currentFortuneItem().id);
     } catch (e) {}
   }
   function syncNativeCity() {
@@ -688,8 +912,9 @@
     });
   }
 
-  // v3: 깔끔한 원형 점수 배지 — 큰 숫자(94점) + 작은 라벨(오늘 운세)
-  function scoreBadge(score, cls, gradId) {
+  // v3: 깔끔한 원형 점수 배지 — 큰 숫자(94점) + 작은 라벨(오늘 운세 / 올해 운세)
+  function scoreBadge(score, cls, gradId, labelText) {
+    var label = labelText || t('scoreLabel');
     var R = 26, C = 2 * Math.PI * R;
     var off = C * (1 - score / 100);
     var svg = '<svg viewBox="0 0 64 64" aria-hidden="true">' +
@@ -697,8 +922,8 @@
       '<circle cx="32" cy="32" r="' + R + '" fill="none" stroke="rgba(255,255,255,.11)" stroke-width="6"/>' +
       '<circle cx="32" cy="32" r="' + R + '" fill="none" stroke="url(#' + gradId + ')" stroke-width="6" stroke-linecap="round" stroke-dasharray="' + C.toFixed(1) + '" stroke-dashoffset="' + off.toFixed(1) + '"/>' +
       '</svg>';
-    return '<span class="score-badge ' + cls + '" role="img" aria-label="' + esc(t('scoreLabel') + ' ' + score + t('scoreUnit').trim()) + '">' + svg +
-      '<span class="score-in"><span class="score-k">' + esc(t('scoreLabel')) + '</span>' +
+    return '<span class="score-badge ' + cls + '" role="img" aria-label="' + esc(label + ' ' + score + t('scoreUnit').trim()) + '">' + svg +
+      '<span class="score-in"><span class="score-k">' + esc(label) + '</span>' +
       '<span class="score-n">' + score + '<span class="score-u">' + esc(t('scoreUnit')) + '</span></span></span></span>';
   }
 
@@ -749,10 +974,19 @@
   function renderOvFortune() {
     var el = $('#ovFortune'); if (!el) return;
     var btn = document.getElementById(CARD_OPEN_IDS.fortune);
-    var item = fortuneItem();
-    var dateKey = F.dateKeyOf(new Date());
-    var r = F.compute(dateKey, S.kind, item.id);
+    var item = currentFortuneItem();
+    var r = dailyResult(item);
     var g = F.grade(r.total);
+    // v5: 생년월일이 저장돼 있으면 별자리·띠 배지에 개인화 표시 (예: ♑ 염소자리 · 🐶 개띠)
+    var signHtml, signText;
+    if (S.profile) {
+      var z = zodiacObj(S.profile.zodiac), a = animalObj(S.profile.animal);
+      signText = nm(z.name) + ' · ' + animalLabel(S.profile.animal);
+      signHtml = '<span class="ovc-sign-pair">' + z.emoji + ' ' + esc(nm(z.name)) + ' · ' + a.emoji + ' ' + esc(animalLabel(S.profile.animal)) + '</span>';
+    } else {
+      signText = nm(item.name);
+      signHtml = item.emoji + ' ' + esc(nm(item.name));
+    }
     // v3: 총운 + 금전운 + (애정운 또는 건강운, 날짜 시드에 따라 교대) — 콕 짚는 세 줄
     var thirdKey = r.third === 'health' ? 'health' : 'love';
     var bullets = [
@@ -765,10 +999,10 @@
     el.innerHTML = ovHead('✦', t('fortuneTitle'), 'gold') +
       '<span class="ov-body"><span class="ovc-fx">' +
         scoreBadge(r.total, 'ov-score', 'ovFxGrad') +
-        '<span class="ovc-fx-sign">' + item.emoji + ' ' + esc(nm(item.name)) + '<span class="ovc-grade">' + esc(nm(g.label)) + '</span></span>' +
+        '<span class="ovc-fx-sign' + (S.profile ? ' has-bd' : '') + '">' + signHtml + '<span class="ovc-grade">' + esc(nm(g.label)) + '</span></span>' +
         '<span class="ovc-fx-list">' + bullets + '</span>' +
       '</span></span>';
-    if (btn) btn.setAttribute('aria-label', t('fortuneTitle') + ': ' + nm(item.name) + ' ' + r.total + t('scoreUnit').trim() + ' — ' + t('detailSee'));
+    if (btn) btn.setAttribute('aria-label', t('fortuneTitle') + ': ' + signText + ' ' + r.total + t('scoreUnit').trim() + ' — ' + t('detailSee'));
     fitOvCards();
   }
 
@@ -837,6 +1071,26 @@
     document.addEventListener('click', function (e) {
       var tabBtn = e.target.closest('.tab-btn');
       if (tabBtn) { go(tabBtn.getAttribute('data-tab')); return; }
+
+      // v5: 운세 3단 서브탭 (오늘 · 올해 · 평생)
+      var spanTab = e.target.closest('.span-tab');
+      if (spanTab) {
+        var sp = spanTab.getAttribute('data-span');
+        if (sp && sp !== S.span) { S.span = sp; renderFortune(); }
+        return;
+      }
+
+      // v5: 생년월일 [운세 보기] / [초기화]
+      var bdViewBtn = e.target.closest('#bdView');
+      if (bdViewBtn) {
+        var bv = ($('#bdInput') && $('#bdInput').value) || '';
+        if (bv) applyBirthdate(bv);
+        var fb = $('#fortuneBody');
+        if (fb && fb.scrollIntoView) fb.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        return;
+      }
+      var bdClearBtn = e.target.closest('#bdClear');
+      if (bdClearBtn) { clearBirthdate(); return; }
 
       // v3: 카드 순서 변경 버튼은 상세 화면으로 이동하지 않는다 (stopPropagation)
       var moveBtn = e.target.closest('.ov-move');
@@ -921,6 +1175,15 @@
 
     $('#refreshWeather').addEventListener('click', function () { loadWeather(); });
 
+    // v5: 생년월일 날짜 선택 즉시 기기에 저장(localStorage) + 운세 갱신
+    var bdInputEl = $('#bdInput');
+    if (bdInputEl) {
+      bdInputEl.addEventListener('change', function () {
+        var v = bdInputEl.value;
+        if (v && F5.parseBirth(v)) applyBirthdate(v);
+      });
+    }
+
     $('#liveSave').addEventListener('click', function () {
       S.liveCfg = { provider: $('#liveProvider').value, key: ($('#liveKey').value || '').trim() };
       LS.set('mp_live', S.liveCfg);
@@ -962,7 +1225,7 @@
 
   async function init() {
     applyI18n();
-    $$('.seg-btn').forEach(function (b) { b.classList.toggle('active', b.getAttribute('data-kind') === S.kind); });
+    syncKindSeg();
     bindEvents();
     applyCardOrder();
     refreshMoveButtons();
