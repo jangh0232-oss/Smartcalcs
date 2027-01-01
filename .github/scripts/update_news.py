@@ -113,6 +113,8 @@ def parse_items(xml):
         pub = iso_utc(dm.group(1)) if dm else ""
         if src and title.endswith(" - " + src):
             title = title[: -(len(src) + 3)].strip()
+        # 일부 피드는 제목 끝에 출처 URL 이 붙는다: "제목 - https://example.com/..." → 제거
+        title = re.sub(r"\s+-\s+https?://\S+\s*$", "", title).strip()
         if not title or not link.startswith("http"):
             continue
         out.append({"t": title, "s": src, "u": link, "p": pub})
