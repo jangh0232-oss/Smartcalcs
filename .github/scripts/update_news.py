@@ -1,11 +1,13 @@
 #!/usr/bin/env python3
-"""오늘한눈 / DaySnap — 오늘의 뉴스 JSON 생성기 (v15 · 15개 언어 + 필리핀 영어(en-ph))
+"""데이스냅 / DaySnap — 오늘의 뉴스 JSON 생성기 (v16 · 15개 언어 + 국가별 현지 에디션 74개)
 
 Google News RSS(무료·키 없음)에서 언어별 헤드라인을 받아 today/data/news.json 하나로 묶는다.
 앱은 이 정적 JSON만 받으므로 브라우저 CORS·API 키·요금이 전혀 없다 (0원).
 
 - 수집: 언어별 7개 피드(종합 top + 6개 분야 topic)
     ko en es ja zh fr de ru hi   +   id ms th vi my fil   (+ 필리핀 영어 에디션 en-ph)
+    + v16 국가별 현지 에디션 58개: 아프리카 32 · 남미+멕시코 14 · 유럽 10 · 필리핀어/영어(en-ph)
+      (ng en-ng, et am-et, eg ar-eg, br pt-br, mx es-mx, it it-it, pl pl-pl, se sv-se …)
     · Google News 에 그 언어 에디션이 있는 언어는 Google News RSS 토픽 피드로 받는다.
     · 말레이시아(ms)는 TECHNOLOGY 토픽 피드가 비어 있어 'teknologi' 검색 피드로 채운다.
     · 미얀마(my)는 Google News 에 버마어 에디션이 없다 → 버마어 현지 매체 RSS
@@ -23,6 +25,7 @@ Google News RSS(무료·키 없음)에서 언어별 헤드라인을 받아 today
   python3 build_news_json.py --out work/morning_pulse/web/data/news.json
 """
 import argparse
+import concurrent.futures as cf
 import datetime as dt
 import html
 import json
@@ -53,12 +56,87 @@ EDITION = {
     "fil": "hl=fil&gl=PH&ceid=PH:fil",   # 필리핀 현지 매체 + 현지어 우선(CUSTOM_FEEDS) + Google 보충
     "en-ph": "hl=en-PH&gl=PH&ceid=PH:en",
 }
+# v16: 아프리카 32 · 남미+멕시코 14 · 유럽 10 국가별 현지 에디션
+EDITION_V16 = {
+    'en-ng': 'hl=en-NG&gl=NG&ceid=NG:en',
+    'am-et': 'hl=am&gl=ET&ceid=ET:am',
+    'ar-eg': 'hl=ar&gl=EG&ceid=EG:ar',
+    'fr-cd': 'hl=fr&gl=CD&ceid=CD:fr',
+    'sw-tz': 'hl=sw&gl=TZ&ceid=TZ:sw',
+    'en-za': 'hl=en-ZA&gl=ZA&ceid=ZA:en',
+    'sw-ke': 'hl=sw&gl=KE&ceid=KE:sw',
+    'ar-sd': 'hl=ar&gl=SD&ceid=SD:ar',
+    'en-ug': 'hl=en&gl=UG&ceid=UG:en',
+    'ar-dz': 'hl=ar&gl=DZ&ceid=DZ:ar',
+    'pt-ao': 'hl=pt-PT&gl=AO&ceid=AO:pt',
+    'ar-ma': 'hl=ar&gl=MA&ceid=MA:ar',
+    'pt-mz': 'hl=pt-PT&gl=MZ&ceid=MZ:pt',
+    'en-gh': 'hl=en-GH&gl=GH&ceid=GH:en',
+    'fr-mg': 'hl=fr&gl=MG&ceid=MG:fr',
+    'fr-ci': 'hl=fr&gl=CI&ceid=CI:fr',
+    'fr-cm': 'hl=fr&gl=CM&ceid=CM:fr',
+    'fr-ne': 'hl=fr&gl=NE&ceid=NE:fr',
+    'fr-ml': 'hl=fr&gl=ML&ceid=ML:fr',
+    'fr-bf': 'hl=fr&gl=BF&ceid=BF:fr',
+    'en-mw': 'hl=en-MW&gl=MW&ceid=MW:en',
+    'en-zm': 'hl=en-ZM&gl=ZM&ceid=ZM:en',
+    'fr-td': 'hl=fr&gl=TD&ceid=TD:fr',
+    'ar-so': 'hl=ar&gl=SO&ceid=SO:ar',
+    'en-so': 'hl=en&gl=SO&ceid=SO:en',
+    'fr-sn': 'hl=fr&gl=SN&ceid=SN:fr',
+    'en-zw': 'hl=en-ZW&gl=ZW&ceid=ZW:en',
+    'fr-gn': 'hl=fr&gl=GN&ceid=GN:fr',
+    'fr-bj': 'hl=fr&gl=BJ&ceid=BJ:fr',
+    'en-rw': 'hl=en&gl=RW&ceid=RW:en',
+    'fr-bi': 'hl=fr&gl=BI&ceid=BI:fr',
+    'en-ss': 'hl=en&gl=SS&ceid=SS:en',
+    'ar-tn': 'hl=ar&gl=TN&ceid=TN:ar',
+    'pt-br': 'hl=pt-BR&gl=BR&ceid=BR:pt-419',
+    'es-mx': 'hl=es-419&gl=MX&ceid=MX:es-419',
+    'es-ar': 'hl=es-419&gl=AR&ceid=AR:es-419',
+    'es-cl': 'hl=es-419&gl=CL&ceid=CL:es-419',
+    'es-co': 'hl=es-419&gl=CO&ceid=CO:es-419',
+    'es-pe': 'hl=es-419&gl=PE&ceid=PE:es-419',
+    'es-ve': 'hl=es-419&gl=VE&ceid=VE:es-419',
+    'es-ec': 'hl=es-419&gl=EC&ceid=EC:es-419',
+    'es-bo': 'hl=es-419&gl=BO&ceid=BO:es-419',
+    'es-py': 'hl=es-419&gl=PY&ceid=PY:es-419',
+    'es-uy': 'hl=es-419&gl=UY&ceid=UY:es-419',
+    'nl-sr': 'hl=nl&gl=SR&ceid=SR:nl',
+    'en-gy': 'hl=en&gl=GY&ceid=GY:en',
+    'fr-gf': 'hl=fr&gl=GF&ceid=GF:fr',
+    'it-it': 'hl=it&gl=IT&ceid=IT:it',
+    'uk-ua': 'hl=uk&gl=UA&ceid=UA:uk',
+    'pl-pl': 'hl=pl&gl=PL&ceid=PL:pl',
+    'ro-ro': 'hl=ro&gl=RO&ceid=RO:ro',
+    'nl-nl': 'hl=nl&gl=NL&ceid=NL:nl',
+    'nl-be': 'hl=nl&gl=BE&ceid=BE:nl',
+    'fr-be': 'hl=fr&gl=BE&ceid=BE:fr',
+    'cs-cz': 'hl=cs&gl=CZ&ceid=CZ:cs',
+    'el-gr': 'hl=el&gl=GR&ceid=GR:el',
+    'pt-pt': 'hl=pt-PT&gl=PT&ceid=PT:pt',
+    'sv-se': 'hl=sv&gl=SE&ceid=SE:sv',
+}
+EDITION.update(EDITION_V16)
+OUT_LANGS = LANGS + EXTRA_EDITIONS + list(EDITION_V16.keys())
 # Google News 에 그 언어 에디션이 없거나 토픽 피드가 비는 경우의 보충용 검색어 (구글 뉴스 검색 피드)
 SEARCH_FALLBACK = {
     "ms": {"tech": "teknologi"},
 }
 # 현지어 매체 RSS — (feed URL, 출처 표기)
 CUSTOM_FEEDS = {
+    # v16: 스와힐리어·암하라어는 Google News 에 현지어 에디션이 없어 현지어 매체 RSS 로 먼저 채운다.
+    "sw-ke": [
+        ("https://feeds.bbci.co.uk/swahili/rss.xml", "BBC Swahili"),
+        ("https://www.rfi.fr/sw/rss", "RFI Swahili"),
+    ],
+    "sw-tz": [
+        ("https://feeds.bbci.co.uk/swahili/rss.xml", "BBC Swahili"),
+        ("https://www.rfi.fr/sw/rss", "RFI Swahili"),
+    ],
+    "am-et": [
+        ("https://feeds.bbci.co.uk/amharic/rss.xml", "BBC Amharic"),
+    ],
     "my": [
         ("https://burmese.dvb.no/feed", "DVB Burmese"),
         ("https://feeds.bbci.co.uk/burmese/rss.xml", "BBC Burmese"),
@@ -72,7 +150,7 @@ CUSTOM_FEEDS = {
     ],
 }
 # 현지어 매체 RSS(CUSTOM_FEEDS)를 먼저 채우고, 모자라는 분야를 Google News 그 에디션의 토픽 피드로 보충할 언어
-GOOGLE_FILL = ["fil"]
+GOOGLE_FILL = ["fil", "sw-ke", "sw-tz", "am-et"]
 CAT_RULES = {
     "my": {
         "sports": ["အားကစား", "ဘောလုံး", "ဘတ်စကတ်", "ပြိုင်ပွဲ", "အားကစားသမား", "ချန်ပီယံ"],
@@ -88,6 +166,27 @@ CAT_RULES = {
         "ent": ["pelikula", "artista", "showbiz", "kanta", "musika", "teleserye", "celebrity", "aktor", "aktres", "concert", "album", "film", "series", "entertainment", "movie", "actor", "actress", "singer", "song", "music", "stars"],
         "world": ["mundo", "dayuhan", "amerika", "tsina", "china", "israel", "ukraine", "russia", "hapon", "japan", "korea", "europa", "europe", "world", "global", "gaza", "trump", "united nations", "foreign"],
     },
+    "sw-ke": {
+        "sports": ["mpira", "timu", "mchezo", "michezo", "goli", "ligi", "kombe", "wanariadha", "tenisi", "masumbwi", "chelsea", "arsenal", "manchester", "barcelona", "simba", "yanga", "gor mahia", "harambee stars", "taifa stars", "riadha"],
+        "business": ["biashara", "uchumi", "bei", "soko", "benki", "fedha", "kodi", "malipo", "faida", "kampuni", "mwekezaji", "hisa", "dola", "shilingi", "bajeti", "ajira", "mishahara", "mkataba"],
+        "tech": ["teknolojia", "simu", "intaneti", "kompyuta", "mtandao", "programu", "aplikesheni", "akili bandia", "digitali", "satelaiti"],
+        "ent": ["muziki", "filamu", "msanii", "wimbo", "albamu", "konsati", "tamthilia", "burudani", "redio", "televisheni", "taarabu", "gospel"],
+        "world": ["dunia", "kimataifa", "mataifa", "marekani", "china", "israeli", "iran", "ukraine", "urusi", "ulaya", "afrika", "gaza", "trump", "mashariki ya kati"]
+    },
+    "sw-tz": {
+        "sports": ["mpira", "timu", "mchezo", "michezo", "goli", "ligi", "kombe", "wanariadha", "tenisi", "masumbwi", "simba", "yanga", "taifa stars", "riadha"],
+        "business": ["biashara", "uchumi", "bei", "soko", "benki", "fedha", "kodi", "malipo", "faida", "kampuni", "mwekezaji", "hisa", "dola", "shilingi", "bajeti", "ajira", "mishahara", "mkataba"],
+        "tech": ["teknolojia", "simu", "intaneti", "kompyuta", "mtandao", "programu", "aplikesheni", "akili bandia", "digitali", "satelaiti"],
+        "ent": ["muziki", "filamu", "msanii", "wimbo", "albamu", "konsati", "tamthilia", "burudani", "redio", "televisheni", "taarabu", "bongo"],
+        "world": ["dunia", "kimataifa", "mataifa", "marekani", "china", "israeli", "iran", "ukraine", "urusi", "ulaya", "afrika", "gaza", "trump", "mashariki ya kati"]
+    },
+    "am-et": {
+        "sports": ["ስፖርት", "እግር ኳስ", "ኳስ", "ጨዋታ", "ማራቶን", "አትሌቲክስ", "ብሔራዊ ቡድን"],
+        "business": ["ንግድ", "ኢኮኖሚ", "ባንክ", "ገንዘብ", "ጨረታ", "ኢንቨስትመንት", "ግብር", "ዋጋ", "ገበያ", "የምግብ ዋጋ"],
+        "tech": ["ቴክኖሎጂ", "ኢንተርኔት", "ስልክ", "ኮምፒውተር", "ዲጂታል", "አርቲፊሻል ኢንተለጀንስ", "ሶሻል ሚዲያ"],
+        "ent": ["ሙዚቃ", "ፊልም", "ሰዓሊ", "ዘፋኝ", "ኮንሰርት", "ቲያትር", "ስነ ጥበብ", "ቪዲዮ"],
+        "world": ["ዓለም", "አለም", "አሜሪካ", "ቻይና", "እስራኤል", "ኢራን", "ዩክሬን", "ሩሲያ", "አውሮፓ", "ጋዛ", "ትራምፕ"]
+    }
 }
 # 분야 id → Google News 토픽 (top은 토픽 피드가 아니라 주요 뉴스 피드)
 SECTIONS = ["top", "nation", "business", "world", "tech", "sports", "ent"]
@@ -355,6 +454,7 @@ def main():
     ap.add_argument("--out", required=True)
     ap.add_argument("--old", default=None, help="기존 news.json (실패한 언어는 유지)")
     ap.add_argument("--langs", default=",".join(OUT_LANGS))
+    ap.add_argument("--workers", default="4", help="동시에 받을 에디션 수 (기본 4)")
     ap.add_argument("--quiet", action="store_true")
     a = ap.parse_args()
     langs = [x.strip() for x in a.langs.split(",") if x.strip() in EDITION]
@@ -370,7 +470,7 @@ def main():
     items = {}
     langs_at = {}
     fresh_ok = 0
-    for lang in langs:
+    def collect(lang):
         try:
             if lang in CUSTOM_FEEDS:
                 got, errs = build_custom(lang, leftover_fill=(lang not in GOOGLE_FILL))
@@ -382,6 +482,16 @@ def main():
             got = finalize(got)
         except Exception as e:  # noqa: BLE001
             got, errs = {}, [str(e)]
+        return lang, got, errs
+
+    # v16: 국가별 에디션이 70개를 넘어 순차 수집은 오래 걸린다 → 4개씩 동시에 받는다.
+    workers = int(a.workers) if getattr(a, "workers", None) else 4
+    fetched = {}
+    with cf.ThreadPoolExecutor(max_workers=max(1, workers)) as ex:
+        for lang, got, errs in ex.map(collect, langs):
+            fetched[lang] = (got, errs)
+    for lang in langs:
+        got, errs = fetched[lang]
         n = sum(len(v) for v in got.values())
         prev = (old.get("items") or {}).get(lang) or {}
         prev_n = sum(len(v) for v in prev.values()) if isinstance(prev, dict) else 0
@@ -397,7 +507,7 @@ def main():
         else:
             status = "FAILED (%s)" % "; ".join(errs)[:160]
         if not a.quiet:
-            print("[news] %-5s %s" % (lang, status), file=sys.stderr)
+            print("[news] %-7s %s" % (lang, status), file=sys.stderr)
 
     if fresh_ok == 0:
         print("[news] no language fetched — keeping existing file", file=sys.stderr)
@@ -421,7 +531,7 @@ def main():
         json.dump(doc, f, ensure_ascii=False, separators=(",", ":"))
         f.write("\n")
     total = sum(sum(len(v) for v in doc["items"][l].values()) for l in doc["langs"])
-    print("[news] wrote %s · %d langs · %d items · %d bytes" % (a.out, len(doc["langs"]), total, len(json.dumps(doc, ensure_ascii=False))))
+    print("[news] wrote %s · %d editions · %d items · %d bytes" % (a.out, len(doc["langs"]), total, len(json.dumps(doc, ensure_ascii=False))))
     return 0
 
 

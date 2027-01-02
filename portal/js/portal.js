@@ -1,5 +1,5 @@
-/* 오늘한눈 포털 시범판 (portal/) — 바닐라 JS, 외부 라이브러리 없음
- * 오늘한눈(today/)의 4가지(뉴스·날씨·운세·지수)에 검색·쇼핑 두 카드를 더한 6카드 포털.
+/* 데이스냅 포털 시범판 (portal/) — 바닐라 JS, 외부 라이브러리 없음
+ * 데이스냅(today/)의 4가지(뉴스·날씨·운세·지수)에 검색·쇼핑 두 카드를 더한 6카드 포털.
  * 카드 순서(위→아래): 검색 → 쇼핑 → 뉴스 → 날씨 → 운세 → 지수.
  *  - 검색·쇼핑은 결과를 앱에 싣지 않고, 검색어만 지역별 검색·쇼핑 페이지로 넘긴다(저작권 걱정 없음).
  *  - 뉴스 제목·원문 링크만 표시(본문 없음). 데이터는 ../today/data/news.json · indices.json 재사용.
@@ -19,10 +19,10 @@
   var $ = function (s, r) { return (r || document).querySelector(s); };
   var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
 
-  var LANGS = ['ko', 'en', 'es', 'ja', 'zh', 'fr', 'de', 'ru', 'hi', 'id', 'ms', 'th', 'vi', 'my', 'fil'];
-  var LOCALE = { ko: 'ko-KR', en: 'en-US', es: 'es-ES', ja: 'ja-JP', zh: 'zh-CN', fr: 'fr-FR', de: 'de-DE', ru: 'ru-RU', hi: 'hi-IN', id: 'id-ID', ms: 'ms-MY', th: 'th-TH', vi: 'vi-VN', my: 'my-MM', fil: 'fil-PH' };
-  var HTML_LANG = { ko: 'ko', en: 'en', es: 'es', ja: 'ja', zh: 'zh-CN', fr: 'fr', de: 'de', ru: 'ru', hi: 'hi', id: 'id', ms: 'ms', th: 'th', vi: 'vi', my: 'my', fil: 'fil' };
-  var LANG_NAME = { ko: '한국어', en: 'English', es: 'Español', ja: '日本語', zh: '中文', fr: 'Français', de: 'Deutsch', ru: 'Русский', hi: 'हिन्दी', id: 'Bahasa Indonesia', ms: 'Bahasa Melayu', th: 'ไทย', vi: 'Tiếng Việt', my: 'မြန်မာ', fil: 'Filipino' };
+  var LANGS = ['ko', 'en', 'es', 'ja', 'zh', 'fr', 'de', 'ru', 'hi', 'id', 'ms', 'th', 'vi', 'my', 'fil', 'pt', 'ar', 'sw', 'am', 'nl', 'it', 'pl', 'uk', 'ro', 'cs', 'el', 'sv'];
+  var LOCALE = { ko: 'ko-KR', en: 'en-US', es: 'es-ES', ja: 'ja-JP', zh: 'zh-CN', fr: 'fr-FR', de: 'de-DE', ru: 'ru-RU', hi: 'hi-IN', id: 'id-ID', ms: 'ms-MY', th: 'th-TH', vi: 'vi-VN', my: 'my-MM', fil: 'fil-PH', pt: 'pt-BR', ar: 'ar-EG', sw: 'sw-KE', am: 'am-ET', nl: 'nl-NL', it: 'it-IT', pl: 'pl-PL', uk: 'uk-UA', ro: 'ro-RO', cs: 'cs-CZ', el: 'el-GR', sv: 'sv-SE' };
+  var HTML_LANG = { ko: 'ko', en: 'en', es: 'es', ja: 'ja', zh: 'zh-CN', fr: 'fr', de: 'de', ru: 'ru', hi: 'hi', id: 'id', ms: 'ms', th: 'th', vi: 'vi', my: 'my', fil: 'fil', pt: 'pt', ar: 'ar', sw: 'sw', am: 'am', nl: 'nl', it: 'it', pl: 'pl', uk: 'uk', ro: 'ro', cs: 'cs', el: 'el', sv: 'sv' };
+  var LANG_NAME = { ko: '한국어', en: 'English', es: 'Español', ja: '日本語', zh: '中文', fr: 'Français', de: 'Deutsch', ru: 'Русский', hi: 'हिन्दी', id: 'Bahasa Indonesia', ms: 'Bahasa Melayu', th: 'ไทย', vi: 'Tiếng Việt', my: 'မြန်မာ', fil: 'Filipino', pt: 'Português', ar: 'العربية', sw: 'Kiswahili', am: 'አማርኛ', nl: 'Nederlands', it: 'Italiano', pl: 'Polski', uk: 'Українська', ro: 'Română', cs: 'Čeština', el: 'Ελληνικά', sv: 'Svenska' };
   var LEGACY_LANG = { 'in': 'id', tl: 'fil', bur: 'my' };
 
   /* ───────────────────────── 💰 제휴(어필리에이트) 자리 ─────────────────────────
@@ -78,7 +78,56 @@
     shopeeMM:      { name: { ko: 'Shopee Myanmar', en: 'Shopee Myanmar' }, badge: '🛒', cls: 'b-shopee', url: function (q) { return 'https://shopee.com.mm/search?keyword=' + u(q); } },
     darazMM:       { name: { ko: 'Daraz Myanmar', en: 'Daraz Myanmar' }, badge: '🛒', cls: 'b-daraz', url: function (q) { return 'https://www.daraz.com.mm/catalog/?q=' + u(q); } },
     shopeePH:      { name: { ko: 'Shopee Philippines', en: 'Shopee Philippines' }, badge: '🛒', cls: 'b-shopee', url: function (q) { return 'https://shopee.ph/search?keyword=' + u(q); } },
-    lazadaPH:      { name: { ko: 'Lazada Philippines', en: 'Lazada Philippines' }, badge: '🛒', cls: 'b-lazada', url: function (q) { return 'https://www.lazada.com.ph/catalog/?q=' + u(q); } }
+    lazadaPH:      { name: { ko: 'Lazada Philippines', en: 'Lazada Philippines' }, badge: '🛒', cls: 'b-lazada', url: function (q) { return 'https://www.lazada.com.ph/catalog/?q=' + u(q); } },
+    // ── v16: 아프리카·남미·유럽 현지 대표 쇼핑몰 (제휴 코드 없는 곳은 일반 링크) ──
+    jumiaNG: { name: { ko: "Jumia Nigeria", en: "Jumia Nigeria" }, badge: '🛒', cls: 'b-shopee', url: function (q) { return 'https://www.jumia.com.ng/catalog/?q=' + u(q); } },
+    konga: { name: { ko: "Konga", en: "Konga" }, badge: '🛒', cls: 'b-shopee', url: function (q) { return 'https://www.konga.com/search?search=' + u(q); } },
+    jijiNG: { name: { ko: "Jiji Nigeria", en: "Jiji Nigeria" }, badge: '🛒', cls: 'b-shopee', url: function (q) { return 'https://jiji.ng/search?query=' + u(q); } },
+    jijiET: { name: { ko: "Jiji Ethiopia", en: "Jiji Ethiopia" }, badge: '🛒', cls: 'b-shopee', url: function (q) { return 'https://jiji.com.et/search?query=' + u(q); } },
+    jumiaEG: { name: { ko: "Jumia Egypt", en: "Jumia Egypt" }, badge: '🛒', cls: 'b-shopee', url: function (q) { return 'https://www.jumia.com.eg/catalog/?q=' + u(q); } },
+    amazonEG: { name: { ko: "Amazon.eg", en: "Amazon.eg" }, badge: '🛒', cls: 'b-amazon', url: function (q) { return 'https://www.amazon.eg/s?k=' + u(q); } },
+    jijiTZ: { name: { ko: "Jiji Tanzania", en: "Jiji Tanzania" }, badge: '🛒', cls: 'b-shopee', url: function (q) { return 'https://jiji.co.tz/search?query=' + u(q); } },
+    takealot: { name: { ko: "Takealot", en: "Takealot" }, badge: '🛒', cls: 'b-shopee', url: function (q) { return 'https://www.takealot.com/all?qsearch=' + u(q); } },
+    jumiaKE: { name: { ko: "Jumia Kenya", en: "Jumia Kenya" }, badge: '🛒', cls: 'b-shopee', url: function (q) { return 'https://www.jumia.co.ke/catalog/?q=' + u(q); } },
+    jijiKE: { name: { ko: "Jiji Kenya", en: "Jiji Kenya" }, badge: '🛒', cls: 'b-shopee', url: function (q) { return 'https://jiji.co.ke/search?query=' + u(q); } },
+    jumiaUG: { name: { ko: "Jumia Uganda", en: "Jumia Uganda" }, badge: '🛒', cls: 'b-shopee', url: function (q) { return 'https://www.jumia.ug/catalog/?q=' + u(q); } },
+    jijiUG: { name: { ko: "Jiji Uganda", en: "Jiji Uganda" }, badge: '🛒', cls: 'b-shopee', url: function (q) { return 'https://jiji.ug/search?query=' + u(q); } },
+    jumiaDZ: { name: { ko: "Jumia Algérie", en: "Jumia Algérie" }, badge: '🛒', cls: 'b-shopee', url: function (q) { return 'https://www.jumia.dz/catalog/?q=' + u(q); } },
+    jumiaMA: { name: { ko: "Jumia Maroc", en: "Jumia Maroc" }, badge: '🛒', cls: 'b-shopee', url: function (q) { return 'https://www.jumia.ma/catalog/?q=' + u(q); } },
+    jumiaTN: { name: { ko: "Jumia Tunisie", en: "Jumia Tunisie" }, badge: '🛒', cls: 'b-shopee', url: function (q) { return 'https://www.jumia.com.tn/catalog/?q=' + u(q); } },
+    jumiaGH: { name: { ko: "Jumia Ghana", en: "Jumia Ghana" }, badge: '🛒', cls: 'b-shopee', url: function (q) { return 'https://www.jumia.com.gh/catalog/?q=' + u(q); } },
+    jijiGH: { name: { ko: "Jiji Ghana", en: "Jiji Ghana" }, badge: '🛒', cls: 'b-shopee', url: function (q) { return 'https://jiji.com.gh/search?query=' + u(q); } },
+    jumiaCI: { name: { ko: "Jumia Côte d'Ivoire", en: "Jumia Côte d'Ivoire" }, badge: '🛒', cls: 'b-shopee', url: function (q) { return 'https://www.jumia.ci/catalog/?q=' + u(q); } },
+    jumiaCM: { name: { ko: "Jumia Cameroun", en: "Jumia Cameroun" }, badge: '🛒', cls: 'b-shopee', url: function (q) { return 'https://www.jumia.cm/catalog/?q=' + u(q); } },
+    jumiaSN: { name: { ko: "Jumia Sénégal", en: "Jumia Sénégal" }, badge: '🛒', cls: 'b-shopee', url: function (q) { return 'https://www.jumia.sn/catalog/?q=' + u(q); } },
+    mercadoLivreBR: { name: { ko: "Mercado Livre", en: "Mercado Livre" }, badge: '🛒', cls: 'b-shopee', url: function (q) { return 'https://lista.mercadolivre.com.br/' + u(q); } },
+    amazonBR: { name: { ko: "Amazon.com.br", en: "Amazon.com.br" }, badge: '🛒', cls: 'b-amazon', url: function (q) { return 'https://www.amazon.com.br/s?k=' + u(q); } },
+    shopeeBR: { name: { ko: "Shopee Brasil", en: "Shopee Brasil" }, badge: '🛒', cls: 'b-shopee', url: function (q) { return 'https://shopee.com.br/search?keyword=' + u(q); } },
+    mercadoLibreMX: { name: { ko: "Mercado Libre México", en: "Mercado Libre México" }, badge: '🛒', cls: 'b-shopee', url: function (q) { return 'https://listado.mercadolibre.com.mx/' + u(q); } },
+    amazonMX: { name: { ko: "Amazon.com.mx", en: "Amazon.com.mx" }, badge: '🛒', cls: 'b-amazon', url: function (q) { return 'https://www.amazon.com.mx/s?k=' + u(q); } },
+    mercadoLibreAR: { name: { ko: "Mercado Libre Argentina", en: "Mercado Libre Argentina" }, badge: '🛒', cls: 'b-shopee', url: function (q) { return 'https://listado.mercadolibre.com.ar/' + u(q); } },
+    mercadoLibreCL: { name: { ko: "Mercado Libre Chile", en: "Mercado Libre Chile" }, badge: '🛒', cls: 'b-shopee', url: function (q) { return 'https://listado.mercadolibre.cl/' + u(q); } },
+    mercadoLibreCO: { name: { ko: "Mercado Libre Colombia", en: "Mercado Libre Colombia" }, badge: '🛒', cls: 'b-shopee', url: function (q) { return 'https://listado.mercadolibre.com.co/' + u(q); } },
+    mercadoLibrePE: { name: { ko: "Mercado Libre Perú", en: "Mercado Libre Perú" }, badge: '🛒', cls: 'b-shopee', url: function (q) { return 'https://listado.mercadolibre.com.pe/' + u(q); } },
+    mercadoLibreVE: { name: { ko: "Mercado Libre Venezuela", en: "Mercado Libre Venezuela" }, badge: '🛒', cls: 'b-shopee', url: function (q) { return 'https://listado.mercadolibre.com.ve/' + u(q); } },
+    mercadoLibreEC: { name: { ko: "Mercado Libre Ecuador", en: "Mercado Libre Ecuador" }, badge: '🛒', cls: 'b-shopee', url: function (q) { return 'https://listado.mercadolibre.com.ec/' + u(q); } },
+    mercadoLibreBO: { name: { ko: "Mercado Libre Bolivia", en: "Mercado Libre Bolivia" }, badge: '🛒', cls: 'b-shopee', url: function (q) { return 'https://listado.mercadolibre.com.bo/' + u(q); } },
+    mercadoLibrePY: { name: { ko: "Mercado Libre Paraguay", en: "Mercado Libre Paraguay" }, badge: '🛒', cls: 'b-shopee', url: function (q) { return 'https://listado.mercadolibre.com.py/' + u(q); } },
+    mercadoLibreUY: { name: { ko: "Mercado Libre Uruguay", en: "Mercado Libre Uruguay" }, badge: '🛒', cls: 'b-shopee', url: function (q) { return 'https://listado.mercadolibre.com.uy/' + u(q); } },
+    amazonIT: { name: { ko: "Amazon.it", en: "Amazon.it" }, badge: '🛒', cls: 'b-amazon', url: function (q) { return 'https://www.amazon.it/s?k=' + u(q); } },
+    rozetka: { name: { ko: "Rozetka", en: "Rozetka" }, badge: '🛒', cls: 'b-shopee', url: function (q) { return 'https://rozetka.com.ua/ua/search/?text=' + u(q); } },
+    promUA: { name: { ko: "Prom.ua", en: "Prom.ua" }, badge: '🛒', cls: 'b-shopee', url: function (q) { return 'https://prom.ua/ua/search?search_term=' + u(q); } },
+    allegro: { name: { ko: "Allegro", en: "Allegro" }, badge: '🛒', cls: 'b-shopee', url: function (q) { return 'https://allegro.pl/listing?string=' + u(q); } },
+    emagRO: { name: { ko: "eMAG", en: "eMAG" }, badge: '🛒', cls: 'b-shopee', url: function (q) { return 'https://www.emag.ro/search/' + u(q); } },
+    altexRO: { name: { ko: "Altex", en: "Altex" }, badge: '🛒', cls: 'b-shopee', url: function (q) { return 'https://altex.ro/cauta/?q=' + u(q); } },
+    bolNL: { name: { ko: "bol", en: "bol" }, badge: '🛒', cls: 'b-shopee', url: function (q) { return 'https://www.bol.com/nl/nl/s/?searchtext=' + u(q); } },
+    amazonNL: { name: { ko: "Amazon.nl", en: "Amazon.nl" }, badge: '🛒', cls: 'b-amazon', url: function (q) { return 'https://www.amazon.nl/s?k=' + u(q); } },
+    bolBE: { name: { ko: "bol", en: "bol" }, badge: '🛒', cls: 'b-shopee', url: function (q) { return 'https://www.bol.com/be/nl/s/?searchtext=' + u(q); } },
+    amazonBE: { name: { ko: "Amazon.com.be", en: "Amazon.com.be" }, badge: '🛒', cls: 'b-amazon', url: function (q) { return 'https://www.amazon.com.be/s?k=' + u(q); } },
+    alzaCZ: { name: { ko: "Alza.cz", en: "Alza.cz" }, badge: '🛒', cls: 'b-shopee', url: function (q) { return 'https://www.alza.cz/search.htm?exps=' + u(q); } },
+    skroutzGR: { name: { ko: "Skroutz", en: "Skroutz" }, badge: '🛒', cls: 'b-shopee', url: function (q) { return 'https://www.skroutz.gr/search?keyphrase=' + u(q); } },
+    wortenPT: { name: { ko: "Worten", en: "Worten" }, badge: '🛒', cls: 'b-shopee', url: function (q) { return 'https://www.worten.pt/search?query=' + u(q); } },
+    amazonSE: { name: { ko: "Amazon.se", en: "Amazon.se" }, badge: '🛒', cls: 'b-amazon', url: function (q) { return 'https://www.amazon.se/s?k=' + u(q); } }
   };
   function destName(key) {
     var d = DEST[key];
@@ -137,29 +186,210 @@
           keywords: ['နားကြပ်', 'ပါဝါဘန့်', 'ဖုန်းအာမခံ', 'အဝတ်အစား'] },
     ph: { flag: '🇵🇭', native: 'Pilipinas', cc: 'PH', langs: ['fil', 'en'], lang: 'fil', city: 'manila',
           indices: ['PSEI', 'SP500', 'NIKKEI', 'HANGSENG'], engines: ['google'], shop: 'shopeePH', shopAlt: 'lazadaPH',
-          keywords: ['wireless earbuds', 'air fryer', 'power bank', 'yoga mat'] }
+          keywords: ['wireless earbuds', 'air fryer', 'power bank', 'yoga mat'] },
+    // ── v16: 아프리카 32 · 남미+멕시코 14 · 유럽 10 ──
+    ng: { flag: "🇳🇬", native: "Nigeria", cc: "NG", langs: ['en'], lang: "en", city: "lagos",
+          indices: ['JSE', 'FTSE', 'SP500', 'DAX'], engines: ['google'], shop: "jumiaNG", shopAlt: "konga",
+          keywords: ["wireless earbuds", "air fryer", "power bank", "running shoes"] },
+    et: { flag: "🇪🇹", native: "ኢትዮጵያ", cc: "ET", langs: ['am', 'en'], lang: "am", city: "addisababa",
+          indices: ['JSE', 'SP500', 'FTSE', 'DAX'], engines: ['google'], shop: "googleShopping", shopAlt: "jijiET",
+          keywords: ["wireless earbuds", "air fryer", "power bank", "running shoes"] },
+    eg: { flag: "🇪🇬", native: "مصر", cc: "EG", langs: ['ar', 'en'], lang: "ar", city: "cairo",
+          indices: ['EGX30', 'SP500', 'FTSE', 'DAX'], engines: ['google'], shop: "jumiaEG", shopAlt: "amazonEG",
+          keywords: ["سماعات لاسلكية", "قلاية هوائية", "باور بانك", "حذاء رياضي"] },
+    cd: { flag: "🇨🇩", native: "RD Congo", cc: "CD", langs: ['fr', 'en'], lang: "fr", city: "kinshasa",
+          indices: ['CAC', 'SP500', 'FTSE', 'DAX'], engines: ['google'], shop: "googleShopping", shopAlt: "googleShopping",
+          keywords: ["écouteurs sans fil", "airfryer", "batterie externe", "baskets de course"] },
+    tz: { flag: "🇹🇿", native: "Tanzania", cc: "TZ", langs: ['sw', 'en'], lang: "sw", city: "daressalaam",
+          indices: ['JSE', 'SP500', 'FTSE', 'DAX'], engines: ['google'], shop: "jijiTZ", shopAlt: "googleShopping",
+          keywords: ["earphone bluetooth", "kikaangio cha hewa", "power bank", "viatu vya kukimbia"] },
+    za: { flag: "🇿🇦", native: "South Africa", cc: "ZA", langs: ['en'], lang: "en", city: "johannesburg",
+          indices: ['JSE', 'FTSE', 'SP500', 'DAX'], engines: ['google'], shop: "takealot", shopAlt: "googleShopping",
+          keywords: ["wireless earbuds", "air fryer", "power bank", "sneakers"] },
+    ke: { flag: "🇰🇪", native: "Kenya", cc: "KE", langs: ['sw', 'en'], lang: "sw", city: "nairobi",
+          indices: ['JSE', 'SP500', 'FTSE', 'DAX'], engines: ['google'], shop: "jumiaKE", shopAlt: "jijiKE",
+          keywords: ["earphone bluetooth", "kikaangio cha hewa", "power bank", "viatu vya kukimbia"] },
+    sd: { flag: "🇸🇩", native: "السودان", cc: "SD", langs: ['ar', 'en'], lang: "ar", city: "khartoum",
+          indices: ['EGX30', 'SP500', 'FTSE', 'DAX'], engines: ['google'], shop: "googleShopping", shopAlt: "googleShopping",
+          keywords: ["سماعات لاسلكية", "قلاية هوائية", "باور بانك", "حذاء رياضي"] },
+    ug: { flag: "🇺🇬", native: "Uganda", cc: "UG", langs: ['en', 'sw'], lang: "en", city: "kampala",
+          indices: ['JSE', 'SP500', 'FTSE', 'DAX'], engines: ['google'], shop: "jumiaUG", shopAlt: "jijiUG",
+          keywords: ["wireless earbuds", "air fryer", "power bank", "running shoes"] },
+    dz: { flag: "🇩🇿", native: "الجزائر", cc: "DZ", langs: ['ar', 'fr', 'en'], lang: "ar", city: "algiers",
+          indices: ['CAC', 'SP500', 'FTSE', 'DAX'], engines: ['google'], shop: "jumiaDZ", shopAlt: "googleShopping",
+          keywords: ["سماعات لاسلكية", "قلاية هوائية", "باور بانك", "حذاء رياضي"] },
+    ao: { flag: "🇦🇴", native: "Angola", cc: "AO", langs: ['pt', 'en'], lang: "pt", city: "luanda",
+          indices: ['BVSP', 'SP500', 'FTSE', 'DAX'], engines: ['google'], shop: "googleShopping", shopAlt: "googleShopping",
+          keywords: ["fones de ouvido", "air fryer", "power bank", "tênis de corrida"] },
+    ma: { flag: "🇲🇦", native: "المغرب", cc: "MA", langs: ['ar', 'fr', 'en'], lang: "ar", city: "casablanca",
+          indices: ['CAC', 'SP500', 'FTSE', 'DAX'], engines: ['google'], shop: "jumiaMA", shopAlt: "googleShopping",
+          keywords: ["سماعات لاسلكية", "قلاية هوائية", "باور بانك", "حذاء رياضي"] },
+    mz: { flag: "🇲🇿", native: "Moçambique", cc: "MZ", langs: ['pt', 'en'], lang: "pt", city: "maputo",
+          indices: ['JSE', 'SP500', 'FTSE', 'DAX'], engines: ['google'], shop: "googleShopping", shopAlt: "googleShopping",
+          keywords: ["fones de ouvido", "air fryer", "power bank", "tênis de corrida"] },
+    gh: { flag: "🇬🇭", native: "Ghana", cc: "GH", langs: ['en'], lang: "en", city: "accra",
+          indices: ['JSE', 'FTSE', 'SP500', 'DAX'], engines: ['google'], shop: "jumiaGH", shopAlt: "jijiGH",
+          keywords: ["wireless earbuds", "air fryer", "power bank", "running shoes"] },
+    mg: { flag: "🇲🇬", native: "Madagasikara", cc: "MG", langs: ['fr', 'en'], lang: "fr", city: "antananarivo",
+          indices: ['CAC', 'SP500', 'FTSE', 'DAX'], engines: ['google'], shop: "googleShopping", shopAlt: "googleShopping",
+          keywords: ["écouteurs sans fil", "airfryer", "batterie externe", "baskets de course"] },
+    ci: { flag: "🇨🇮", native: "Côte d'Ivoire", cc: "CI", langs: ['fr', 'en'], lang: "fr", city: "abidjan",
+          indices: ['CAC', 'SP500', 'FTSE', 'DAX'], engines: ['google'], shop: "jumiaCI", shopAlt: "googleShopping",
+          keywords: ["écouteurs sans fil", "airfryer", "batterie externe", "baskets de course"] },
+    cm: { flag: "🇨🇲", native: "Cameroun", cc: "CM", langs: ['fr', 'en'], lang: "fr", city: "douala",
+          indices: ['CAC', 'SP500', 'FTSE', 'DAX'], engines: ['google'], shop: "jumiaCM", shopAlt: "googleShopping",
+          keywords: ["écouteurs sans fil", "airfryer", "batterie externe", "baskets de course"] },
+    ne: { flag: "🇳🇪", native: "Niger", cc: "NE", langs: ['fr', 'en'], lang: "fr", city: "niamey",
+          indices: ['CAC', 'SP500', 'FTSE', 'DAX'], engines: ['google'], shop: "googleShopping", shopAlt: "googleShopping",
+          keywords: ["écouteurs sans fil", "airfryer", "batterie externe", "baskets de course"] },
+    ml: { flag: "🇲🇱", native: "Mali", cc: "ML", langs: ['fr', 'en'], lang: "fr", city: "bamako",
+          indices: ['CAC', 'SP500', 'FTSE', 'DAX'], engines: ['google'], shop: "googleShopping", shopAlt: "googleShopping",
+          keywords: ["écouteurs sans fil", "airfryer", "batterie externe", "baskets de course"] },
+    bf: { flag: "🇧🇫", native: "Burkina Faso", cc: "BF", langs: ['fr', 'en'], lang: "fr", city: "ouagadougou",
+          indices: ['CAC', 'SP500', 'FTSE', 'DAX'], engines: ['google'], shop: "googleShopping", shopAlt: "googleShopping",
+          keywords: ["écouteurs sans fil", "airfryer", "batterie externe", "baskets de course"] },
+    mw: { flag: "🇲🇼", native: "Malawi", cc: "MW", langs: ['en'], lang: "en", city: "lilongwe",
+          indices: ['JSE', 'SP500', 'FTSE', 'DAX'], engines: ['google'], shop: "googleShopping", shopAlt: "googleShopping",
+          keywords: ["wireless earbuds", "air fryer", "power bank", "running shoes"] },
+    zm: { flag: "🇿🇲", native: "Zambia", cc: "ZM", langs: ['en'], lang: "en", city: "lusaka",
+          indices: ['JSE', 'SP500', 'FTSE', 'DAX'], engines: ['google'], shop: "googleShopping", shopAlt: "googleShopping",
+          keywords: ["wireless earbuds", "air fryer", "power bank", "running shoes"] },
+    td: { flag: "🇹🇩", native: "Tchad", cc: "TD", langs: ['fr', 'en'], lang: "fr", city: "ndjamena",
+          indices: ['CAC', 'SP500', 'FTSE', 'DAX'], engines: ['google'], shop: "googleShopping", shopAlt: "googleShopping",
+          keywords: ["écouteurs sans fil", "airfryer", "batterie externe", "baskets de course"] },
+    so: { flag: "🇸🇴", native: "Soomaaliya", cc: "SO", langs: ['ar', 'en'], lang: "ar", city: "mogadishu",
+          indices: ['EGX30', 'SP500', 'FTSE', 'DAX'], engines: ['google'], shop: "googleShopping", shopAlt: "googleShopping",
+          keywords: ["سماعات لاسلكية", "قلاية هوائية", "باور بانك", "حذاء رياضي"] },
+    sn: { flag: "🇸🇳", native: "Sénégal", cc: "SN", langs: ['fr', 'en'], lang: "fr", city: "dakar",
+          indices: ['CAC', 'SP500', 'FTSE', 'DAX'], engines: ['google'], shop: "jumiaSN", shopAlt: "googleShopping",
+          keywords: ["écouteurs sans fil", "airfryer", "batterie externe", "baskets de course"] },
+    zw: { flag: "🇿🇼", native: "Zimbabwe", cc: "ZW", langs: ['en'], lang: "en", city: "harare",
+          indices: ['JSE', 'SP500', 'FTSE', 'DAX'], engines: ['google'], shop: "googleShopping", shopAlt: "googleShopping",
+          keywords: ["wireless earbuds", "air fryer", "power bank", "running shoes"] },
+    gn: { flag: "🇬🇳", native: "Guinée", cc: "GN", langs: ['fr', 'en'], lang: "fr", city: "conakry",
+          indices: ['CAC', 'SP500', 'FTSE', 'DAX'], engines: ['google'], shop: "googleShopping", shopAlt: "googleShopping",
+          keywords: ["écouteurs sans fil", "airfryer", "batterie externe", "baskets de course"] },
+    bj: { flag: "🇧🇯", native: "Bénin", cc: "BJ", langs: ['fr', 'en'], lang: "fr", city: "cotonou",
+          indices: ['CAC', 'SP500', 'FTSE', 'DAX'], engines: ['google'], shop: "googleShopping", shopAlt: "googleShopping",
+          keywords: ["écouteurs sans fil", "airfryer", "batterie externe", "baskets de course"] },
+    rw: { flag: "🇷🇼", native: "Rwanda", cc: "RW", langs: ['en', 'fr'], lang: "en", city: "kigali",
+          indices: ['JSE', 'SP500', 'FTSE', 'DAX'], engines: ['google'], shop: "googleShopping", shopAlt: "googleShopping",
+          keywords: ["wireless earbuds", "air fryer", "power bank", "running shoes"] },
+    bi: { flag: "🇧🇮", native: "Burundi", cc: "BI", langs: ['fr', 'en'], lang: "fr", city: "bujumbura",
+          indices: ['JSE', 'SP500', 'FTSE', 'DAX'], engines: ['google'], shop: "googleShopping", shopAlt: "googleShopping",
+          keywords: ["écouteurs sans fil", "airfryer", "batterie externe", "baskets de course"] },
+    ss: { flag: "🇸🇸", native: "South Sudan", cc: "SS", langs: ['en'], lang: "en", city: "juba",
+          indices: ['JSE', 'SP500', 'FTSE', 'DAX'], engines: ['google'], shop: "googleShopping", shopAlt: "googleShopping",
+          keywords: ["wireless earbuds", "air fryer", "power bank", "running shoes"] },
+    tn: { flag: "🇹🇳", native: "تونس", cc: "TN", langs: ['ar', 'fr', 'en'], lang: "ar", city: "tunis",
+          indices: ['CAC', 'SP500', 'FTSE', 'DAX'], engines: ['google'], shop: "jumiaTN", shopAlt: "googleShopping",
+          keywords: ["سماعات لاسلكية", "قلاية هوائية", "باور بانك", "حذاء رياضي"] },
+    br: { flag: "🇧🇷", native: "Brasil", cc: "BR", langs: ['pt', 'en'], lang: "pt", city: "saopaulo",
+          indices: ['BVSP', 'SP500', 'NASDAQ', 'DOW'], engines: ['google'], shop: "mercadoLivreBR", shopAlt: "amazonBR",
+          keywords: ["fones de ouvido", "air fryer", "power bank", "tênis de corrida"] },
+    mx: { flag: "🇲🇽", native: "México", cc: "MX", langs: ['es', 'en'], lang: "es", city: "mexicocity",
+          indices: ['MXX', 'SP500', 'NASDAQ', 'DOW'], engines: ['google'], shop: "mercadoLibreMX", shopAlt: "amazonMX",
+          keywords: ["auriculares inalámbricos", "freidora de aire", "batería externa", "tenis para correr"] },
+    ar: { flag: "🇦🇷", native: "Argentina", cc: "AR", langs: ['es', 'en'], lang: "es", city: "buenosaires",
+          indices: ['MERV', 'SP500', 'DOW', 'BVSP'], engines: ['google'], shop: "mercadoLibreAR", shopAlt: "googleShopping",
+          keywords: ["auriculares inalámbricos", "freidora de aire", "batería externa", "zapatillas para correr"] },
+    cl: { flag: "🇨🇱", native: "Chile", cc: "CL", langs: ['es', 'en'], lang: "es", city: "santiago",
+          indices: ['SP500', 'DOW', 'BVSP', 'MXX'], engines: ['google'], shop: "mercadoLibreCL", shopAlt: "googleShopping",
+          keywords: ["auriculares inalámbricos", "freidora de aire", "batería externa", "zapatillas para correr"] },
+    co: { flag: "🇨🇴", native: "Colombia", cc: "CO", langs: ['es', 'en'], lang: "es", city: "bogota",
+          indices: ['SP500', 'DOW', 'BVSP', 'MXX'], engines: ['google'], shop: "mercadoLibreCO", shopAlt: "googleShopping",
+          keywords: ["auriculares inalámbricos", "freidora de aire", "batería externa", "zapatillas para correr"] },
+    pe: { flag: "🇵🇪", native: "Perú", cc: "PE", langs: ['es', 'en'], lang: "es", city: "lima",
+          indices: ['SP500', 'DOW', 'BVSP', 'MXX'], engines: ['google'], shop: "mercadoLibrePE", shopAlt: "googleShopping",
+          keywords: ["auriculares inalámbricos", "freidora de aire", "batería externa", "zapatillas para correr"] },
+    ve: { flag: "🇻🇪", native: "Venezuela", cc: "VE", langs: ['es', 'en'], lang: "es", city: "caracas",
+          indices: ['SP500', 'DOW', 'BVSP', 'MXX'], engines: ['google'], shop: "mercadoLibreVE", shopAlt: "googleShopping",
+          keywords: ["auriculares inalámbricos", "freidora de aire", "batería externa", "zapatillas para correr"] },
+    ec: { flag: "🇪🇨", native: "Ecuador", cc: "EC", langs: ['es', 'en'], lang: "es", city: "quito",
+          indices: ['SP500', 'DOW', 'BVSP', 'MXX'], engines: ['google'], shop: "mercadoLibreEC", shopAlt: "googleShopping",
+          keywords: ["auriculares inalámbricos", "freidora de aire", "batería externa", "zapatillas para correr"] },
+    bo: { flag: "🇧🇴", native: "Bolivia", cc: "BO", langs: ['es', 'en'], lang: "es", city: "lapaz",
+          indices: ['SP500', 'DOW', 'BVSP', 'MXX'], engines: ['google'], shop: "mercadoLibreBO", shopAlt: "googleShopping",
+          keywords: ["auriculares inalámbricos", "freidora de aire", "batería externa", "zapatillas para correr"] },
+    py: { flag: "🇵🇾", native: "Paraguay", cc: "PY", langs: ['es', 'en'], lang: "es", city: "asuncion",
+          indices: ['SP500', 'DOW', 'BVSP', 'MXX'], engines: ['google'], shop: "mercadoLibrePY", shopAlt: "googleShopping",
+          keywords: ["auriculares inalámbricos", "freidora de aire", "batería externa", "zapatillas para correr"] },
+    uy: { flag: "🇺🇾", native: "Uruguay", cc: "UY", langs: ['es', 'en'], lang: "es", city: "montevideo",
+          indices: ['SP500', 'DOW', 'BVSP', 'MXX'], engines: ['google'], shop: "mercadoLibreUY", shopAlt: "googleShopping",
+          keywords: ["auriculares inalámbricos", "freidora de aire", "batería externa", "zapatillas para correr"] },
+    sr: { flag: "🇸🇷", native: "Suriname", cc: "SR", langs: ['nl', 'en'], lang: "nl", city: "paramaribo",
+          indices: ['SP500', 'DOW', 'BVSP', 'MXX'], engines: ['google'], shop: "googleShopping", shopAlt: "googleShopping",
+          keywords: ["draadloze oordopjes", "airfryer", "powerbank", "loopschoenen"] },
+    gy: { flag: "🇬🇾", native: "Guyana", cc: "GY", langs: ['en'], lang: "en", city: "georgetown",
+          indices: ['SP500', 'DOW', 'BVSP', 'MXX'], engines: ['google'], shop: "googleShopping", shopAlt: "googleShopping",
+          keywords: ["wireless earbuds", "air fryer", "power bank", "running shoes"] },
+    gf: { flag: "🇬🇫", native: "Guyane", cc: "GF", langs: ['fr', 'en'], lang: "fr", city: "cayenne",
+          indices: ['SP500', 'DOW', 'BVSP', 'CAC'], engines: ['google'], shop: "googleShopping", shopAlt: "googleShopping",
+          keywords: ["écouteurs sans fil", "airfryer", "batterie externe", "baskets de course"] },
+    it: { flag: "🇮🇹", native: "Italia", cc: "IT", langs: ['it', 'en'], lang: "it", city: "rome",
+          indices: ['FTSEMIB', 'STOXX50E', 'DAX', 'SP500'], engines: ['google', 'bing'], shop: "amazonIT", shopAlt: "googleShopping",
+          keywords: ["auricolari wireless", "friggitrice ad aria", "power bank", "scarpe da corsa"] },
+    ua: { flag: "🇺🇦", native: "Україна", cc: "UA", langs: ['uk', 'en'], lang: "uk", city: "kyiv",
+          indices: ['STOXX50E', 'DAX', 'SP500', 'FTSE'], engines: ['google'], shop: "rozetka", shopAlt: "promUA",
+          keywords: ["бездротові навушники", "аерогриль", "павербанк", "кросівки для бігу"] },
+    pl: { flag: "🇵🇱", native: "Polska", cc: "PL", langs: ['pl', 'en'], lang: "pl", city: "warsaw",
+          indices: ['STOXX50E', 'DAX', 'SP500', 'FTSE'], engines: ['google', 'bing'], shop: "allegro", shopAlt: "googleShopping",
+          keywords: ["słuchawki bezprzewodowe", "frytkownica beztłuszczowa", "powerbank", "buty do biegania"] },
+    ro: { flag: "🇷🇴", native: "România", cc: "RO", langs: ['ro', 'en'], lang: "ro", city: "bucharest",
+          indices: ['STOXX50E', 'DAX', 'SP500', 'FTSE'], engines: ['google', 'bing'], shop: "emagRO", shopAlt: "altexRO",
+          keywords: ["căști wireless", "friteuză cu aer", "battery bank", "adidași de alergare"] },
+    nl: { flag: "🇳🇱", native: "Nederland", cc: "NL", langs: ['nl', 'en'], lang: "nl", city: "amsterdam",
+          indices: ['AEX', 'STOXX50E', 'DAX', 'SP500'], engines: ['google', 'bing'], shop: "bolNL", shopAlt: "amazonNL",
+          keywords: ["draadloze oordopjes", "airfryer", "powerbank", "loopschoenen"] },
+    be: { flag: "🇧🇪", native: "België", cc: "BE", langs: ['nl', 'fr', 'en'], lang: "nl", city: "brussels",
+          indices: ['BEL20', 'STOXX50E', 'DAX', 'CAC'], engines: ['google', 'bing'], shop: "bolBE", shopAlt: "amazonBE",
+          keywords: ["draadloze oordopjes", "airfryer", "powerbank", "loopschoenen"] },
+    cz: { flag: "🇨🇿", native: "Česko", cc: "CZ", langs: ['cs', 'en'], lang: "cs", city: "prague",
+          indices: ['STOXX50E', 'DAX', 'SP500', 'FTSE'], engines: ['google', 'bing'], shop: "alzaCZ", shopAlt: "googleShopping",
+          keywords: ["bezdrátová sluchátka", "horkovzdušná fritéza", "powerbanka", "běžecké boty"] },
+    gr: { flag: "🇬🇷", native: "Ελλάδα", cc: "GR", langs: ['el', 'en'], lang: "el", city: "athens",
+          indices: ['STOXX50E', 'DAX', 'SP500', 'FTSE'], engines: ['google', 'bing'], shop: "skroutzGR", shopAlt: "googleShopping",
+          keywords: ["ασύρματα ακουστικά", "φριτέζα αέρος", "power bank", "παπούτσια τρεξίματος"] },
+    pt: { flag: "🇵🇹", native: "Portugal", cc: "PT", langs: ['pt', 'en'], lang: "pt", city: "lisbon",
+          indices: ['STOXX50E', 'IBEX', 'DAX', 'SP500'], engines: ['google', 'bing'], shop: "wortenPT", shopAlt: "googleShopping",
+          keywords: ["fones de ouvido", "air fryer", "power bank", "tênis de corrida"] },
+    se: { flag: "🇸🇪", native: "Sverige", cc: "SE", langs: ['sv', 'en'], lang: "sv", city: "stockholm",
+          indices: ['OMXS30', 'STOXX50E', 'DAX', 'SP500'], engines: ['google', 'bing'], shop: "amazonSE", shopAlt: "googleShopping",
+          keywords: ["trådlösa hörlurar", "airfryer", "powerbank", "löparskor"] }
   };
-  var REGION_ORDER = ['kr', 'us', 'jp', 'cn', 'in', 'uk', 'de', 'fr', 'es', 'ru', 'id', 'my', 'th', 'vi', 'mm', 'ph'];
-  var LANG_REGION = { ko: 'kr', en: 'us', es: 'es', ja: 'jp', zh: 'cn', fr: 'fr', de: 'de', ru: 'ru', hi: 'in', id: 'id', ms: 'my', th: 'th', vi: 'vi', my: 'mm', fil: 'ph' };
+  var REGION_ORDER = ['kr', 'us', 'jp', 'cn', 'in', 'uk', 'de', 'fr', 'es', 'ru', 'id', 'my', 'th', 'vi', 'mm', 'ph', 'ng', 'et', 'eg', 'cd', 'tz', 'za', 'ke', 'sd', 'ug', 'dz', 'ao', 'ma', 'mz', 'gh', 'mg', 'ci', 'cm', 'ne', 'ml', 'bf', 'mw', 'zm', 'td', 'so', 'sn', 'zw', 'gn', 'bj', 'rw', 'bi', 'ss', 'tn', 'br', 'mx', 'ar', 'cl', 'co', 'pe', 've', 'ec', 'bo', 'py', 'uy', 'sr', 'gy', 'gf', 'it', 'ua', 'pl', 'ro', 'nl', 'be', 'cz', 'gr', 'pt', 'se'];
+  var LANG_REGION = { ko: 'kr', en: 'us', es: 'es', ja: 'jp', zh: 'cn', fr: 'fr', de: 'de', ru: 'ru', hi: 'in', id: 'id', ms: 'my', th: 'th', vi: 'vi', my: 'mm', fil: 'ph', pt: 'br', ar: 'eg', sw: 'ke', am: 'et', nl: 'nl', it: 'it', pl: 'pl', uk: 'ua', ro: 'ro', cs: 'cz', el: 'gr', sv: 'se' };
   var SUBREGION = {
-    en: { us: 'us', gb: 'uk', uk: 'uk', in: 'in', au: 'us', ca: 'us', nz: 'us', ie: 'uk', za: 'uk', sg: 'us', ph: 'ph', my: 'my' },
     ko: { kr: 'kr' },
+    en: { us: 'us', gb: 'uk', uk: 'uk', in: 'in', au: 'us', ca: 'us', nz: 'us', ie: 'uk', sg: 'us', ph: 'ph', my: 'my', za: 'za', ng: 'ng', gh: 'gh', ke: 'ke', ug: 'ug', mw: 'mw', zm: 'zm', zw: 'zw', rw: 'rw', ss: 'ss', gy: 'gy' },
+    es: { es: 'es', mx: 'mx', ar: 'ar', cl: 'cl', co: 'co', pe: 'pe', ve: 've', ec: 'ec', bo: 'bo', py: 'py', uy: 'uy', us: 'us' },
     ja: { jp: 'jp' },
     zh: { cn: 'cn', tw: 'cn', hk: 'cn', sg: 'cn' },
-    hi: { in: 'in' },
+    fr: { fr: 'fr', be: 'be', ca: 'fr', ch: 'fr', ci: 'ci', cm: 'cm', sn: 'sn', mg: 'mg', cd: 'cd', ne: 'ne', ml: 'ml', bf: 'bf', td: 'td', gn: 'gn', bj: 'bj', bi: 'bi', gf: 'gf' },
     de: { de: 'de', at: 'de', ch: 'de' },
-    fr: { fr: 'fr', be: 'fr', ca: 'fr', ch: 'fr' },
-    es: { es: 'es', mx: 'es', ar: 'es', co: 'es', cl: 'es', pe: 'es', us: 'us' },
     ru: { ru: 'ru', by: 'ru', kz: 'ru' },
+    hi: { in: 'in' },
     id: { id: 'id' },
     ms: { ms: 'my', bn: 'my' },
     th: { th: 'th' },
     vi: { vi: 'vi' },
     my: { mm: 'mm' },
-    fil: { ph: 'ph' }
+    fil: { ph: 'ph' },
+    pt: { pt: 'pt', br: 'br', ao: 'ao', mz: 'mz' },
+    ar: { eg: 'eg', sd: 'sd', dz: 'dz', ma: 'ma', tn: 'tn', so: 'so' },
+    sw: { ke: 'ke', tz: 'tz', ug: 'ug' },
+    am: { et: 'et' },
+    nl: { nl: 'nl', be: 'be', sr: 'sr' },
+    it: { it: 'it' },
+    pl: { pl: 'pl' },
+    uk: { ua: 'ua' },
+    ro: { ro: 'ro' },
+    cs: { cz: 'cz' },
+    el: { gr: 'gr' },
+    sv: { se: 'se' }
   };
 
-  function c(id, lat, lon, n) { var o = {}; var L = ["ko", "en", "es", "ja", "zh", "fr", "de", "ru", "hi", "id", "ms", "th", "vi", "my", "fil"]; for (var i = 0; i < L.length; i++) if (n[i] !== undefined) o[L[i]] = n[i]; return { id: id, lat: lat, lon: lon, names: o }; }
+  function c(id, lat, lon, n) { var o = {}; var L = ["ko", "en", "es", "ja", "zh", "fr", "de", "ru", "hi", "id", "ms", "th", "vi", "my", "fil", "pt", "ar", "sw", "am", "nl", "it", "pl", "uk", "ro", "cs", "el", "sv"]; for (var i = 0; i < L.length; i++) if (n[i] !== undefined) o[L[i]] = n[i]; return { id: id, lat: lat, lon: lon, names: o }; }
   var CITIES = [
     c('goyang', 37.6584, 126.7700, ["고양 일산", "Goyang Ilsan", "Goyang Ilsan", "高陽イルサン", "高阳一山", "Goyang Ilsan", "Goyang Ilsan", "Коян Ильсан", "गोयांग इल्सान", "Goyang Ilsan", "Goyang Ilsan", "โกยาง อิลซาน", "Goyang Ilsan", "ဂိုယန်း အီလ်ဆန်", "Goyang Ilsan"]),
     c('seoul', 37.5665, 126.9780, ["서울", "Seoul", "Seúl", "ソウル", "首尔", "Séoul", "Seoul", "Сеул", "सियोल", "Seoul", "Seoul", "โซล", "Seoul", "ဆိုးလ်", "Seoul"]),
@@ -178,7 +408,64 @@
     c('bangkok', 13.7563, 100.5018, ["방콕", "Bangkok", "Bangkok", "バンコク", "曼谷", "Bangkok", "Bangkok", "Бангкок", "बैंकॉक", "Bangkok", "Bangkok", "กรุงเทพฯ", "Bangkok", "ဘန်ကောက်", "Bangkok"]),
     c('hanoi', 21.0278, 105.8342, ["하노이", "Hanoi", "Hanói", "ハノイ", "河内", "Hanoï", "Hanoi", "Ханой", "हनोई", "Hanoi", "Hanoi", "ฮานอย", "Hà Nội", "ဟနွိုင်း", "Hanoi"]),
     c('yangon', 16.8409, 96.1735, ["양곤", "Yangon", "Yangón", "ヤンゴン", "仰光", "Rangoun", "Yangon", "Янгон", "यांगून", "Yangon", "Yangon", "ย่างกุ้ง", "Yangon", "ရန်ကုန်", "Yangon"]),
-    c('manila', 14.5995, 120.9842, ["마닐라", "Manila", "Manila", "マニラ", "马尼拉", "Manille", "Manila", "Манила", "मनीला", "Manila", "Manila", "มะนิลา", "Manila", "မနီလာ", "Maynila"])
+    c('manila', 14.5995, 120.9842, ["마닐라", "Manila", "Manila", "マニラ", "马尼拉", "Manille", "Manila", "Манила", "मनीला", "Manila", "Manila", "มะนิลา", "Manila", "မနီလာ", "Maynila"]),
+    // v16 신규 도시
+    c("lagos", 6.5244, 3.3792, ["라고스", "Lagos", undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined]),
+    c("addisababa", 9.025, 38.7469, ["아디스아바바", "Addis Ababa", undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, "አዲስ አበባ", undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined]),
+    c("cairo", 30.0444, 31.2357, ["카이로", "Cairo", undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, "القاهرة", undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined]),
+    c("kinshasa", -4.4419, 15.2663, ["킨샤사", "Kinshasa", undefined, undefined, undefined, "Kinshasa", undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined]),
+    c("daressalaam", -6.7924, 39.2083, ["다르에스살람", "Dar es Salaam", undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, "Dar es Salaam", undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined]),
+    c("johannesburg", -26.2041, 28.0473, ["요하네스버그", "Johannesburg", undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined]),
+    c("nairobi", -1.2921, 36.8219, ["나이로비", "Nairobi", undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, "Nairobi", undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined]),
+    c("khartoum", 15.5007, 32.5599, ["하르툼", "Khartoum", undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, "الخرطوم", undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined]),
+    c("kampala", 0.3476, 32.5825, ["캄팔라", "Kampala", undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined]),
+    c("algiers", 36.7538, 3.0588, ["알제", "Algiers", undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, "الجزائر", undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined]),
+    c("luanda", -8.839, 13.2894, ["루안다", "Luanda", undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, "Luanda", undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined]),
+    c("casablanca", 33.5731, -7.5898, ["카사블랑카", "Casablanca", undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, "الدار البيضاء", undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined]),
+    c("maputo", -25.9692, 32.5732, ["마푸투", "Maputo", undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, "Maputo", undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined]),
+    c("accra", 5.6037, -0.187, ["아크라", "Accra", undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined]),
+    c("antananarivo", -18.8792, 47.5079, ["안타나나리보", "Antananarivo", undefined, undefined, undefined, "Antananarivo", undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined]),
+    c("abidjan", 5.3599, -4.0083, ["아비장", "Abidjan", undefined, undefined, undefined, "Abidjan", undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined]),
+    c("douala", 4.0511, 9.7679, ["두알라", "Douala", undefined, undefined, undefined, "Douala", undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined]),
+    c("niamey", 13.5116, 2.1254, ["니아메", "Niamey", undefined, undefined, undefined, "Niamey", undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined]),
+    c("bamako", 12.6392, -8.0029, ["바마코", "Bamako", undefined, undefined, undefined, "Bamako", undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined]),
+    c("ouagadougou", 12.3714, -1.5197, ["와가두구", "Ouagadougou", undefined, undefined, undefined, "Ouagadougou", undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined]),
+    c("lilongwe", -13.9626, 33.7741, ["릴롱궤", "Lilongwe", undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined]),
+    c("lusaka", -15.3875, 28.3228, ["루사카", "Lusaka", undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined]),
+    c("ndjamena", 12.1348, 15.0557, ["은자메나", "N'Djamena", undefined, undefined, undefined, "N'Djamena", undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined]),
+    c("mogadishu", 2.0469, 45.3182, ["모가디슈", "Mogadishu", undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, "مقديشو", undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined]),
+    c("dakar", 14.7167, -17.4677, ["다카르", "Dakar", undefined, undefined, undefined, "Dakar", undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined]),
+    c("harare", -17.8252, 31.0335, ["하라레", "Harare", undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined]),
+    c("conakry", 9.6412, -13.5784, ["코나크리", "Conakry", undefined, undefined, undefined, "Conakry", undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined]),
+    c("cotonou", 6.3703, 2.3912, ["코토누", "Cotonou", undefined, undefined, undefined, "Cotonou", undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined]),
+    c("kigali", -1.9441, 30.0619, ["키갈리", "Kigali", undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined]),
+    c("bujumbura", -3.3614, 29.3599, ["부줌부라", "Bujumbura", undefined, undefined, undefined, "Bujumbura", undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined]),
+    c("juba", 4.8594, 31.5713, ["주바", "Juba", undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined]),
+    c("tunis", 36.8065, 10.1815, ["튀니스", "Tunis", undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, "تونس", undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined]),
+    c("saopaulo", -23.5505, -46.6333, ["상파울루", "São Paulo", undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, "São Paulo", undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined]),
+    c("mexicocity", 19.4326, -99.1332, ["멕시코시티", "Mexico City", "Ciudad de México", undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined]),
+    c("buenosaires", -34.6037, -58.3816, ["부에노스아이레스", "Buenos Aires", "Buenos Aires", undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined]),
+    c("santiago", -33.4489, -70.6693, ["산티아고", "Santiago", "Santiago", undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined]),
+    c("bogota", 4.711, -74.0721, ["보고타", "Bogotá", "Bogotá", undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined]),
+    c("lima", -12.0464, -77.0428, ["리마", "Lima", "Lima", undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined]),
+    c("caracas", 10.4806, -66.9036, ["카라카스", "Caracas", "Caracas", undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined]),
+    c("quito", -0.1807, -78.4678, ["키토", "Quito", "Quito", undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined]),
+    c("lapaz", -16.4897, -68.1193, ["라파스", "La Paz", "La Paz", undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined]),
+    c("asuncion", -25.2637, -57.5759, ["아순시온", "Asunción", "Asunción", undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined]),
+    c("montevideo", -34.9011, -56.1645, ["몬테비데오", "Montevideo", "Montevideo", undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined]),
+    c("paramaribo", 5.852, -55.2038, ["파라마리보", "Paramaribo", undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, "Paramaribo", undefined, undefined, undefined, undefined, undefined, undefined, undefined]),
+    c("georgetown", 6.8013, -58.1551, ["조지타운", "Georgetown", undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined]),
+    c("cayenne", 4.9224, -52.3135, ["카옌", "Cayenne", undefined, undefined, undefined, "Cayenne", undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined]),
+    c("rome", 41.9028, 12.4964, ["로마", "Rome", undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, "Roma", undefined, undefined, undefined, undefined, undefined, undefined]),
+    c("kyiv", 50.4501, 30.5234, ["키이우", "Kyiv", undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, "Київ", undefined, undefined, undefined, undefined]),
+    c("warsaw", 52.2297, 21.0122, ["바르샤바", "Warsaw", undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, "Warszawa", undefined, undefined, undefined, undefined, undefined]),
+    c("bucharest", 44.4268, 26.1025, ["부쿠레슈티", "Bucharest", undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, "București", undefined, undefined, undefined]),
+    c("amsterdam", 52.3676, 4.9041, ["암스테르담", "Amsterdam", undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, "Amsterdam", undefined, undefined, undefined, undefined, undefined, undefined, undefined]),
+    c("brussels", 50.8503, 4.3517, ["브뤼셀", "Brussels", undefined, undefined, undefined, "Bruxelles", undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, "Brussel", undefined, undefined, undefined, undefined, undefined, undefined, undefined]),
+    c("prague", 50.0755, 14.4378, ["프라하", "Prague", undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, "Praha", undefined, undefined]),
+    c("athens", 37.9838, 23.7275, ["아테네", "Athens", undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, "Αθήνα", undefined]),
+    c("lisbon", 38.7223, -9.1393, ["리스본", "Lisbon", undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, "Lisboa", undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined]),
+    c("stockholm", 59.3293, 18.0686, ["스톡홀름", "Stockholm", undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, "Stockholm"])
   ];
 
   var INDEX_NAME = {
@@ -201,7 +488,17 @@
     KLCI: { ko: '말레이시아 KLCI', en: 'FTSE Bursa Malaysia KLCI', ms: 'FTSE Bursa Malaysia KLCI', zh: '马来西亚KLCI' },
     SET: { ko: '태국 SET', en: 'SET Index', th: 'ดัชนี SET', vi: 'Chỉ số SET', zh: '泰国SET' },
     VNINDEX: { ko: '베트남 VN-Index', en: 'VN-Index', vi: 'VN-Index', zh: '越南VN指数' },
-    PSEI: { ko: '필리핀 PSEi', en: 'PSEi', fil: 'PSEi', zh: '菲律宾PSEi' }
+    PSEI: { ko: '필리핀 PSEi', en: 'PSEi', fil: 'PSEi', zh: '菲律宾PSEi' },
+    // v16 신규 지수
+    BVSP: { ko: "브라질 이보베스파", en: "Ibovespa", pt: "Ibovespa", es: "Ibovespa" },
+    MXX: { ko: "멕시코 IPC", en: "IPC México", es: "IPC México" },
+    MERV: { ko: "아르헨티나 MERVAL", en: "MERVAL", es: "MERVAL" },
+    EGX30: { ko: "이집트 EGX 30", en: "EGX 30", ar: "EGX 30" },
+    JSE: { ko: "남아프리카 JSE", en: "JSE All Share" },
+    FTSEMIB: { ko: "이탈리아 FTSE MIB", en: "FTSE MIB", it: "FTSE MIB" },
+    AEX: { ko: "네덜란드 AEX", en: "AEX", nl: "AEX" },
+    BEL20: { ko: "벨기에 BEL 20", en: "BEL 20", nl: "BEL 20", fr: "BEL 20" },
+    OMXS30: { ko: "스웨덴 OMXS30", en: "OMX Stockholm 30", sv: "OMXS30" }
   };
 
   var LS = {
@@ -225,7 +522,7 @@
     }
     // 기기 시간대(Intl)로 지역 추정 — 예: 아랍어를 못 읽는 기기라도 Asia/Jakarta 시간대면 인도네시아 판.
     try {
-      var tzMap = { 'Asia/Jakarta': 'id', 'Asia/Makassar': 'id', 'Asia/Jayapura': 'id', 'Asia/Kuala_Lumpur': 'my', 'Asia/Kuching': 'my', 'Asia/Bangkok': 'th', 'Asia/Ho_Chi_Minh': 'vi', 'Asia/Saigon': 'vi', 'Asia/Yangon': 'mm', 'Asia/Rangoon': 'mm', 'Asia/Manila': 'ph' };
+      var tzMap = { "Asia/Jakarta": 'id', "Asia/Makassar": 'id', "Asia/Jayapura": 'id', "Asia/Kuala_Lumpur": 'my', "Asia/Kuching": 'my', "Asia/Bangkok": 'th', "Asia/Ho_Chi_Minh": 'vi', "Asia/Saigon": 'vi', "Asia/Yangon": 'mm', "Asia/Rangoon": 'mm', "Asia/Manila": 'ph', "Africa/Lagos": 'ng', "Africa/Addis_Ababa": 'et', "Africa/Asmara": 'et', "Africa/Cairo": 'eg', "Africa/Kinshasa": 'cd', "Africa/Lubumbashi": 'cd', "Africa/Dar_es_Salaam": 'tz', "Africa/Johannesburg": 'za', "Africa/Nairobi": 'ke', "Africa/Khartoum": 'sd', "Africa/Kampala": 'ug', "Africa/Algiers": 'dz', "Africa/Luanda": 'ao', "Africa/Casablanca": 'ma', "Africa/El_Aaiun": 'ma', "Africa/Maputo": 'mz', "Africa/Accra": 'gh', "Indian/Antananarivo": 'mg', "Africa/Abidjan": 'ci', "Africa/Douala": 'cm', "Africa/Niamey": 'ne', "Africa/Bamako": 'ml', "Africa/Ouagadougou": 'bf', "Africa/Blantyre": 'mw', "Africa/Lusaka": 'zm', "Africa/Ndjamena": 'td', "Africa/Mogadishu": 'so', "Africa/Dakar": 'sn', "Africa/Harare": 'zw', "Africa/Conakry": 'gn', "Africa/Porto-Novo": 'bj', "Africa/Kigali": 'rw', "Africa/Bujumbura": 'bi', "Africa/Juba": 'ss', "Africa/Tunis": 'tn', "America/Sao_Paulo": 'br', "America/Bahia": 'br', "America/Fortaleza": 'br', "America/Manaus": 'br', "America/Recife": 'br', "America/Mexico_City": 'mx', "America/Monterrey": 'mx', "America/Cancun": 'mx', "America/Tijuana": 'mx', "America/Argentina/Buenos_Aires": 'ar', "America/Argentina/Cordoba": 'ar', "America/Santiago": 'cl', "America/Bogota": 'co', "America/Lima": 'pe', "America/Caracas": 've', "America/Guayaquil": 'ec', "America/La_Paz": 'bo', "America/Asuncion": 'py', "America/Montevideo": 'uy', "America/Paramaribo": 'sr', "America/Guyana": 'gy', "America/Cayenne": 'gf', "Europe/Rome": 'it', "Europe/Kyiv": 'ua', "Europe/Kiev": 'ua', "Europe/Warsaw": 'pl', "Europe/Bucharest": 'ro', "Europe/Amsterdam": 'nl', "Europe/Brussels": 'be', "Europe/Prague": 'cz', "Europe/Athens": 'gr', "Europe/Lisbon": 'pt', "Europe/Stockholm": 'se' };
       var tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
       if (tz && tzMap[tz] && REGIONS[tzMap[tz]]) return { lang: REGIONS[tzMap[tz]].lang, region: tzMap[tz] };
     } catch (e) {}
@@ -300,7 +597,7 @@
     document.documentElement.lang = HTML_LANG[S.lang] || S.lang;
     document.documentElement.dir = (S.lang === 'ar') ? 'rtl' : 'ltr';
     document.title = t('pTitle');
-    var an = $('#appName'); if (an) an.textContent = (T[S.lang] && T[S.lang].appName) || '오늘한눈';
+    var an = $('#appName'); if (an) an.textContent = (T[S.lang] && T[S.lang].appName) || '데이스냅';
     $$('[data-i18n]').forEach(function (el) { el.textContent = t(el.getAttribute('data-i18n')); });
     $$('[data-i18n-ph]').forEach(function (el) { el.setAttribute('placeholder', t(el.getAttribute('data-i18n-ph'))); });
     $$('[data-i18n-aria]').forEach(function (el) { el.setAttribute('aria-label', t(el.getAttribute('data-i18n-aria'))); });
@@ -558,12 +855,15 @@
   var NEWS_CACHE_KEY = 'portal_news_cache';
   var NEWS_STALE_MS = 8 * 60 * 60 * 1000;
   var NEWS_SECTIONS = ['top', 'nation', 'business', 'world', 'tech', 'sports', 'ent'];
+  // v16: 지역(나라)별 현지 뉴스 에디션 — 없으면 앱 언어 에디션 그대로
+  var NEWS_EDITION = {"ng": {"en": "en-ng"}, "et": {"am": "am-et"}, "eg": {"ar": "ar-eg"}, "cd": {"fr": "fr-cd"}, "tz": {"sw": "sw-tz"}, "za": {"en": "en-za"}, "ke": {"sw": "sw-ke"}, "sd": {"ar": "ar-sd"}, "ug": {"en": "en-ug"}, "dz": {"ar": "ar-dz"}, "ao": {"pt": "pt-ao"}, "ma": {"ar": "ar-ma"}, "mz": {"pt": "pt-mz"}, "gh": {"en": "en-gh"}, "mg": {"fr": "fr-mg"}, "ci": {"fr": "fr-ci"}, "cm": {"fr": "fr-cm"}, "ne": {"fr": "fr-ne"}, "ml": {"fr": "fr-ml"}, "bf": {"fr": "fr-bf"}, "mw": {"en": "en-mw"}, "zm": {"en": "en-zm"}, "td": {"fr": "fr-td"}, "so": {"ar": "ar-so", "en": "en-so"}, "sn": {"fr": "fr-sn"}, "zw": {"en": "en-zw"}, "gn": {"fr": "fr-gn"}, "bj": {"fr": "fr-bj"}, "rw": {"en": "en-rw"}, "bi": {"fr": "fr-bi"}, "ss": {"en": "en-ss"}, "tn": {"ar": "ar-tn"}, "br": {"pt": "pt-br"}, "mx": {"es": "es-mx"}, "ar": {"es": "es-ar"}, "cl": {"es": "es-cl"}, "co": {"es": "es-co"}, "pe": {"es": "es-pe"}, "ve": {"es": "es-ve"}, "ec": {"es": "es-ec"}, "bo": {"es": "es-bo"}, "py": {"es": "es-py"}, "uy": {"es": "es-uy"}, "sr": {"nl": "nl-sr"}, "gy": {"en": "en-gy"}, "gf": {"fr": "fr-gf"}, "it": {"it": "it-it"}, "ua": {"uk": "uk-ua"}, "pl": {"pl": "pl-pl"}, "ro": {"ro": "ro-ro"}, "nl": {"nl": "nl-nl"}, "be": {"nl": "nl-be", "fr": "fr-be"}, "cz": {"cs": "cs-cz"}, "gr": {"el": "el-gr"}, "pt": {"pt": "pt-pt"}, "se": {"sv": "sv-se"}};
   function newsLangData() {
     var d = S.news; if (!d || !d.items) return null;
     function cnt(secMap) { var n = 0; if (!secMap) return 0; Object.keys(secMap).forEach(function (k) { if (Array.isArray(secMap[k])) n += secMap[k].length; }); return n; }
     var have = Object.keys(d.items).filter(function (l) { return cnt(d.items[l]) > 0; });
     if (!have.length) return null;
-    var lang = (S.region === 'ph' && S.lang === 'en') ? 'en-ph' : S.lang, fb = false;
+    var NEWS_LANG_DEFAULT = { pt: 'pt-br', ar: 'ar-eg', sw: 'sw-ke', am: 'am-et', nl: 'nl-nl', it: 'it-it', pl: 'pl-pl', uk: 'uk-ua', ro: 'ro-ro', cs: 'cs-cz', el: 'el-gr', sv: 'sv-se' };
+    var lang = (NEWS_EDITION[S.region] && NEWS_EDITION[S.region][S.lang]) || ((S.region === 'ph' && S.lang === 'en') ? 'en-ph' : (NEWS_LANG_DEFAULT[S.lang] || S.lang)), fb = false;
     if (have.indexOf(lang) < 0) { var alt = ['en', 'ko'].filter(function (l) { return have.indexOf(l) >= 0; }); lang = alt.length ? alt[0] : have[0]; fb = true; }
     return { lang: lang, fb: fb, bySec: d.items[lang] || {} };
   }

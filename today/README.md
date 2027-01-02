@@ -1,4 +1,4 @@
-# 오늘한눈 · DaySnap · HoyEnUno · 今日ひとめ · 今日一览 — 웹 PWA
+# 데이스냅 · DaySnap · DaySnap · DaySnap · DaySnap — 웹 PWA
 
 날씨 + 오늘의 뉴스 + 오늘의 나의 운세 + 세계 종합주가지수 대시보드. 순수 HTML/CSS/JS(외부 CDN 없음), 9개 언어(KO·EN·ES·JA·ZH·FR·DE·RU·HI), PWA(manifest + service worker).
 
@@ -7,7 +7,7 @@
 - `css/style.css` — 딥네이비·에메랄드·골드, 모바일 퍼스트(390×844: 3장 카드가 1:1:1 동일 높이로 첫 화면을 채움) / 데스크톱 1024px+(3열 그리드, 같은 너비·높이)
 - `js/app.js` — 해시 라우팅(`#weather`·`#fortune`·`#indices`), 한눈에 카드 렌더(큰 글씨·점수 배지·운세 세 줄), ▲/▼ 순서 이동(`localStorage` `morning_pulse_card_order`), 카드 높이 균등 맞춤, 날씨(Open-Meteo)·지수(스냅샷+선택적 실시간 키)·**종목 검색·관심종목(v6)**·언어 전환
 - `js/fortune.js` — 날짜 시드 결정론 운세 엔진(FNV-1a + LCG), 총운·금전운·애정운·건강운 각 12개 × 5개 언어(점 보는 사람 말투), Android `FortuneEngine.kt` 와 같은 문장
-- `js/i18n.js` — 5개 언어 문자열(브랜드명: 오늘한눈 / DaySnap / HoyEnUno / 今日ひとめ / 今日一览)
+- `js/i18n.js` — 5개 언어 문자열(브랜드명: 데이스냅 / DaySnap / DaySnap / DaySnap / DaySnap)
 - `data/indices.json` — 마지막으로 확인한 종가 스냅샷(2027-01-01 08:xx KST 생성, Yahoo Finance chart API)
 - `data/stocks.json` — **v6 신규**: 인기 종목 47개(한국 18 · 미국·글로벌 29) 스냅샷. 종목별 한/영/일/중 이름 + 별칭(aliases) + 최근 12회 종가 스파크 + 기준 시각(KST)
 - `sw.js`, `manifest.json`, `icons/` — PWA 자산 (v7 캐시 `morning-pulse-v7`, `./data/stocks.json` 포함)

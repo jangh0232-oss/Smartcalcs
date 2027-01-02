@@ -67,7 +67,7 @@
     'ai-pricing': 'AI Tool Pricing Calculator',
     'creator-payout': 'Creator & Publishing Payout Calculator',
     'used-cars': 'Used Car Hub (TCO Calculator)',
-    'today': '오늘한눈 (DaySnap)'
+    'today': '데이스냅'
   };
 
   function cleanTitle(t) {

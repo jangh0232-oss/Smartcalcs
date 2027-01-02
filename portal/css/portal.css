@@ -1,4 +1,4 @@
-/* 오늘한눈 포털 시범판 (portal/) — 어두운 진청(네이비) + 컬러풀 포인트 (오늘한눈 v14 테마와 같은 톤)
+/* 데이스냅 포털 시범판 (portal/) — 어두운 진청(네이비) + 컬러풀 포인트 (데이스냅 v14 테마와 같은 톤)
  * 첫 화면(390×844)에 6개 카드: 검색 → 쇼핑 → 뉴스 → 날씨 → 운세 → 세계 지수 */
 :root {
   --bg0: #07131d;
@@ -236,7 +236,7 @@ main { flex: 1 1 auto; min-height: 0; }
  * v6 테두리: 검색·쇼핑 카드의 입력칸(.go-input)·화살표 버튼(.go-btn)·엔진/쇼핑 버튼(.dst)·
  *   인기 검색어 칩(.kw)은 인라인 스타일 없이 이 파일에서만 꾸민다(portal.js 는 클래스만 붙임).
  *   테두리는 모두 밝은 하늘색(--edge / --edge-hi) 1.5~2px 로 통일해 어두운 진청 카드 위에서도
- *   경계가 또렷하게 보이게 한다. (오늘한눈 today/ v14 테마 CSS 는 portal/ 에서 로드하지 않으므로 충돌 없음) */
+ *   경계가 또렷하게 보이게 한다. (데이스냅 today/ v14 테마 CSS 는 portal/ 에서 로드하지 않으므로 충돌 없음) */
 .go-row { display: flex; gap: 6px; min-width: 0; }
 .go-row.has-title { align-items: center; gap: 5px; }
 .row-title { flex: none; display: inline-flex; align-items: center; gap: 3px; margin: 0; font-size: 12px; font-weight: 800; letter-spacing: -.01em; line-height: 1; color: var(--text); white-space: nowrap; }
