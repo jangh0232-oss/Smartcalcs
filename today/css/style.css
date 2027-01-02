@@ -1503,3 +1503,315 @@ html { color-scheme: dark; }
 
 /* v15: 지수 카드 통화 코드(KRW·USD·IDR …) */
 .idx-cur{font-size:.66em;font-weight:700;opacity:.62;margin-left:5px;letter-spacing:.02em;}
+/* ══════════════════════════════════════════════════════════════
+ * v19 — 사용자 순서 바꾸기(▲▼): 뉴스 기사 · 세계 지수 · 내 관심종목 · 기본 순서로 되돌리기
+ *   · 메인 카드(.ov-move)는 v13 그대로(다크) — 뉴스·지수·관심종목은 상세 화면(흰 바탕) 안에 있다.
+ * ══════════════════════════════════════════════════════════════ */
+.news-row { position: relative; }
+.news-row .news-item { padding-right: 12px; }
+.news-row .news-item-m { padding-right: 104px; min-height: 40px; align-content: center; }
+.news-row .news-item-ext { display: none; }
+.news-move { position: absolute; right: 8px; bottom: 8px; z-index: 2; display: flex; gap: 6px; }
+.news-mv, .idx-mv, .stk-mv {
+  display: grid; place-items: center; padding: 0; margin: 0; cursor: pointer;
+  border-radius: 10px; border: 1px solid #93a5ba; background: #ffffff; color: #142433;
+  font-size: 12px; line-height: 1; font-weight: 800; touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform .08s ease, background .15s ease, color .15s ease;
+}
+.news-mv { width: 46px; height: 40px; font-size: 13px; }
+.idx-mv, .stk-mv { width: 40px; height: 34px; font-size: 11.5px; }
+.news-mv:hover:not(:disabled), .idx-mv:hover:not(:disabled), .stk-mv:hover:not(:disabled) { background: #fdf3d6; border-color: #9a6a00; color: #7a4d00; }
+.news-mv:active:not(:disabled), .idx-mv:active:not(:disabled), .stk-mv:active:not(:disabled) { transform: scale(.93); background: #fbe7ae; }
+.news-mv:disabled, .idx-mv:disabled, .stk-mv:disabled { opacity: .38; cursor: default; }
+.news-mv:focus-visible, .idx-mv:focus-visible, .stk-mv:focus-visible { outline: 2px solid #7a4d00; outline-offset: 2px; }
+.idx-card { grid-template-columns: minmax(0, 1fr) auto auto; }
+.idx-chg-row { grid-column: 1 / 3; }
+.idx-move { grid-column: 3; grid-row: 1 / 3; align-self: center; display: flex; flex-direction: column; gap: 4px; flex: none; }
+.stk-move { display: inline-flex; gap: 4px; flex: none; }
+.order-reset-row { display: flex; justify-content: flex-end; margin: 0 0 8px; }
+.order-reset { min-height: 40px; font-weight: 800; }
+.order-reset[hidden] { display: none; }
+
+/* ══════════════════════════════════════════════════════════════
+ * v19 — '더 보기' 상세 화면 흰 바탕 테마
+ *   메인 '한눈에'(#overview)는 지금의 진청 다크 그대로 두고, 상세 화면
+ *   (날씨 #weather · 운세 #fortune · 뉴스 #news · 지수 #indices · 종목 #stock)만
+ *   흰 바탕 + 어두운 글씨(대비 4.5:1 이상)로 바꾼다.
+ *   모든 규칙은 body:not([data-route="overview"]) 로 스코프해 메인 화면에는 전혀 새지 않는다.
+ * ══════════════════════════════════════════════════════════════ */
+body:not([data-route="overview"]) {
+  color-scheme: light;
+  --bg0: #ffffff;
+  --bg1: #ffffff;
+  --card: #ffffff;
+  --card2: #f4f7fb;
+  --line: #d3dce8;
+  --line-strong: #b3c1d2;
+  --text: #0b1b28;
+  --muted: #33475a;
+  --faint: #48596c;
+  --emerald: #0b6b4c;
+  --emerald-dim: #e2f4ed;
+  --gold: #7a4d00;
+  --gold-dim: #fdf1d2;
+  --up: #bd1f1f;
+  --up-dim: #fde9e9;
+  --down: #104e9c;
+  --down-dim: #e6f0fc;
+  --shadow: 0 8px 20px rgba(15, 35, 60, .10);
+  color: var(--text);
+  background: #ffffff;
+}
+
+/* 공통 크롬(헤더 · 광고 자리 · 하단 내비 · 푸터)도 흰 바탕에 맞춘다 */
+body:not([data-route="overview"]) .topbar {
+  background: linear-gradient(180deg, rgba(255, 255, 255, .98) 62%, rgba(255, 255, 255, 0));
+}
+body:not([data-route="overview"]) .ad-slot { color: #46596c; border-color: rgba(70, 90, 110, .5); background: #f5f8fb; }
+body:not([data-route="overview"]) .ad-tag { color: #33475a; border-color: rgba(70, 90, 110, .55); }
+body:not([data-route="overview"]) .lang-btn { color: #7a4d00; border-color: rgba(122, 77, 0, .5); background: #ffffff; }
+body:not([data-route="overview"]) .lang-menu { background: #ffffff; border-color: #b3c1d2; }
+body:not([data-route="overview"]) .lang-menu button { color: #22364a; }
+body:not([data-route="overview"]) .lang-menu button:hover { background: #eef3f9; color: #0b1b28; }
+body:not([data-route="overview"]) .lang-menu button.active { background: #fdf1d2; color: #7a4d00; }
+body:not([data-route="overview"]) .tabbar { background: rgba(255, 255, 255, .97); border-top: 1px solid #d3dce8; }
+body:not([data-route="overview"]) .tab-btn { color: #33475a; }
+body:not([data-route="overview"]) .tab-btn.active { color: #7a4d00; }
+body:not([data-route="overview"]) .tab-btn.active svg { filter: none; }
+body:not([data-route="overview"]) .footer { color: #48596c; }
+body:not([data-route="overview"]) .footer a { color: #22364a; }
+
+/* 상세 화면 판(panel) · 뒤로가기 · 배지 */
+body:not([data-route="overview"]) .view.detail { background: #ffffff; border-color: #dbe3ed; box-shadow: 0 8px 20px rgba(15, 35, 60, .08); }
+body:not([data-route="overview"]) .back-btn { background: #fdf1d2; border-color: #b98a26; color: #6b4300; }
+body:not([data-route="overview"]) .back-btn:hover { background: #fbe6b4; }
+body:not([data-route="overview"]) .back-btn:focus-visible { outline-color: #6b4300; }
+body:not([data-route="overview"]) .pill { background: #e2f4ed; color: #0b6b4c; border-color: rgba(11, 107, 76, .32); }
+body:not([data-route="overview"]) .pill.gold { background: #fdf1d2; color: #7a4d00; border-color: rgba(122, 77, 0, .32); }
+body:not([data-route="overview"]) .pill.muted { background: #eef2f7; color: #33475a; border-color: #d3dce8; }
+
+/* 버튼 · 입력 · 칩 · 탭 */
+body:not([data-route="overview"]) .btn { background: #ffffff; border-color: #b3c1d2; color: #0b1b28; }
+body:not([data-route="overview"]) .btn.ghost { background: #f4f7fb; color: #22364a; }
+body:not([data-route="overview"]) .btn.primary { background: linear-gradient(135deg, #10B981, #34D399); border-color: transparent; color: #04231a; }
+body:not([data-route="overview"]) .select,
+body:not([data-route="overview"]) .input { background-color: #ffffff; color: #0b1b28; border-color: #b3c1d2; }
+body:not([data-route="overview"]) .select:focus,
+body:not([data-route="overview"]) .input:focus { border-color: #0b6b4c; }
+body:not([data-route="overview"]) .bd-input { color-scheme: light; }
+body:not([data-route="overview"]) .seg { background: #eef2f7; border-color: #d3dce8; }
+body:not([data-route="overview"]) .seg-btn { color: #33475a; }
+body:not([data-route="overview"]) .seg-btn.active { background: #dff3ea; color: #08351f; box-shadow: inset 0 0 0 1px #b98a26; }
+body:not([data-route="overview"]) .chip { background: #ffffff; border-color: #d3dce8; color: #33475a; }
+body:not([data-route="overview"]) .chip.active { border-color: #b98a26; background: #fdf1d2; color: #0b1b28; }
+body:not([data-route="overview"]) .src-note,
+body:not([data-route="overview"]) .skeleton,
+body:not([data-route="overview"]) .sub-title { color: #48596c; }
+body:not([data-route="overview"]) .error-box { background: #fdecec; border-color: #e3aaaa; color: #a01c1c; }
+body:not([data-route="overview"]) .cached-note { color: #7a4d00; }
+body:not([data-route="overview"]) .score-ring { stroke: rgba(15, 35, 60, .16); }
+
+/* ── 날씨 ── */
+body:not([data-route="overview"]) .wx-hero { background: linear-gradient(135deg, #e6f5ef, #fff8e4); border-color: #c5dbd3; }
+body:not([data-route="overview"]) .wx-place,
+body:not([data-route="overview"]) .wx-unit,
+body:not([data-route="overview"]) .wx-feels { color: #33475a; }
+body:not([data-route="overview"]) .wx-desc { color: #0b1b28; opacity: 1; }
+body:not([data-route="overview"]) .wx-rain-chip { background: #e6f0fc; border-color: #8fb2de; color: #104e9c; }
+body:not([data-route="overview"]) .wx-rain-chip .wx-rain-k { color: #33475a; }
+body:not([data-route="overview"]) .wx-rain-chip.mid { background: #dce9fb; color: #104e9c; }
+body:not([data-route="overview"]) .wx-rain-chip.hi { background: #cfe1fa; border-color: #6f9bd8; color: #0b3a75; }
+body:not([data-route="overview"]) .wx-rain-chip.snow { background: #e8f2fb; border-color: #8fb2de; color: #0b3a75; }
+body:not([data-route="overview"]) .wx-rain-chip.none { background: #f1f5f9; border-color: #d3dce8; color: #48596c; }
+body:not([data-route="overview"]) .wx-emoji { filter: none; }
+body:not([data-route="overview"]) .stat,
+body:not([data-route="overview"]) .hour-item,
+body:not([data-route="overview"]) .day-row { background: #ffffff; border-color: #d3dce8; }
+body:not([data-route="overview"]) .hour-item.now { border-color: #b98a26; background: #fff8e4; }
+body:not([data-route="overview"]) .stat .k,
+body:not([data-route="overview"]) .hour-item .h,
+body:not([data-route="overview"]) .day-row .d { color: #33475a; }
+body:not([data-route="overview"]) .hour-item .p,
+body:not([data-route="overview"]) .hour-item .p.lo,
+body:not([data-route="overview"]) .hour-item .p.mid { color: #104e9c; }
+body:not([data-route="overview"]) .hour-item .p.hi,
+body:not([data-route="overview"]) .hour-item .p.snow { color: #0b3a75; }
+body:not([data-route="overview"]) .hour-item .p.none { color: #48596c; }
+body:not([data-route="overview"]) .day-row .p,
+body:not([data-route="overview"]) .day-row .p.lo { background: #e6f0fc; color: #104e9c; }
+body:not([data-route="overview"]) .day-row .p.mid { background: #dce9fb; color: #104e9c; }
+body:not([data-route="overview"]) .day-row .p.hi { background: #cfe1fa; color: #0b3a75; }
+body:not([data-route="overview"]) .day-row .p.snow { background: #e8f2fb; color: #0b3a75; }
+body:not([data-route="overview"]) .day-row .p.none { background: transparent; color: #48596c; }
+body:not([data-route="overview"]) .day-row .lo { color: #33475a; }
+body:not([data-route="overview"]) .day-row.today { border-color: #b98a26; background: #fffdf4; }
+body:not([data-route="overview"]) .range-bar { background: #e1e8f0; }
+
+/* ── 운세 ── */
+body:not([data-route="overview"]) .bd-box { background: linear-gradient(150deg, #fff6dc, #ffffff 62%); border-color: #e2c98e; }
+body:not([data-route="overview"]) .bd-chip { background: #f4f7fb; border-color: #b3c1d2; color: #0b1b28; }
+body:not([data-route="overview"]) .bd-chip.zod { color: #7a4d00; border-color: #c79a3a; background: #fdf1d2; }
+body:not([data-route="overview"]) .bd-chip.ani { color: #9a3d06; border-color: #d9a06a; background: #fdefe2; }
+body:not([data-route="overview"]) .bd-chip.el-wood { color: #0b6b4c; border-color: #7cc4aa; background: #e2f4ed; }
+body:not([data-route="overview"]) .bd-chip.el-fire { color: #a83a06; border-color: #dba27f; background: #fdeee5; }
+body:not([data-route="overview"]) .bd-chip.el-earth { color: #7a4d00; border-color: #c79a3a; background: #fdf1d2; }
+body:not([data-route="overview"]) .bd-chip.el-metal { color: #33475a; border-color: #a9b6c6; background: #eef2f7; }
+body:not([data-route="overview"]) .bd-chip.el-water { color: #104e9c; border-color: #8fb2de; background: #e6f0fc; }
+body:not([data-route="overview"]) .bd-chip.lp { color: #5b21b6; border-color: #b9a6e8; background: #f1ebfd; }
+body:not([data-route="overview"]) .bd-sub,
+body:not([data-route="overview"]) .bd-empty { color: #33475a; }
+body:not([data-route="overview"]) .bd-note { color: #0b6b4c; }
+body:not([data-route="overview"]) .bd-rule { color: #48596c; }
+body:not([data-route="overview"]) .bd-err { color: #a01c1c; }
+body:not([data-route="overview"]) .bd-input.invalid { border-color: #bd1f1f !important; box-shadow: 0 0 0 2px rgba(189, 31, 31, .2); }
+body:not([data-route="overview"]) .fx-card { background: linear-gradient(150deg, #e3f4ee, #ffffff 62%); border-color: #c5dbd3; }
+body:not([data-route="overview"]) .fx-sign { color: #7a4d00; }
+body:not([data-route="overview"]) .fx-sub { color: #33475a; }
+body:not([data-route="overview"]) .fx-line-item,
+body:not([data-route="overview"]) .fx-half,
+body:not([data-route="overview"]) .lf-stage { background: #ffffff; border-color: #d3dce8; }
+body:not([data-route="overview"]) .fx-line-item .lk,
+body:not([data-route="overview"]) .fx-half .lk,
+body:not([data-route="overview"]) .lf-stage .lk { color: #7a4d00; }
+body:not([data-route="overview"]) .fx-line-item.money .lk,
+body:not([data-route="overview"]) .fx-half.h2 .lk,
+body:not([data-route="overview"]) .lf-stage.mid .lk { color: #0b6b4c; }
+body:not([data-route="overview"]) .fx-line-item.love .lk { color: #a8123f; }
+body:not([data-route="overview"]) .fx-line-item.health .lk,
+body:not([data-route="overview"]) .lf-stage.late .lk { color: #104e9c; }
+body:not([data-route="overview"]) .fx-line-item.love { border-left-color: #be185d; }
+body:not([data-route="overview"]) .fx-line-item.health { border-left-color: #1d4ed8; }
+body:not([data-route="overview"]) .fx-line-item.money { border-left-color: #0b6b4c; }
+body:not([data-route="overview"]) .fx-line-item { border-left-color: #9a6a00; }
+body:not([data-route="overview"]) .fx-half { border-left-color: #9a6a00; }
+body:not([data-route="overview"]) .fx-half.h2 { border-left-color: #0b6b4c; }
+body:not([data-route="overview"]) .lf-stage { border-left-color: #9a6a00; }
+body:not([data-route="overview"]) .lf-stage.mid { border-left-color: #0b6b4c; }
+body:not([data-route="overview"]) .lf-stage.late { border-left-color: #1d4ed8; }
+body:not([data-route="overview"]) .scores .bar { background: #e1e8f0; }
+body:not([data-route="overview"]) .score-k { color: #33475a; }
+body:not([data-route="overview"]) .score-u { color: #7a4d00; }
+body:not([data-route="overview"]) .lucky-item { background: #ffffff; border-color: #d3dce8; }
+body:not([data-route="overview"]) .lucky-item .lk { color: #33475a; }
+body:not([data-route="overview"]) .lucky-swatch { box-shadow: 0 0 0 3px rgba(15, 35, 60, .12), 0 3px 8px rgba(15, 35, 60, .25); }
+body:not([data-route="overview"]) .lucky-num { background: #fdf1d2; border-color: #c79a3a; color: #7a4d00; }
+body:not([data-route="overview"]) .lf-seal { background: #ffffff; border-color: #b3c1d2; box-shadow: inset 0 0 0 4px rgba(15, 35, 60, .05), 0 4px 12px rgba(15, 35, 60, .12); }
+body:not([data-route="overview"]) .lf-seal.el-wood { color: #0b6b4c; border-color: #5fae92; background: #e9f6f1; }
+body:not([data-route="overview"]) .lf-seal.el-fire { color: #a83a06; border-color: #d98b5f; background: #fdf0e7; }
+body:not([data-route="overview"]) .lf-seal.el-earth { color: #7a4d00; border-color: #c79a3a; background: #fdf1d2; }
+body:not([data-route="overview"]) .lf-seal.el-metal { color: #33475a; border-color: #9aa8b8; background: #eef2f7; }
+body:not([data-route="overview"]) .lf-seal.el-water { color: #104e9c; border-color: #8fb2de; background: #e6f0fc; }
+body:not([data-route="overview"]) .lf-el.el-wood { color: #0b6b4c; }
+body:not([data-route="overview"]) .lf-el.el-fire { color: #a83a06; }
+body:not([data-route="overview"]) .lf-el.el-earth { color: #7a4d00; }
+body:not([data-route="overview"]) .lf-el.el-metal { color: #33475a; }
+body:not([data-route="overview"]) .lf-el.el-water { color: #104e9c; }
+body:not([data-route="overview"]) .lf-num { background: #fdf1d2; color: #7a4d00; }
+body:not([data-route="overview"]) .lf-stage.mid .lf-num { background: #e2f4ed; color: #0b6b4c; }
+body:not([data-route="overview"]) .lf-stage.late .lf-num { background: #e6f0fc; color: #104e9c; }
+body:not([data-route="overview"]) .lf-hint { color: #33475a; }
+
+/* ── 뉴스 ── */
+body:not([data-route="overview"]) .news-cat { background: #ffffff; border-color: #b3c1d2; color: #33475a; }
+body:not([data-route="overview"]) .news-cat.active { border-color: #b98a26; background: #fdf1d2; color: #0b1b28; }
+body:not([data-route="overview"]) .news-stale { color: #7a4d00; }
+body:not([data-route="overview"]) .news-item { background: #ffffff; border-color: #d3dce8; color: #0b1b28; }
+body:not([data-route="overview"]) .news-item:hover { border-color: #b98a26; background: #fffdf6; }
+body:not([data-route="overview"]) .news-item:active { background: #f4f7fb; }
+body:not([data-route="overview"]) .news-item-m { color: #33475a; }
+body:not([data-route="overview"]) .news-item-src { color: #22364a; }
+body:not([data-route="overview"]) .news-item-cat { background: #fdf1d2; color: #7a4d00; border-color: #dcc07a; }
+body:not([data-route="overview"]) .news-item-time { color: #48596c; }
+body:not([data-route="overview"]) .news-item-ext { color: #7a4d00; }
+
+/* ── 세계 지수 ── */
+body:not([data-route="overview"]) .stk-bar { background: #ffffff; border-color: #d3dce8; box-shadow: 0 6px 16px rgba(15, 35, 60, .10); }
+body:not([data-route="overview"]) .stk-filter { background: #f4f7fb; border-color: #b3c1d2; color: #33475a; }
+body:not([data-route="overview"]) .stk-filter.active { color: #04231a; background: linear-gradient(135deg, #10B981, #34D399); border-color: transparent; }
+body:not([data-route="overview"]) .tick-chip { background: #ffffff; border-color: #d3dce8; color: #0b1b28; }
+body:not([data-route="overview"]) .tick-chip.up { border-color: #e2a6a6; }
+body:not([data-route="overview"]) .tick-chip.down { border-color: #a6c2e6; }
+body:not([data-route="overview"]) .tick-chip.watched { box-shadow: inset 0 0 0 1px #b98a26; }
+body:not([data-route="overview"]) .tick-chip.flash { border-color: #b98a26; }
+body:not([data-route="overview"]) .tc-tk { color: #48596c; }
+body:not([data-route="overview"]) .tick-empty { color: #33475a; }
+body:not([data-route="overview"]) .idx-card { background: #ffffff; border-color: #d3dce8; }
+body:not([data-route="overview"]) .idx-name .fl.cc { background: #eef2f7; color: #7a4d00; border-color: #b3c1d2; }
+body:not([data-route="overview"]) .idx-city { color: #48596c; }
+body:not([data-route="overview"]) .idx-meta { color: #48596c; }
+body:not([data-route="overview"]) .idx-src-tag { color: #48596c; border-color: #c2ccd9; }
+body:not([data-route="overview"]) .chg.flat { color: #33475a; background: #e9eef5; }
+body:not([data-route="overview"]) .chg.up { color: #bd1f1f; background: #fde9e9; }
+body:not([data-route="overview"]) .chg.down { color: #104e9c; background: #e6f0fc; }
+body:not([data-route="overview"]) .live-box { background: #ffffff; border-color: #d3dce8; }
+body:not([data-route="overview"]) .live-box summary { color: #33475a; }
+body:not([data-route="overview"]) .live-help { color: #48596c; }
+body:not([data-route="overview"]) .field { color: #33475a; }
+body:not([data-route="overview"]) .live-status { color: #0b6b4c; }
+body:not([data-route="overview"]) .live-status.err { color: #a01c1c; }
+
+/* ── 종목 검색 · 내 관심종목 · 전체 종목 ── */
+body:not([data-route="overview"]) .stock-clear { background: #f4f7fb; border-color: #b3c1d2; color: #33475a; }
+body:not([data-route="overview"]) .stock-hint,
+body:not([data-route="overview"]) .stock-asof,
+body:not([data-route="overview"]) .stock-live-status { color: #48596c; }
+body:not([data-route="overview"]) .stock-results .stk-count { color: #33475a; }
+body:not([data-route="overview"]) .stk-nomatch { background: #fff8e4; border-color: #c79a3a; color: #6b4300; }
+body:not([data-route="overview"]) .stk-row { background: #ffffff; border-color: #d3dce8; }
+body:not([data-route="overview"]) .stk-row.top { border-color: #6fae92; }
+body:not([data-route="overview"]) .stk-cc { background: #eef2f7; color: #7a4d00; border-color: #b3c1d2; }
+body:not([data-route="overview"]) .stk-sub { color: #48596c; }
+body:not([data-route="overview"]) .stk-tag { color: #48596c; border-color: #c2ccd9; }
+body:not([data-route="overview"]) .stk-tag.live { color: #0b6b4c; border-color: #7cc4aa; background: #e2f4ed; }
+body:not([data-route="overview"]) .stk-act { background: #f4f7fb; border-color: #b3c1d2; color: #22364a; }
+body:not([data-route="overview"]) .stk-act.del { color: #a01c1c; border-color: #e0aaaa; background: #fdeeee; }
+body:not([data-route="overview"]) .stk-chart { background: #f4f7fb; border-color: #b3c1d2; color: #0b1b28; }
+body:not([data-route="overview"]) .stock-ext { background: #ffffff; border-color: #d3dce8; }
+body:not([data-route="overview"]) .stock-ext-title { color: #33475a; }
+body:not([data-route="overview"]) .ext-link { background: #f4f7fb; border-color: #b3c1d2; color: #0b1b28; }
+body:not([data-route="overview"]) .ext-link .ext-arrow { color: #7a4d00; }
+body:not([data-route="overview"]) .watch-box { background: #ffffff; border-color: #d3dce8; }
+body:not([data-route="overview"]) .watch-count { color: #7a4d00; background: #fdf1d2; border-color: #dcc07a; }
+body:not([data-route="overview"]) .watch-priv { color: #48596c; }
+body:not([data-route="overview"]) .watch-msg { color: #0b6b4c; }
+body:not([data-route="overview"]) .watch-msg.err { color: #a01c1c; }
+body:not([data-route="overview"]) .watch-list .stk-row { background: #ffffff; }
+body:not([data-route="overview"]) .watch-empty-txt { color: #33475a; }
+body:not([data-route="overview"]) .watch-rec-title { color: #48596c; }
+body:not([data-route="overview"]) .watch-rec { background: #f4f7fb; border-color: #b3c1d2; color: #0b1b28; }
+body:not([data-route="overview"]) .watch-rec .wr-t { color: #48596c; }
+body:not([data-route="overview"]) .stock-live-status.err { color: #a01c1c; }
+body:not([data-route="overview"]) .all-stocks { background: #ffffff; border-color: #d3dce8; }
+body:not([data-route="overview"]) .all-count { color: #7a4d00; background: #fdf1d2; border-color: #dcc07a; }
+body:not([data-route="overview"]) .all-list .stk-row { background: #ffffff; }
+
+/* ── 종목 상세(차트) ── */
+body:not([data-route="overview"]) .sd-tick-row { color: #33475a; }
+body:not([data-route="overview"]) .sd-ticker { color: #7a4d00; }
+body:not([data-route="overview"]) .sd-exch { color: #0b1b28; }
+body:not([data-route="overview"]) .sd-dot,
+body:not([data-route="overview"]) .sd-time,
+body:not([data-route="overview"]) .sd-prev { color: #48596c; }
+body:not([data-route="overview"]) .sd-chg-abs.up { color: #bd1f1f; }
+body:not([data-route="overview"]) .sd-chg-abs.down { color: #104e9c; }
+body:not([data-route="overview"]) .sd-chg-abs.flat { color: #33475a; }
+body:not([data-route="overview"]) .sd-lg { background: #f4f7fb; border-color: #b3c1d2; }
+body:not([data-route="overview"]) .sd-lg.ma5 { color: #9a5b00; }
+body:not([data-route="overview"]) .sd-lg.ma20 { color: #0b6b4c; }
+body:not([data-route="overview"]) .sd-lg.ma60 { color: #5b21b6; }
+body:not([data-route="overview"]) .sd-chart-card { background: #ffffff; border-color: #d3dce8; }
+body:not([data-route="overview"]) .sd-readout { color: #0b1b28; }
+body:not([data-route="overview"]) .sd-readout .rd-k { color: #33475a; }
+body:not([data-route="overview"]) .sd-readout .rd-date b { color: #7a4d00; }
+body:not([data-route="overview"]) .sd-readout .rd-sep { color: #48596c; }
+body:not([data-route="overview"]) .sd-ret-row { color: #33475a; }
+body:not([data-route="overview"]) .sd-ret b { color: #0b1b28; }
+body:not([data-route="overview"]) .sd-ret.up { color: #bd1f1f; }
+body:not([data-route="overview"]) .sd-ret.down { color: #104e9c; }
+body:not([data-route="overview"]) .sd-ret.flat { color: #33475a; }
+body:not([data-route="overview"]) .sd-base { color: #48596c; }
+body:not([data-route="overview"]) .sd-stat { background: #ffffff; border-color: #d3dce8; }
+body:not([data-route="overview"]) .sd-stat .k { color: #33475a; }
+body:not([data-route="overview"]) .sd-src { color: #48596c; }
+body:not([data-route="overview"]) .sd-msg { color: #0b6b4c; }

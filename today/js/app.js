@@ -173,8 +173,9 @@
     return LANG_HOME[lang] || 'US';
   }
   var SD_PERIODS = ['1M', '3M', '6M', '1Y'];
-  var SD_MA_DEFS = [{ k: 5, cls: 'ma5', color: '#fbbf24', label: 'MA5' }, { k: 20, cls: 'ma20', color: '#34d399', label: 'MA20' }, { k: 60, cls: 'ma60', color: '#a78bfa', label: 'MA60' }];
-  var SD_UP = '#f87171', SD_DOWN = '#60a5fa', SD_FLAT = '#94a3b8';
+  // v19: 종목 상세는 흰 바탕 상세 화면이라 차트 색도 흰 바탕에서 읽히는 진한 색으로
+  var SD_MA_DEFS = [{ k: 5, cls: 'ma5', color: '#b45309', label: 'MA5' }, { k: 20, cls: 'ma20', color: '#047857', label: 'MA20' }, { k: 60, cls: 'ma60', color: '#6d28d9', label: 'MA60' }];
+  var SD_UP = '#dc2626', SD_DOWN = '#1d4ed8', SD_FLAT = '#475569';
   var HOME_MODE_KEY = 'morning_pulse_home_market_mode';
 
   var LS = {
@@ -451,6 +452,19 @@
     return CARD_KEYS.slice();
   }
   S.order = loadCardOrder();
+
+  // ───────────────────────── v19: 사용자 순서 (뉴스 기사 · 세계 지수) — 기기의 localStorage에만 저장 ─────────────────────────
+  //  · 뉴스: S.newsOrder = 기사 키(URL+제목 해시) 배열, 사용자가 ▲▼로 정한 전체 순서. 목록에 없는 새 기사는 뒤에 붙는다.
+  //  · 지수: S.idxOrder = 지수 키(KOSPI…) 배열.
+  //  · 내 종목(관심종목)은 S.watch 배열 순서 자체가 저장 순서다(morning_pulse_watchlist).
+  var NEWS_ORDER_KEY = 'mp_news_order_v1';
+  var IDX_ORDER_KEY = 'mp_idx_order_v1';
+  function readOrderArr(key) {
+    var a = LS.get(key, []);
+    return Array.isArray(a) ? a.filter(function (x) { return typeof x === 'string' && x; }) : [];
+  }
+  S.newsOrder = readOrderArr(NEWS_ORDER_KEY);
+  S.idxOrder = readOrderArr(IDX_ORDER_KEY);
 
   // ───────────────────────── i18n helpers ─────────────────────────
   function regionInfo() { return REGIONS[S.region] || REGIONS.US; }
@@ -1148,7 +1162,7 @@
       return [x, y];
     });
     var d = pts.map(function (p, i) { return (i ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1); }).join(' ');
-    var color = dir > 0 ? '#f87171' : (dir < 0 ? '#60a5fa' : '#94a3b8');
+    var color = dir > 0 ? '#dc2626' : (dir < 0 ? '#1d4ed8' : '#64748b'); // v19: 흰 바탕 상세에서 읽히는 진한 색
     var last = pts[pts.length - 1];
     return '<svg width="' + w + '" height="' + h + '" viewBox="0 0 ' + w + ' ' + h + '" aria-hidden="true">' +
       '<path d="' + d + '" fill="none" stroke="' + color + '" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" opacity=".9"/>' +
@@ -1209,8 +1223,32 @@
     });
   }
 
+  // v19: 세계 지수 ▲▼ — 지금 보이는 목록 순서를 기준으로 한 칸 옮긴 순서를 저장한다.
+  function moveIndexItem(key, dir) {
+    var items = orderByUser(sortIndicesForRegion(mergedIndices()), S.idxOrder, function (it) { return it.key; });
+    var keys = items.map(function (it) { return it.key; });
+    var i = keys.indexOf(key), j = i + dir;
+    if (i < 0 || j < 0 || j >= keys.length) return;
+    keys[i] = items[j].key; keys[j] = key;
+    S.idxOrder = keys;
+    LS.set(IDX_ORDER_KEY, keys);
+    renderIndices();
+    var want = dir < 0 ? 'up' : 'down';
+    var btns = document.querySelectorAll('.idx-mv[data-key="' + key + '"]');
+    var pick = null;
+    for (var k = 0; k < btns.length; k++) { if (btns[k].getAttribute('data-idx-move') === want && !btns[k].disabled) { pick = btns[k]; break; } }
+    if (!pick) for (var q = 0; q < btns.length; q++) { if (!btns[q].disabled) { pick = btns[q]; break; } }
+    if (pick) { try { pick.focus({ preventScroll: true }); } catch (e) {} }
+  }
+  function resetIndexOrder() {
+    S.idxOrder = [];
+    LS.set(IDX_ORDER_KEY, []);
+    renderIndices();
+  }
+
   function renderIndices() {
-    var items = sortIndicesForRegion(mergedIndices());
+    // v19: 사용자가 정한 순서(▲▼)가 있으면 그 순서대로 — 새로 들어온 지수는 뒤에 붙는다.
+    var items = orderByUser(sortIndicesForRegion(mergedIndices()), S.idxOrder, function (it) { return it.key; });
     var badge = $('#indicesBadge');
     var note = $('#indicesNote');
     var body = $('#indicesBody');
@@ -1227,8 +1265,12 @@
     if (st.mode === 'snapshot') note.textContent = t('snapshotNote');
     else note.textContent = t('liveNote', { provider: S.liveCfg.provider === 'finnhub' ? 'Finnhub' : 'Twelve Data', time: hhmm(S.liveAt) });
 
-    var html = '<div class="idx-list">';
-    items.forEach(function (it) {
+    var html = '';
+    if (S.idxOrder && S.idxOrder.length) {
+      html += '<div class="order-reset-row"><button class="btn ghost small order-reset" type="button" data-idx-reset="1" title="' + esc(t('orderReset')) + '"><span aria-hidden="true">↺</span> ' + esc(t('orderReset')) + '</button></div>';
+    }
+    html += '<div class="idx-list">';
+    items.forEach(function (it, idx) {
       var pct = it.changePct;
       var dir = pct > 0.0001 ? 1 : (pct < -0.0001 ? -1 : 0);
       var cls = dir > 0 ? 'up' : (dir < 0 ? 'down' : 'flat');
@@ -1243,7 +1285,13 @@
           '<div class="idx-city">' + esc(city) + (city ? ' · ' : '') + esc(it.symbol) + '</div></div>' +
         '<div class="idx-val">' + fmtNum(it.price) + (it.currency ? '<span class="idx-cur">' + esc(it.currency) + '</span>' : '') + '</div>' +
         '<div class="idx-chg-row"><span class="chg ' + cls + '">' + arrow + ' ' + sign + Math.abs(pct).toFixed(2) + '%</span>' +
-          '<span class="idx-meta">' + esc(t('prevClose')) + ' ' + fmtNum(it.prevClose) + ' · ' + esc(it.timeLabel) + '</span></div>' +
+          '<span class="idx-meta">' + esc(t('prevClose')) + ' ' + fmtNum(it.prevClose) + ' · ' + esc(it.timeLabel) + '</span>' +
+          '<span class="idx-move" role="group" aria-label="' + esc(t('reorderList')) + '">' +
+            '<button class="idx-mv up" type="button" data-idx-move="up" data-key="' + esc(it.key) + '"' + (idx === 0 ? ' disabled aria-disabled="true"' : '') +
+              ' title="' + esc(t('moveUp')) + '" aria-label="' + esc(nm(nameObj) + ' — ' + t('moveUp')) + '"><span aria-hidden="true">▲</span></button>' +
+            '<button class="idx-mv down" type="button" data-idx-move="down" data-key="' + esc(it.key) + '"' + (idx === items.length - 1 ? ' disabled aria-disabled="true"' : '') +
+              ' title="' + esc(t('moveDown')) + '" aria-label="' + esc(nm(nameObj) + ' — ' + t('moveDown')) + '"><span aria-hidden="true">▼</span></button>' +
+          '</span></div>' +
         '<div class="idx-spark">' + sparkSvg(it.spark, dir) + '</div>' +
       '</div>';
     });
@@ -1408,6 +1456,17 @@
     var actHtml;
     if (mode === 'watch' || inWatch) {
       actHtml = '<button class="stk-act del" type="button" data-stock-act="remove" data-id="' + esc(st.id) + '" aria-label="' + esc(t('stockRemove') + ' — ' + nmv) + '">' + esc(t('stockRemove')) + '</button>';
+      // v19: 내 관심종목(관심종목 목록)은 ▲▼로 순서를 바꿀 수 있다 — 순서는 S.watch 저장값 그대로 기기에 남는다.
+      if (mode === 'watch') {
+        var wi = S.watch.indexOf(st.id), wn = S.watch.length;
+        actHtml = '<span class="stk-ops">' +
+          '<span class="stk-move" role="group" aria-label="' + esc(t('reorderList')) + '">' +
+            '<button class="stk-mv up" type="button" data-watch-move="up" data-id="' + esc(st.id) + '"' + (wi <= 0 ? ' disabled aria-disabled="true"' : '') +
+              ' title="' + esc(t('moveUp')) + '" aria-label="' + esc(nmv + ' — ' + t('moveUp')) + '"><span aria-hidden="true">▲</span></button>' +
+            '<button class="stk-mv down" type="button" data-watch-move="down" data-id="' + esc(st.id) + '"' + (wi < 0 || wi >= wn - 1 ? ' disabled aria-disabled="true"' : '') +
+              ' title="' + esc(t('moveDown')) + '" aria-label="' + esc(nmv + ' — ' + t('moveDown')) + '"><span aria-hidden="true">▼</span></button>' +
+          '</span>' + actHtml + '</span>';
+      }
     } else {
       actHtml = '<button class="stk-act add" type="button" data-stock-act="add" data-id="' + esc(st.id) + '" aria-label="' + esc(t('stockAdd') + ' — ' + nmv) + '">' + esc(t('stockAdd')) + '</button>';
     }
@@ -1511,6 +1570,24 @@
     if (stt) { stt.textContent = S.stockLiveMsg || ''; stt.className = 'stock-live-status' + (S.stockLiveErr ? ' err' : ''); }
     var asof = $('#stockAsOf');
     if (asof) asof.textContent = (S.stocks && S.stocks.asOf) ? t('stockSnapNote', { date: S.stocks.asOf }) : '';
+  }
+
+  // v19: 내 관심종목 ▲▼ — S.watch 배열 순서를 바꿔 저장한다(목록·메인 카드 '내 종목' 2×2에 그대로 반영).
+  function moveWatch(id, dir) {
+    var i = S.watch.indexOf(id), j = i + dir;
+    if (i < 0 || j < 0 || j >= S.watch.length) return;
+    var a = S.watch.slice(); a[i] = a[j]; a[j] = id; S.watch = a;
+    LS.set(WATCH_KEY, S.watch);
+    renderWatch();
+    renderStockResults();
+    if (S.homeMode === 'watch') renderOvIndices();
+    if (S.route === 'stock') renderStockDetail(S.stockId);
+    var want = dir < 0 ? 'up' : 'down';
+    var btns = document.querySelectorAll('.stk-mv[data-id="' + id + '"]');
+    var pick = null;
+    for (var k = 0; k < btns.length; k++) { if (btns[k].getAttribute('data-watch-move') === want && !btns[k].disabled) { pick = btns[k]; break; } }
+    if (!pick) for (var q = 0; q < btns.length; q++) { if (!btns[q].disabled) { pick = btns[q]; break; } }
+    if (pick) { try { pick.focus({ preventScroll: true }); } catch (e) {} }
   }
 
   var watchMsgT = 0;
@@ -1924,8 +2001,8 @@
     var up = c > o || (c === o && c >= pc);
     var col = S.sdChartMode === 'line' ? L.areaCol : (up ? SD_UP : SD_DOWN);
     var s = '';
-    s += '<line class="sd-cross-v" x1="' + cx.toFixed(1) + '" x2="' + cx.toFixed(1) + '" y1="' + L.priceTop + '" y2="' + L.volBot + '" stroke="rgba(255,255,255,.6)" stroke-width="1" stroke-dasharray="3 3"/>';
-    s += '<line class="sd-cross-h" x1="' + L.x0 + '" x2="' + L.x1 + '" y1="' + cy.toFixed(1) + '" y2="' + cy.toFixed(1) + '" stroke="rgba(255,255,255,.42)" stroke-width="1" stroke-dasharray="3 3"/>';
+    s += '<line class="sd-cross-v" x1="' + cx.toFixed(1) + '" x2="' + cx.toFixed(1) + '" y1="' + L.priceTop + '" y2="' + L.volBot + '" stroke="rgba(15,35,60,.55)" stroke-width="1" stroke-dasharray="3 3"/>';
+    s += '<line class="sd-cross-h" x1="' + L.x0 + '" x2="' + L.x1 + '" y1="' + cy.toFixed(1) + '" y2="' + cy.toFixed(1) + '" stroke="rgba(15,35,60,.38)" stroke-width="1" stroke-dasharray="3 3"/>';
     s += '<circle class="sd-cross-dot" cx="' + cx.toFixed(1) + '" cy="' + cy.toFixed(1) + '" r="3.2" fill="' + col + '" stroke="#ffffff" stroke-width="1.3"/>';
     var tagY = Math.max(L.priceTop, Math.min(L.priceBot - 17, cy - 8.5));
     s += '<rect x="' + (L.x1 + 2) + '" y="' + tagY.toFixed(1) + '" width="' + (L.axisW - 4) + '" height="17" rx="4" fill="' + col + '"/>';
@@ -2032,10 +2109,10 @@
       var val = Math.round(tv / step) * step;
       var yy = y(val);
       if (yy < priceTop + 5 || yy > priceBot - 3) continue;
-      out.push('<line class="sd-grid" x1="' + x0 + '" x2="' + x1 + '" y1="' + yy.toFixed(1) + '" y2="' + yy.toFixed(1) + '" stroke="rgba(255,255,255,.10)" stroke-width="1" stroke-dasharray="3 4"/>');
-      out.push('<text class="sd-axis-lbl" x="' + (W - 2) + '" y="' + (yy + 3.2).toFixed(1) + '" text-anchor="end" font-size="' + axisFont + '" fill="#8fa9bf">' + esc(sdAxisPrice(val, step, curDec)) + '</text>');
+      out.push('<line class="sd-grid" x1="' + x0 + '" x2="' + x1 + '" y1="' + yy.toFixed(1) + '" y2="' + yy.toFixed(1) + '" stroke="rgba(15,35,60,.14)" stroke-width="1" stroke-dasharray="3 4"/>');
+      out.push('<text class="sd-axis-lbl" x="' + (W - 2) + '" y="' + (yy + 3.2).toFixed(1) + '" text-anchor="end" font-size="' + axisFont + '" fill="#3b4d60">' + esc(sdAxisPrice(val, step, curDec)) + '</text>');
     }
-    out.push('<line class="sd-sep" x1="' + (x1 + 1) + '" x2="' + (x1 + 1) + '" y1="' + priceTop + '" y2="' + volBot + '" stroke="rgba(255,255,255,.18)" stroke-width="1"/>');
+    out.push('<line class="sd-sep" x1="' + (x1 + 1) + '" x2="' + (x1 + 1) + '" y1="' + priceTop + '" y2="' + volBot + '" stroke="rgba(15,35,60,.22)" stroke-width="1"/>');
 
     // 기준가(기간 시작 종가) 점선
     var yb = y(base);
@@ -2098,23 +2175,23 @@
       var anchor = cx2 < x0 + plotW * 0.30 ? 'start' : (cx2 > x0 + plotW * 0.70 ? 'end' : 'middle');
       var tx = anchor === 'start' ? cx2 + 5 : (anchor === 'end' ? cx2 - 5 : cx2);
       var ty = isHigh ? Math.max(priceTop + 9, cy - 8) : Math.min(priceBot - 2, cy + 14);
-      return '<circle class="' + (isHigh ? 'sd-hi-dot' : 'sd-lo-dot') + '" cx="' + cx2.toFixed(2) + '" cy="' + cy.toFixed(2) + '" r="2.6" fill="none" stroke="' + (isHigh ? '#ff8b8b' : '#7cc8ff') + '" stroke-width="1.4"/>' +
-        '<text class="' + (isHigh ? 'sd-hi-lbl' : 'sd-lo-lbl') + '" x="' + tx.toFixed(2) + '" y="' + ty.toFixed(2) + '" text-anchor="' + anchor + '" font-size="' + (isDesktop ? 11.5 : 10.2) + '" font-weight="800" fill="' + (isHigh ? '#ff9b9b' : '#8fd0ff') + '" stroke="#0b1e2c" stroke-width="3" paint-order="stroke">' + esc(txt) + '</text>';
+      return '<circle class="' + (isHigh ? 'sd-hi-dot' : 'sd-lo-dot') + '" cx="' + cx2.toFixed(2) + '" cy="' + cy.toFixed(2) + '" r="2.6" fill="none" stroke="' + (isHigh ? '#dc2626' : '#1d4ed8') + '" stroke-width="1.4"/>' +
+        '<text class="' + (isHigh ? 'sd-hi-lbl' : 'sd-lo-lbl') + '" x="' + tx.toFixed(2) + '" y="' + ty.toFixed(2) + '" text-anchor="' + anchor + '" font-size="' + (isDesktop ? 11.5 : 10.2) + '" font-weight="800" fill="' + (isHigh ? '#b91c1c' : '#1d4ed8') + '" stroke="#ffffff" stroke-width="3" paint-order="stroke">' + esc(txt) + '</text>';
     }
     out.push('<g class="sd-markers" id="sdMarkers">' + marker(hiJ, true) + marker(loJ, false) + '</g>');
 
     // 거래량 막대 (같은 X축, 상승 빨강 / 하락 파랑 반투명) + 우측 최대값 눈금
     var vs = [];
-    vs.push('<line class="sd-grid" x1="' + x0 + '" x2="' + x1 + '" y1="' + volTop + '" y2="' + volTop + '" stroke="rgba(255,255,255,.09)" stroke-width="1" stroke-dasharray="3 4"/>');
-    vs.push('<line x1="' + x0 + '" x2="' + x1 + '" y1="' + volBot + '" y2="' + volBot + '" stroke="rgba(255,255,255,.18)" stroke-width="1"/>');
-    vs.push('<text class="sd-vol-max" x="' + (W - 2) + '" y="' + (volTop + 10) + '" text-anchor="end" font-size="' + axisFont + '" font-weight="700" fill="#8fa9bf">' + esc(sdFmtVol(maxV)) + '</text>');
+    vs.push('<line class="sd-grid" x1="' + x0 + '" x2="' + x1 + '" y1="' + volTop + '" y2="' + volTop + '" stroke="rgba(15,35,60,.13)" stroke-width="1" stroke-dasharray="3 4"/>');
+    vs.push('<line x1="' + x0 + '" x2="' + x1 + '" y1="' + volBot + '" y2="' + volBot + '" stroke="rgba(15,35,60,.22)" stroke-width="1"/>');
+    vs.push('<text class="sd-vol-max" x="' + (W - 2) + '" y="' + (volTop + 10) + '" text-anchor="end" font-size="' + axisFont + '" font-weight="700" fill="#3b4d60">' + esc(sdFmtVol(maxV)) + '</text>');
     for (var k4 = 0; k4 < n; k4++) {
       var j4 = from + k4, v4 = hist.v[j4] || 0;
       var o4 = hist.o[j4], c4 = hist.c[j4], pc4 = j4 > 0 ? hist.c[j4 - 1] : o4;
       var up4 = c4 > o4 || (c4 === o4 && c4 >= pc4);
       var bh4 = maxV > 0 ? (v4 / maxV) * (volH - 2) : 0;
       var yy4 = volBot - Math.max(bh4, v4 > 0 ? 1 : 0);
-      vs.push('<rect class="sd-vol-bar ' + (up4 ? 'up' : 'down') + '" data-i="' + k4 + '" x="' + (xc(k4) - bw / 2).toFixed(2) + '" y="' + yy4.toFixed(2) + '" width="' + bw.toFixed(2) + '" height="' + Math.max(v4 > 0 ? 1 : 0, volBot - yy4).toFixed(2) + '" fill="' + (up4 ? 'rgba(239,68,68,.58)' : 'rgba(59,130,246,.58)') + '"/>');
+      vs.push('<rect class="sd-vol-bar ' + (up4 ? 'up' : 'down') + '" data-i="' + k4 + '" x="' + (xc(k4) - bw / 2).toFixed(2) + '" y="' + yy4.toFixed(2) + '" width="' + bw.toFixed(2) + '" height="' + Math.max(v4 > 0 ? 1 : 0, volBot - yy4).toFixed(2) + '" fill="' + (up4 ? 'rgba(220,38,38,.45)' : 'rgba(29,78,216,.45)') + '"/>');
     }
     out.push('<g class="sd-vols" id="sdVols">' + vs.join('') + '</g>');
 
@@ -2124,7 +2201,7 @@
     idxs.forEach(function (k5) {
       var anchor5 = k5 === 0 ? 'start' : (k5 === n - 1 ? 'end' : 'middle');
       var tx5 = k5 === 0 ? x0 : (k5 === n - 1 ? x1 : xc(k5));
-      ax += '<text class="sd-x-lbl" x="' + tx5.toFixed(1) + '" y="' + (volBot + 14.5).toFixed(1) + '" text-anchor="' + anchor5 + '" font-size="' + axisFont + '" fill="#8fa9bf">' + esc(sdDateShort(hist.t[from + k5])) + '</text>';
+      ax += '<text class="sd-x-lbl" x="' + tx5.toFixed(1) + '" y="' + (volBot + 14.5).toFixed(1) + '" text-anchor="' + anchor5 + '" font-size="' + axisFont + '" fill="#3b4d60">' + esc(sdDateShort(hist.t[from + k5])) + '</text>';
     });
     out.push('<g class="sd-x-axis">' + ax + '</g>');
 
@@ -2361,7 +2438,7 @@
     var off = C * (1 - score / 100);
     var svg = '<svg viewBox="0 0 64 64" aria-hidden="true">' +
       '<defs><linearGradient id="' + gradId + '" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#34d399"/><stop offset="1" stop-color="#facc15"/></linearGradient></defs>' +
-      '<circle cx="32" cy="32" r="' + R + '" fill="none" stroke="rgba(255,255,255,.16)" stroke-width="6"/>' +
+      '<circle class="score-ring" cx="32" cy="32" r="' + R + '" fill="none" stroke="rgba(255,255,255,.16)" stroke-width="6"/>' +
       '<circle cx="32" cy="32" r="' + R + '" fill="none" stroke="url(#' + gradId + ')" stroke-width="6" stroke-linecap="round" stroke-dasharray="' + C.toFixed(1) + '" stroke-dashoffset="' + off.toFixed(1) + '"/>' +
       '</svg>';
     return '<span class="score-badge ' + cls + '" role="img" aria-label="' + esc(label + ' ' + score + t('scoreUnit').trim()) + '">' + svg +
@@ -2550,11 +2627,16 @@
     }
     var st = indicesStatus(items);
     var picked = [];
-    (regionInfo().top || OV_INDEX_KEYS).forEach(function (k) {
-      for (var i = 0; i < items.length; i++) if (items[i].key === k) { picked.push(items[i]); break; }
-    });
-    items.forEach(function (it) { if (picked.length < 4 && picked.indexOf(it) < 0) picked.push(it); });
-    picked = picked.slice(0, 4);
+    if (S.idxOrder && S.idxOrder.length) {
+      // v19: 지수 목록에서 ▲▼로 올려 둔 순서의 첫 4개를 카드에 보여 준다.
+      picked = orderByUser(sortIndicesForRegion(items), S.idxOrder, function (it) { return it.key; }).slice(0, 4);
+    } else {
+      (regionInfo().top || OV_INDEX_KEYS).forEach(function (k) {
+        for (var i = 0; i < items.length; i++) if (items[i].key === k) { picked.push(items[i]); break; }
+      });
+      items.forEach(function (it) { if (picked.length < 4 && picked.indexOf(it) < 0) picked.push(it); });
+      picked = picked.slice(0, 4);
+    }
     var cells = picked.map(function (it) {
       var pct = it.changePct;
       var dir = pct > 0.0001 ? 1 : (pct < -0.0001 ? -1 : 0);
@@ -2648,9 +2730,74 @@
     return out;
   }
 
+  // ── v19: 사용자 순서 도우미 (뉴스 · 지수 · 관심종목 공용) ──
+  // 저장된 순서(userOrder)대로 정렬한다. 저장 목록에 없는 새 항목은 원래(기본) 순서대로 뒤에 붙는다.
+  function orderByUser(list, userOrder, keyOf) {
+    if (!userOrder || !userOrder.length) return list.slice();
+    var pos = {};
+    userOrder.forEach(function (k, i) { if (pos[k] === undefined) pos[k] = i; });
+    var known = [], rest = [];
+    list.forEach(function (it) { (pos[keyOf(it)] === undefined ? rest : known).push(it); });
+    known.sort(function (a, b) { return pos[keyOf(a)] - pos[keyOf(b)]; });
+    return known.concat(rest);
+  }
+  // 전체 순서 배열에서 두 항목의 자리만 맞바꾼 새 배열(나머지 상대 순서는 그대로).
+  function swapInOrder(order, a, b) {
+    var i = order.indexOf(a), j = order.indexOf(b);
+    if (i < 0 || j < 0 || i === j) return null;
+    var out = order.slice(); out[i] = b; out[j] = a; return out;
+  }
+  // 기사 키 — URL+제목 해시(같은 기사면 news.json이 갱신돼도 유지).
+  function newsKey(it) {
+    var s = String((it && it.u) || '') + '|' + String((it && it.t) || '');
+    var h = 5381;
+    for (var i = 0; i < s.length; i++) h = (((h << 5) + h) + s.charCodeAt(i)) >>> 0;
+    return 'n' + h.toString(36) + 'x' + s.length.toString(36);
+  }
+  // 모든 분야의 기사(키 중복만 제거, 제목 중복은 유지) — 사용자 순서를 만들 때의 기준 목록.
+  function newsAllUnique(d) {
+    var out = [], seen = {};
+    newsSectionIds(S.news).forEach(function (sec) {
+      (d.bySec[sec] || []).forEach(function (it) {
+        if (!it || !it.t || !/^https?:\/\//i.test(String(it.u || ''))) return;
+        var k = newsKey(it); if (seen[k]) return; seen[k] = 1; out.push(it);
+      });
+    });
+    out.sort(function (a, b) { return (Date.parse(b.p) || 0) - (Date.parse(a.p) || 0); });
+    return out;
+  }
+  // 지금 기사 전체를 '사용자 순서 → 새 기사(기본 순서)' 로 늘어놓은 키 배열.
+  function newsGlobalKeys(d) {
+    return orderByUser(newsAllUnique(d), S.newsOrder, newsKey).map(newsKey);
+  }
+
   function newsItemsFor(cat, d) {
-    if (cat === 'all') return newsAllItems(d);
-    return (d.bySec[cat] || []).filter(function (it) { return it && it.t && /^https?:\/\//i.test(String(it.u || '')); });
+    var arr;
+    if (cat === 'all') arr = newsAllItems(d);
+    else arr = (d.bySec[cat] || []).filter(function (it) { return it && it.t && /^https?:\/\//i.test(String(it.u || '')); });
+    return orderByUser(arr, S.newsOrder, newsKey);
+  }
+
+  // 기사 한 칸 올리기/내리기 — 지금 보이는 목록(분야 탭 포함)에서 이웃과 자리를 맞바꾼다.
+  function moveNewsItem(key, dir) {
+    var d = newsLangData(); if (!d) return;
+    var full = newsGlobalKeys(d);
+    var list = newsItemsFor(S.newsCat, d);
+    var keys = list.map(newsKey);
+    var i = keys.indexOf(key), j = i + dir;
+    if (i < 0 || j < 0 || j >= keys.length) return;
+    var next = swapInOrder(full, keys[i], keys[j]);
+    if (!next) return;
+    S.newsOrder = next;
+    LS.set(NEWS_ORDER_KEY, next);
+    renderOvNews();
+    renderNews(key, dir);
+  }
+  function resetNewsOrder() {
+    S.newsOrder = [];
+    LS.set(NEWS_ORDER_KEY, []);
+    renderOvNews();
+    renderNews();
   }
 
   function newsGeneratedAt() {
@@ -2747,9 +2894,10 @@
       fitOvCards();
       return;
     }
-    // 미리보기 = 상세 '전체' 목록과 같은 순서(최신순 병합)의 첫 두 줄 → 카드를 누르면 그 헤드라인이 목록 맨 위에 그대로 있다.
-    var all = newsAllItems(d);
-    var tops = all.length ? all : ((d.bySec.top && d.bySec.top.length) ? d.bySec.top : []);
+    // 미리보기 = 상세 '전체' 목록과 같은 순서의 첫 두 줄 → 카드를 누르면 그 헤드라인이 목록 맨 위에 그대로 있다.
+    // v19: 사용자가 목록에서 ▲▼로 올린 기사가 카드 미리보기에도 그대로 먼저 보인다.
+    var all = newsItemsFor('all', d);
+    var tops = all.length ? all : orderByUser((d.bySec.top && d.bySec.top.length) ? d.bySec.top : [], S.newsOrder, newsKey);
     var lines = tops.slice(0, 2).map(function (it) {
       return '<span class="ovc-news-item"><span class="ovc-news-dot" aria-hidden="true"></span><span class="ovc-news-t">' + esc(it.t) + '</span></span>';
     }).join('');
@@ -2762,24 +2910,35 @@
     fitOvCards();
   }
 
-  function newsItemHtml(it, showCat) {
+  // v19: 기사 카드 + ▲▼(위로/아래로) 버튼. 버튼은 링크 밖(카드 오른쪽 아래)에 겹쳐 두어 링크 클릭과 섞이지 않는다.
+  function newsItemHtml(it, showCat, i, n) {
     var rel = newsRelTime(it.p);
     var cat = showCat && it.c ? newsCatLabel(it.c) : '';
     var meta = [it.s, cat, rel].filter(function (x) { return !!x; }).join(' · ');
-    return '<a class="news-item" href="' + esc(it.u) + '" target="_blank" rel="noopener noreferrer" aria-label="' + esc(it.t + (meta ? ' — ' + meta : '')) + '">' +
-      '<span class="news-item-t">' + esc(it.t) + '</span>' +
-      '<span class="news-item-m">' +
-        (it.s ? '<span class="news-item-src">' + esc(it.s) + '</span>' : '') +
-        (cat ? '<span class="news-item-cat">' + esc(cat) + '</span>' : '') +
-        (rel ? '<span class="news-item-time">' + esc(rel) + '</span>' : '') +
-        '<span class="news-item-ext" aria-hidden="true">↗</span>' +
-      '</span></a>';
+    var key = newsKey(it);
+    var upDis = i === 0, downDis = i === n - 1;
+    return '<div class="news-row" data-nkey="' + esc(key) + '">' +
+      '<a class="news-item" href="' + esc(it.u) + '" target="_blank" rel="noopener noreferrer" aria-label="' + esc(it.t + (meta ? ' — ' + meta : '')) + '">' +
+        '<span class="news-item-t">' + esc(it.t) + '</span>' +
+        '<span class="news-item-m">' +
+          (it.s ? '<span class="news-item-src">' + esc(it.s) + '</span>' : '') +
+          (cat ? '<span class="news-item-cat">' + esc(cat) + '</span>' : '') +
+          (rel ? '<span class="news-item-time">' + esc(rel) + '</span>' : '') +
+          '<span class="news-item-ext" aria-hidden="true">↗</span>' +
+        '</span></a>' +
+      '<div class="news-move" role="group" aria-label="' + esc(t('reorderList')) + '">' +
+        '<button class="news-mv up" type="button" data-news-move="up" data-nkey="' + esc(key) + '"' + (upDis ? ' disabled aria-disabled="true"' : '') +
+          ' title="' + esc(t('moveUp')) + '" aria-label="' + esc(t('moveUp') + ' — ' + it.t) + '"><span aria-hidden="true">▲</span></button>' +
+        '<button class="news-mv down" type="button" data-news-move="down" data-nkey="' + esc(key) + '"' + (downDis ? ' disabled aria-disabled="true"' : '') +
+          ' title="' + esc(t('moveDown')) + '" aria-label="' + esc(t('moveDown') + ' — ' + it.t) + '"><span aria-hidden="true">▼</span></button>' +
+      '</div></div>';
   }
 
-  function renderNews() {
+  function renderNews(focusKey, focusDir) {
     var body = $('#newsBody'); if (!body) return;
     var catsEl = $('#newsCats'), pillEl = $('#newsPill'), staleEl = $('#newsStale'), noteEl = $('#newsNote');
     var rb = $('#refreshNews'); if (rb) rb.disabled = !!S.newsBusy;
+    var rst = $('#newsReset'); if (rst) rst.hidden = !(S.newsOrder && S.newsOrder.length);
     if (pillEl) { var ps0 = newsPillState(); pillEl.className = ps0.cls; pillEl.textContent = ps0.text; }
     var d = newsLangData();
     if (noteEl) noteEl.textContent = newsNoteText(d);
@@ -2814,7 +2973,19 @@
       body.innerHTML = '<div class="skeleton">' + esc(t('newsEmpty')) + '</div>';
       return;
     }
-    body.innerHTML = items.map(function (it) { return newsItemHtml(it, S.newsCat === 'all'); }).join('');
+    var n = items.length;
+    body.innerHTML = items.map(function (it, i) { return newsItemHtml(it, S.newsCat === 'all', i, n); }).join('');
+    // 키보드로 ▲▼를 누른 뒤에도 같은 기사의 버튼에 초점을 유지한다.
+    if (focusKey) {
+      var btns = body.querySelectorAll('.news-mv[data-nkey="' + focusKey + '"]');
+      var want = focusDir === -1 ? 'up' : 'down';
+      var pick = null;
+      for (var bi = 0; bi < btns.length; bi++) {
+        if (btns[bi].getAttribute('data-news-move') === want && !btns[bi].disabled) { pick = btns[bi]; break; }
+      }
+      if (!pick) for (var bj = 0; bj < btns.length; bj++) { if (!btns[bj].disabled) { pick = btns[bj]; break; } }
+      if (pick) { try { pick.focus({ preventScroll: true }); } catch (e) { pick.focus(); } }
+    }
   }
 
   // ───────────────────────── language menu ─────────────────────────
@@ -2851,6 +3022,11 @@
   function bindEvents() {
     document.addEventListener('click', function (e) {
       // v6: 검색 결과 / 관심종목의 [+ 관심종목] · [삭제] 버튼
+      var watchMv = e.target.closest('[data-watch-move]');
+      if (watchMv) {
+        if (!watchMv.disabled) moveWatch(watchMv.getAttribute('data-id'), watchMv.getAttribute('data-watch-move') === 'up' ? -1 : 1);
+        return;
+      }
       var stockAct = e.target.closest('[data-stock-act]');
       if (stockAct) {
         var sa = stockAct.getAttribute('data-stock-act');
@@ -2899,6 +3075,20 @@
       if (newsCatBtn) { S.newsCat = newsCatBtn.getAttribute('data-news-cat') || 'all'; renderNews(); return; }
       var newsRetry = e.target.closest('[data-action="retry-news"]');
       if (newsRetry) { loadNews(true); return; }
+
+      // v19: 뉴스 기사 ▲▼ · 세계 지수 ▲▼ · 기본 순서로 되돌리기
+      var newsMv = e.target.closest('[data-news-move]');
+      if (newsMv) {
+        if (!newsMv.disabled) moveNewsItem(newsMv.getAttribute('data-nkey'), newsMv.getAttribute('data-news-move') === 'up' ? -1 : 1);
+        return;
+      }
+      var idxMv = e.target.closest('[data-idx-move]');
+      if (idxMv) {
+        if (!idxMv.disabled) moveIndexItem(idxMv.getAttribute('data-key'), idxMv.getAttribute('data-idx-move') === 'up' ? -1 : 1);
+        return;
+      }
+      var idxResetBtn = e.target.closest('[data-idx-reset]');
+      if (idxResetBtn) { resetIndexOrder(); return; }
 
       // v5: 운세 3단 서브탭 (오늘 · 올해 · 평생)
       var spanTab = e.target.closest('.span-tab');
@@ -3043,6 +3233,8 @@
     $('#refreshWeather').addEventListener('click', function () { loadWeather(); });
     var newsRefreshBtn = $('#refreshNews');
     if (newsRefreshBtn) newsRefreshBtn.addEventListener('click', function () { loadNews(true); });
+    var newsResetBtn = $('#newsReset');
+    if (newsResetBtn) newsResetBtn.addEventListener('click', function () { resetNewsOrder(); });
 
     // v18: 생년월일 숫자 8자리(YYYYMMDD, 예: 19701223) 직접 입력 — 슬래시·하이픈은 자동으로 넣지 않는다.
     // 붙여넣기로 '1970-12-23'·'1970/12/23'이 들어와도 숫자만 남겨 '19701223'으로 받아 준다.
