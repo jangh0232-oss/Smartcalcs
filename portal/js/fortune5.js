@@ -55,16 +55,32 @@
   // ───────────────────────── 계산 ─────────────────────────
   function pad2(n) { return (n < 10 ? '0' : '') + n; }
 
-  /** 'YYYY-MM-DD' → {y,m,d} (실제 달력 날짜일 때만), 아니면 null */
-  function parseBirth(str) {
-    if (typeof str !== 'string') return null;
-    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(str);
+  /** 숫자 8자리 'YYYYMMDD'로 정규화(예: 19701223). 붙여넣은 '/'·'-' 구분자는 숫자만 추려 제거한다. 실존 날짜가 아니면 null */
+  function normalizeBirth(str) {
+    if (typeof str !== 'string' && typeof str !== 'number') return null;
+    var digits = String(str).replace(/\D+/g, '');
+    if (digits.length !== 8) return null;
+    var m = /^(\d{4})(\d{2})(\d{2})$/.exec(digits);
     if (!m) return null;
     var y = +m[1], mo = +m[2], d = +m[3];
     if (y < 1900 || y > 2100 || mo < 1 || mo > 12 || d < 1 || d > 31) return null;
     var dt = new Date(y, mo - 1, d);
     if (dt.getFullYear() !== y || dt.getMonth() !== mo - 1 || dt.getDate() !== d) return null;
-    return { y: y, m: mo, d: d };
+    return digits;
+  }
+
+  /** 'YYYYMMDD' → {y,m,d} (실제 달력 날짜일 때만), 아니면 null. 예전 'YYYY-MM-DD'·'YYYY/MM/DD'도 함께 받아 준다 */
+  function parseBirth(str) {
+    var digits = normalizeBirth(str);
+    if (!digits) return null;
+    return { y: +digits.slice(0, 4), m: +digits.slice(4, 6), d: +digits.slice(6, 8) };
+  }
+
+  /** 운세 시드용 표준 키 'YYYY-MM-DD' — 저장 형식이 'YYYYMMDD'로 바뀌어도 예전과 같은 운세가 나오게 고정 */
+  function birthKey(str) {
+    var p = parseBirth(str);
+    if (!p) return '';
+    return p.y + '-' + pad2(p.m) + '-' + pad2(p.d);
   }
 
   /** 입춘(2월 4일 무렵) 근사: 1월·2월 3일 이전 출생은 전년도 띠·년주로 본다 */
@@ -95,7 +111,7 @@
     var st = stemIdxOf(y2), br = branchIdxOf(y2);
     var elIdx = Math.floor(st / 2);
     return {
-      birth: birthStr, y: p.y, m: p.m, d: p.d, cycleYear: y2,
+      birth: normalizeBirth(birthStr) || birthStr, y: p.y, m: p.m, d: p.d, cycleYear: y2,
       zodiac: zodiacOf(p.m, p.d),
       animal: ANIMAL_IDS[br], animalIdx: br,
       stemIdx: st, branchIdx: br,
@@ -337,7 +353,7 @@
   return {
     LANGS: LANGS, ELEMENTS: ELEMENTS, ELEMENT_HANJA: ELEMENT_HANJA, ELEMENT_NAME: ELEMENT_NAME, YINYANG: YINYANG,
     COLOR_NAME: COLOR_NAME, YEAR: YEAR, LIFE: LIFE, LIFEPATH: LIFEPATH,
-    parseBirth: parseBirth, adjustedYear: adjustedYear, zodiacOf: zodiacOf,
+    parseBirth: parseBirth, normalizeBirth: normalizeBirth, birthKey: birthKey, adjustedYear: adjustedYear, zodiacOf: zodiacOf,
     stemIdxOf: stemIdxOf, branchIdxOf: branchIdxOf, lifePathOf: lifePathOf,
     profileOf: profileOf, yearInfo: yearInfo, yearLabel: yearLabel,
     lifeProfile: lifeProfile, computeYear: computeYear, lifeTexts: lifeTexts, lifepathText: lifepathText

@@ -347,10 +347,14 @@
   };
 
   var BD_KEY = 'morning_pulse_birthdate';
+  // v18: 생년월일은 숫자 8자리 'YYYYMMDD'(예: 19701223)로만 저장·표시한다. 예전 'YYYY-MM-DD'/'YYYY/MM/DD' 값은 자동 변환.
+  function normBirth(v) { return (F5 && F5.normalizeBirth) ? F5.normalizeBirth(v) : null; }
+  function birthKeyOf(v) { return (F5 && F5.birthKey) ? F5.birthKey(v) : (v || ''); }
   function readBirthdate() {
     try {
       var v = localStorage.getItem(BD_KEY);
-      if (v && F5 && F5.parseBirth(v)) return v;
+      var nv = v ? normBirth(v) : null;
+      if (nv) { if (nv !== v) localStorage.setItem(BD_KEY, nv); return nv; }
     } catch (e) {}
     return null;
   }
@@ -497,11 +501,10 @@
     applyFortuneStaticLabels();
   }
 
-  // v5: 탭 라벨의 연도({y})와 날짜 입력 max를 해마다 맞춤
+  // v5: 탭 라벨의 연도({y})를 해마다 맞춤
   function applyFortuneStaticLabels() {
     var y = new Date().getFullYear();
     var sy = $('#spanYearBtn'); if (sy) sy.textContent = t('spanYear', { y: y });
-    var inp = $('#bdInput'); if (inp) inp.setAttribute('max', F.dateKeyOf(new Date()));
   }
 
   function renderHeaderDate() {
@@ -873,7 +876,7 @@
   function currentFortuneKind() { return S.profile ? 'zodiac' : S.kind; }
   function dailyResult(item) {
     var dateKey = F.dateKeyOf(new Date());
-    if (S.profile) return F.compute(dateKey, 'zodiac', S.profile.zodiac, S.birthdate);
+    if (S.profile) return F.compute(dateKey, 'zodiac', S.profile.zodiac, birthKeyOf(S.birthdate));
     return F.compute(dateKey, S.kind, item.id);
   }
 
@@ -901,12 +904,24 @@
     var inp = $('#bdInput'); if (inp && document.activeElement !== inp) inp.value = S.birthdate || '';
   }
 
+  function clearBdError() {
+    var inp = $('#bdInput'); if (inp) inp.classList.remove('invalid');
+    var err = $('#bdErr'); if (err) err.hidden = true;
+  }
+  function showBdError() {
+    var inp = $('#bdInput'); if (inp) inp.classList.add('invalid');
+    var err = $('#bdErr'); if (err) { err.textContent = t('bdInvalid'); err.hidden = false; }
+  }
+
   function applyBirthdate(v) {
-    var p = F5.profileOf(v);
+    var nv = normBirth(v);
+    var p = nv ? F5.profileOf(nv) : null;
     if (!p) return false;
     if (!S.manualFid) { S.manualFid = { zodiac: S.fid.zodiac, animal: S.fid.animal }; S.manualKind = S.kind; }
-    S.birthdate = v; S.profile = p;
-    writeBirthdate(v);
+    S.birthdate = nv; S.profile = p;
+    writeBirthdate(nv);
+    clearBdError();
+    var binp = $('#bdInput'); if (binp) binp.value = nv;
     S.fid.zodiac = p.zodiac; S.fid.animal = p.animal; S.kind = 'zodiac';
     LS.set('mp_fid', S.fid); LS.set('mp_fkind', 'zodiac');
     syncKindSeg();
@@ -918,6 +933,7 @@
   function clearBirthdate() {
     S.birthdate = null; S.profile = null;
     writeBirthdate(null);
+    clearBdError();
     if (S.manualFid) { S.fid.zodiac = S.manualFid.zodiac; S.fid.animal = S.manualFid.animal; }
     if (S.manualKind) S.kind = S.manualKind;
     S.manualFid = null; S.manualKind = null;
@@ -1009,7 +1025,7 @@
   function renderFortuneYear() {
     var year = new Date().getFullYear();
     var item = currentFortuneItem();
-    var salt = S.profile ? (S.birthdate + '|' + S.profile.zodiac + '|' + S.profile.animal) : (S.kind + ':' + item.id);
+    var salt = S.profile ? (birthKeyOf(S.birthdate) + '|' + S.profile.zodiac + '|' + S.profile.animal) : (S.kind + ':' + item.id);
     var r = F5.computeYear(year, salt);
     var g = F.grade(r.total);
     var yrLabel = F5.yearLabel(year, S.lang);
@@ -2895,8 +2911,11 @@
       // v5: 생년월일 [운세 보기] / [초기화]
       var bdViewBtn = e.target.closest('#bdView');
       if (bdViewBtn) {
-        var bv = ($('#bdInput') && $('#bdInput').value) || '';
-        if (bv) applyBirthdate(bv);
+        var bdEl = $('#bdInput');
+        var bv = (bdEl && bdEl.value) || '';
+        var bdig = bv.replace(/\D+/g, '').slice(0, 8);
+        if (bdEl && bdEl.value !== bdig) bdEl.value = bdig;
+        if (!applyBirthdate(bdig)) showBdError();
         var fb = $('#fortuneBody');
         if (fb && fb.scrollIntoView) fb.scrollIntoView({ behavior: 'smooth', block: 'start' });
         return;
@@ -3025,12 +3044,34 @@
     var newsRefreshBtn = $('#refreshNews');
     if (newsRefreshBtn) newsRefreshBtn.addEventListener('click', function () { loadNews(true); });
 
-    // v5: 생년월일 날짜 선택 즉시 기기에 저장(localStorage) + 운세 갱신
+    // v18: 생년월일 숫자 8자리(YYYYMMDD, 예: 19701223) 직접 입력 — 슬래시·하이픈은 자동으로 넣지 않는다.
+    // 붙여넣기로 '1970-12-23'·'1970/12/23'이 들어와도 숫자만 남겨 '19701223'으로 받아 준다.
     var bdInputEl = $('#bdInput');
     if (bdInputEl) {
+      bdInputEl.addEventListener('input', function () {
+        var raw = bdInputEl.value || '';
+        var dig = raw.replace(/\D+/g, '').slice(0, 8);
+        if (dig !== raw) bdInputEl.value = dig;
+        clearBdError();
+        if (dig.length === 8) { if (!applyBirthdate(dig)) showBdError(); }
+      });
       bdInputEl.addEventListener('change', function () {
-        var v = bdInputEl.value;
-        if (v && F5.parseBirth(v)) applyBirthdate(v);
+        var raw = bdInputEl.value || '';
+        if (!raw) { clearBdError(); return; }
+        var dig = raw.replace(/\D+/g, '').slice(0, 8);
+        if (dig !== raw) bdInputEl.value = dig;
+        if (!applyBirthdate(dig)) showBdError();
+      });
+      bdInputEl.addEventListener('paste', function (ev) {
+        var cd = ev.clipboardData || window.clipboardData;
+        if (!cd) return;
+        var txt = cd.getData('text') || '';
+        var dig = txt.replace(/\D+/g, '').slice(0, 8);
+        if (!dig) return;
+        ev.preventDefault();
+        bdInputEl.value = dig;
+        clearBdError();
+        if (dig.length === 8) { if (!applyBirthdate(dig)) showBdError(); }
       });
     }
 

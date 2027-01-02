@@ -553,7 +553,8 @@
     if (LS.get('mp_fkind', 'zodiac') === 'animal') S.kind = 'animal';
     try {
       var bd = localStorage.getItem('morning_pulse_birthdate');
-      if (bd && F5 && F5.parseBirth(bd)) { S.birthdate = bd; S.profile = F5.profileOf(bd); }
+      var nb = (bd && F5 && F5.normalizeBirth) ? F5.normalizeBirth(bd) : null;
+      if (nb) { if (nb !== bd) localStorage.setItem('morning_pulse_birthdate', nb); S.birthdate = nb; S.profile = F5.profileOf(nb); }
     } catch (e) {}
   })();
 
@@ -826,7 +827,7 @@
     var kind = S.profile ? 'zodiac' : S.kind;
     var item = S.profile ? zodiacObj(S.profile.zodiac) : fortuneItem();
     var dateKey = F.dateKeyOf(new Date());
-    var r = S.profile ? F.compute(dateKey, 'zodiac', S.profile.zodiac, S.birthdate) : F.compute(dateKey, S.kind, item.id);
+    var r = S.profile ? F.compute(dateKey, 'zodiac', S.profile.zodiac, F5.birthKey(S.birthdate)) : F.compute(dateKey, S.kind, item.id);
     var g = F.grade(r.total);
     var signHtml = S.profile
       ? (zodiacObj(S.profile.zodiac).emoji + ' ' + esc(nm(zodiacObj(S.profile.zodiac).name)) + ' · ' + animalObj(S.profile.animal).emoji + ' ' + esc(animalLabel(S.profile.animal)))

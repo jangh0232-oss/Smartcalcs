@@ -185,11 +185,12 @@
           <div class="bd-row">
             <label class="bd-field" for="bdInput">
               <span class="bd-label" data-i18n="birthdateLabel">생년월일</span>
-              <input class="input bd-input" id="bdInput" type="date" min="1900-01-01" max="2100-12-31" autocomplete="bday" aria-label="생년월일" data-i18n-aria="birthdateLabel">
+              <input class="input bd-input" id="bdInput" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="8" autocomplete="bday" placeholder="19701223" aria-label="생년월일" data-i18n-aria="birthdateLabel" enterkeyhint="done">
             </label>
             <button class="btn primary small bd-btn" id="bdView" type="button" data-i18n="bdView">운세 보기</button>
             <button class="btn ghost small bd-btn" id="bdClear" type="button" data-i18n="bdClear">초기화</button>
           </div>
+          <p class="bd-err" id="bdErr" role="alert" data-i18n="bdInvalid" hidden>생년월일은 8자리 숫자로 넣어 주세요 (예: 19701223)</p>
           <div class="bd-profile" id="bdProfile" aria-live="polite"></div>
           <p class="bd-note" id="bdNote"><span class="bd-lock" aria-hidden="true">🔒</span><span data-i18n="bdNote">내 기기에만 저장 · 서버 전송 없음</span></p>
           <p class="bd-rule" data-i18n="bdRule">띠·년주는 양력 기준이며 입춘(2월 4일 무렵) 이전 출생은 전년도 기준으로 계산합니다.</p>
