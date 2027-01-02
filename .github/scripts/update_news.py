@@ -150,7 +150,8 @@ CUSTOM_FEEDS = {
     ],
 }
 # 현지어 매체 RSS(CUSTOM_FEEDS)를 먼저 채우고, 모자라는 분야를 Google News 그 에디션의 토픽 피드로 보충할 언어
-GOOGLE_FILL = ["fil", "sw-ke", "sw-tz", "am-et"]
+GOOGLE_FILL = ["fil"]
+# v16: sw-ke·sw-tz(BBC Swahili·RFI Swahili)·am-et(BBC Amharic)은 현지어 매체 RSS 만으로 30건을 채운다(Google 로 빈칸을 채우면 영어 기사가 섞여 최신순 맨 위에 뜬다).
 CAT_RULES = {
     "my": {
         "sports": ["အားကစား", "ဘောလုံး", "ဘတ်စကတ်", "ပြိုင်ပွဲ", "အားကစားသမား", "ချန်ပီယံ"],
